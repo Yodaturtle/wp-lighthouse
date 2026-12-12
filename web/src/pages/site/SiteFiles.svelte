@@ -6,6 +6,7 @@
   import { fmtDate, fmtSize, noZero } from '../../lib/format.js';
   import Dialog from '../../components/Dialog.svelte';
   import DataTable from '../../components/DataTable.svelte';
+  import FileIcon, { fileKind } from '../../components/FileIcon.svelte';
 
   let { site } = $props();
   const base = $derived('/api/sites/' + encodeURIComponent(site.id) + '/files');
@@ -14,6 +15,8 @@
   let listing = $state(null);
   let picked = $state([]);
   let busy = $state('');
+  // While another folder is read, the grey layer lies over the list.
+  let reading = $state(false);
   let editor = $state(null); // { path, text, original, sha256 }
   let folder = $state(null); // { name }
   let fileInput = $state();
@@ -26,7 +29,7 @@
   const types = { dir: tr('site_files.folder'), file: tr('site_files.file'), link: tr('site_files.link') };
 
   async function load(to = path) {
-    busy = tr('site_files.reading');
+    reading = true;
     try {
       listing = await get(base + '?path=' + encodeURIComponent(to));
       path = to;
@@ -35,9 +38,10 @@
       fail(err);
       if (!listing) listing = { entries: [], writable: false };
     } finally {
-      busy = '';
+      reading = false;
     }
   }
+  const parent = $derived(path.split('/').slice(0, -1).join('/'));
   $effect(() => {
     site.id;
     listing = null;
@@ -49,7 +53,7 @@
   const deletable = $derived(pickedRows.filter((r) => !r.guarded));
 
   const columns = [
-    { key: 'name', label: tr('common.name'), strong: true, sort: (r) => (r.dir ? '0' : '1') + r.name.toLowerCase() },
+    { key: 'name', label: tr('common.name'), strong: true, custom: true, sort: (r) => (r.dir ? '0' : '1') + r.name.toLowerCase() },
     { key: 'type', label: tr('site_files.kind'), text: (r) => types[r.type] || r.type, filter: tr('site_files.all_kinds') },
     { key: 'size', label: tr('site_files.size'), text: (r) => (r.dir ? '' : fmtSize(r.size)), sort: (r) => r.size },
     { key: 'mtime', label: tr('site_files.changed'), text: (r) => (r.mtime ? fmtDate(r.mtime) : ''), sort: (r) => r.mtime },
@@ -168,7 +172,7 @@
 {/snippet}
 
 <div id="site-files">
-  <DataTable {rows} {columns} sortKey="name" loading={listing === null} searchPlaceholder={tr('site_files.search')} empty={tr('site_files.empty')} onrow={open} bind:selected={picked} {selection} selectionId="sf-files-bar" count={[tr('site_files.entry'), tr('site_files.entries')]}>
+  <DataTable {rows} {columns} sortKey="name" loading={listing === null} working={reading && listing !== null ? tr('site_files.reading') : false} searchPlaceholder={tr('site_files.search')} empty={tr('site_files.empty')} onrow={open} bind:selected={picked} {selection} selectionId="sf-files-bar" count={[tr('site_files.entry'), tr('site_files.entries')]}>
     {#snippet tools()}
       <nav class="crumbs" id="sf-crumbs" aria-label={tr('site_files.path')}>
         <button class="crumb" type="button" disabled={!path} onclick={() => load('')}>WordPress</button>
@@ -182,6 +186,17 @@
       <button class="btn" type="button" id="sf-folder" disabled={!listing?.writable} onclick={() => (folder = { name: '' })}>{tr('site_files.new_folder')}</button>
       <button class="btn primary" type="button" id="sf-upload" disabled={!listing?.writable || !!busy} onclick={() => fileInput.click()}>{tr('site_files.upload')}</button>
       <input type="file" multiple hidden bind:this={fileInput} onchange={upload} data-pristine />
+    {/snippet}
+    {#snippet cell(row)}
+      <span class="file-name"><FileIcon kind={fileKind(row)} /><span class="cell-clip strong" title={row.name}>{row.name}</span></span>
+    {/snippet}
+    {#snippet leading(span)}
+      {#if path}
+        <tr class="clickable up-row" data-row="up" title={tr('site_files.up')} onclick={() => !reading && load(parent)}>
+          <td class="sel"></td>
+          <td colspan={span - 1}><span class="file-name"><FileIcon kind="up" /><span>..</span></span></td>
+        </tr>
+      {/if}
     {/snippet}
     {#snippet actions(row)}
       {#if editable(row)}<button class="btn small" type="button" data-edit={row.name} onclick={() => edit(row)}>{tr('common.edit')}</button>{/if}

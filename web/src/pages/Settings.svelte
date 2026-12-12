@@ -1,7 +1,7 @@
 <script>
   import { tr } from '../lib/i18n.js';
   import Loading from '../components/Loading.svelte';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { get } from '../lib/api.js';
   import { app, fail, toast, go, loadSession, loadInfo } from '../lib/app.svelte.js';
   import MailSettings from '../components/MailSettings.svelte';
@@ -17,20 +17,9 @@
   import SettingsUsers from './settings/SettingsUsers.svelte';
   import SettingsRetention from './settings/SettingsRetention.svelte';
   import SettingsInstance from './settings/SettingsInstance.svelte';
+  import { settingsTabs } from '../lib/settingsindex.js';
 
-  const tabs = [
-    { key: 'general', label: tr('settings.tab_general') },
-    { key: 'login', label: tr('settings.tab_oidc') },
-    { key: 'groups', label: tr('settings.tab_groups') },
-    { key: 'mail', label: tr('settings.tab_mail') },
-    { key: 'coupling', label: tr('settings.tab_instances') },
-    { key: 'gateways', label: tr('settings.tab_gateways') },
-    { key: 'users', label: tr('common.users') },
-    { key: 'instance', label: tr('common.instance') },
-    { key: 'system', label: tr('settings.tab_system') },
-    { key: 'retention', label: tr('settings.retention') },
-    { key: 'privacy', label: tr('settings.tab_privacy') }
-  ];
+  const tabs = settingsTabs();
 
   // System status, refreshed while the tab is open.
   let system = $state(null);
@@ -97,6 +86,34 @@
     return () => window.removeEventListener('lh-account-changed', load);
   });
 
+  // A setting chosen in the quick search: its label is looked for on the tab, the field comes into
+  // view, is marked for a moment and gets the focus. Parts that load later are waited for briefly.
+  let body = $state();
+  $effect(() => {
+    const find = app.route.query?.find;
+    if (!find || !settings || !body) return;
+    tab;
+    let timer;
+    let tries = 0;
+    const norm = (t) => t.replace(/\s+/g, ' ').trim();
+    const seek = async () => {
+      await tick();
+      const hit = [...body.querySelectorAll('label, legend, h2, h3')].find((n) => norm(n.textContent) === norm(find));
+      if (!hit) {
+        if (++tries < 20) timer = setTimeout(seek, 150);
+        return;
+      }
+      const spot = hit.closest('.form-row, .check, fieldset, .card, section') || hit;
+      spot.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      spot.classList.add('spot');
+      timer = setTimeout(() => spot.classList.remove('spot'), 2400);
+      const field = hit.htmlFor ? document.getElementById(hit.htmlFor) : hit.querySelector('input, select, textarea');
+      field?.focus({ preventScroll: true });
+    };
+    seek();
+    return () => clearTimeout(timer);
+  });
+
   // Returns whether the change went through, so a dialog can stay open with what was entered.
   async function save(fn, message = tr('common.saved')) {
     try {
@@ -131,6 +148,7 @@
     </div>
   </div>
 
+  <div bind:this={body}>
   {#if !settings}
     <Loading />
   {:else if tab === 'general'}
@@ -158,6 +176,7 @@
   {:else}
     <SettingsInstance {settings} {load} />
   {/if}
+  </div>
 </div>
 
 {#if inventoryDialog}

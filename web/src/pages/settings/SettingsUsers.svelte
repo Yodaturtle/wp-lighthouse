@@ -1,6 +1,7 @@
 <script>
   // The accounts of the instance and their rights.
   import { tr } from '../../lib/i18n.js';
+  import { untrack } from 'svelte';
   import { post, put, patch, del } from '../../lib/api.js';
   import { app, fail, toast, confirmAction } from '../../lib/app.svelte.js';
   import { fmtDate } from '../../lib/format.js';
@@ -20,6 +21,17 @@
   const protection = (u) =>
     u.kind !== 'local' ? tr('settings.at_provider') : [u.totp_enabled ? tr('common.authenticator_app') : '', u.passkeys ? `${u.passkeys} ${u.passkeys === 1 ? tr('settings.passkey') : tr('common.passkeys')}` : ''].filter(Boolean).join(' · ') || tr('settings.password_only');
   const openUser = (u) => (userDialog = { id: u.id, step: '', password: '', repeat: '', secret: '', uri: '', code: '', busy: false });
+  // An account chosen in the quick search opens once, right away.
+  let opened = 0;
+  $effect(() => {
+    const id = Number(app.route.query?.account) || 0;
+    const u = id && id !== opened ? users.find((x) => x.id === id) : null;
+    if (!id) opened = 0;
+    if (u) {
+      opened = id;
+      untrack(() => openUser(u));
+    }
+  });
   const userStep = (step) => (userDialog = { ...userDialog, step, password: '', repeat: '', code: '' });
   async function createUser(e) {
     e.preventDefault();

@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,10 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.1.0 =
+* New protective switch “Switch off the AI functions of WordPress” (WordPress 7.0 and later): no AI providers and no AI requests; stored API keys stay.
+* The security check reports AI providers of WordPress that have credentials.
 
 = 1.0.0 =
 * First stable version; no functional changes compared to 0.52.2.

@@ -995,6 +995,10 @@ msgstr ""
 msgid "From Lighthouse."
 msgstr ""
 
+#: includes/class-lhc-harden.php:60
+msgid "From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay."
+msgstr ""
+
 #: includes/class-lhc-commands.php:345
 msgid "From now on Lighthouse calls the site directly."
 msgstr ""
@@ -1771,7 +1775,7 @@ msgstr ""
 msgid "Only by the site itself (SAMEORIGIN)"
 msgstr ""
 
-#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:210
+#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:218
 msgid "Only for signed-in users."
 msgstr ""
 
@@ -2593,6 +2597,10 @@ msgstr ""
 
 #: includes/class-lhc-features.php:67
 msgid "Switch off comments"
+msgstr ""
+
+#: includes/class-lhc-harden.php:59
+msgid "Switch off the AI functions of WordPress"
 msgstr ""
 
 #: includes/class-lhc-features.php:71
@@ -3975,7 +3983,7 @@ msgstr ""
 msgid "X – adults only"
 msgstr ""
 
-#: includes/class-lhc-harden.php:160
+#: includes/class-lhc-harden.php:164
 msgid "XML-RPC is switched off on this site."
 msgstr ""
 

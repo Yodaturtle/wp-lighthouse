@@ -22,7 +22,7 @@ class LHC_Harden {
 	/**
 	 * The names of the switches; switches() adds labels and notes.
 	 */
-	const KEYS = array( 'file_editor', 'xmlrpc', 'rest_users', 'author_pages', 'app_passwords', 'uploads_php' );
+	const KEYS = array( 'file_editor', 'xmlrpc', 'rest_users', 'author_pages', 'app_passwords', 'uploads_php', 'ai' );
 
 	/**
 	 * The switches with their labels and notes.
@@ -54,6 +54,10 @@ class LHC_Harden {
 			'uploads_php'   => array(
 				'label' => __( 'Block PHP in the uploads folder', 'lighthouse-connector' ),
 				'help'  => __( 'Places a blocking .htaccess there. Works with Apache and LiteSpeed; with Nginx the rule belongs in the server configuration.', 'lighthouse-connector' ),
+			),
+			'ai'            => array(
+				'label' => __( 'Switch off the AI functions of WordPress', 'lighthouse-connector' ),
+				'help'  => __( 'From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay.', 'lighthouse-connector' ),
 			),
 		);
 	}
@@ -172,6 +176,10 @@ class LHC_Harden {
 		}
 		if ( in_array( 'app_passwords', $on, true ) ) {
 			add_filter( 'wp_is_application_passwords_available', '__return_false' );
+		}
+		if ( in_array( 'ai', $on, true ) ) {
+			// Last in line, so that no other code can turn the AI support of WordPress on again.
+			add_filter( 'wp_supports_ai', '__return_false', PHP_INT_MAX );
 		}
 	}
 

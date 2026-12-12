@@ -356,6 +356,17 @@ func evaluateSecurity(in secInput) (findings []Finding, passed []string) {
 			check(key, v, "")
 		}
 	}
+	if v, ok := fact("ai_connectors"); ok {
+		detail := ""
+		if info != nil {
+			names := make([]string, 0, len(info.AIConnectors))
+			for _, n := range info.AIConnectors {
+				names = append(names, reportText(n, 40))
+			}
+			detail = strings.Join(names, ", ")
+		}
+		check("ai_connectors", v, detail)
+	}
 	if v, ok := fact("debug_log"); ok {
 		// A log that is readable from outside is reported as the more serious finding only.
 		check("debug_log", v && !debugPublic, "")

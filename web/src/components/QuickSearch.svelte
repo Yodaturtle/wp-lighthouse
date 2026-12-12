@@ -7,6 +7,7 @@
   import { app, go, isAdmin, canManageAny, canRepo } from '../lib/app.svelte.js';
   import { readableUrl } from '../lib/format.js';
   import { stack } from './Dialog.svelte';
+  import { settingsIndex, settingsTabs } from '../lib/settingsindex.js';
 
   // onaccount: opens the dialog of the own account.
   let { onaccount = null } = $props();
@@ -19,6 +20,7 @@
   let sites = $state([]);
   let plugins = $state([]);
   let themes = $state([]);
+  let accounts = $state([]);
   let loadedAt = 0;
   let loading = $state(false);
 
@@ -30,11 +32,14 @@
     if (loading || Date.now() - loadedAt < 60000) return;
     loading = true;
     try {
-      const [siteRows, installed, repo] = await Promise.all([
+      const [siteRows, installed, repo, users] = await Promise.all([
         get('/api/sites', { quiet: true }).catch(() => []),
         get('/api/plugins', { quiet: true }).catch(() => []),
-        canRepo() ? get('/api/repo/plugins', { quiet: true }).catch(() => []) : []
+        canRepo() ? get('/api/repo/plugins', { quiet: true }).catch(() => []) : [],
+        isAdmin() ? get('/api/users', { quiet: true }).catch(() => []) : []
       ]);
+      // The accounts of this instance; one opens in the settings.
+      accounts = users.map((u) => ({ kind: 'account', label: u.display_name || u.username, hint: u.display_name && u.display_name !== u.username ? u.username : '', words: `${u.display_name || ''} ${u.username} ${u.email || ''}`, to: 'settings/users?account=' + u.id }));
       sites = siteRows.map((s) => ({ kind: 'site', label: s.name, hint: [readableUrl(s.url).replace(/^https?:\/\//, ''), s.remote_name].filter(Boolean).join(' · '), words: `${s.name} ${s.url} ${s.group_name || ''}`, to: 'sites/' + s.id }));
       const bySlug = new Map(installed.map((p) => [p.slug, { kind: 'plugin', label: p.name, hint: tr('quick_search.on_sites', { count: p.sites }), words: `${p.name} ${p.slug}`, to: 'plugins/' + encodeURIComponent(p.slug) }]));
       const repoThemes = repo.filter((p) => p.kind === 'theme');
@@ -67,25 +72,24 @@
         ? [
             area(tr('quick_search.activity_log'), 'audit'),
             area(tr('common.privacy'), 'privacy', 'DSGVO'),
-            setting(tr('settings.tab_general'), 'general'),
-            setting(tr('settings.tab_oidc'), 'login'),
-            setting(tr('settings.tab_groups'), 'groups'),
-            setting(tr('settings.tab_mail'), 'mail'),
-            setting(tr('settings.tab_instances'), 'coupling'),
-            setting(tr('common.users'), 'users'),
-            setting(tr('common.instance'), 'instance'),
-            setting(tr('settings.tab_system'), 'system'),
-            setting(tr('settings.tab_privacy'), 'privacy')
+            ...settingsTabs().map((t) => setting(t.label, t.key))
           ]
         : []),
       ...(onaccount ? [{ kind: 'area', label: tr('shell.my_account'), hint: '', words: tr('shell.my_account'), run: onaccount }] : [])
     ];
   });
 
+  // Single settings: the field is looked for on its tab and comes into view there.
+  const settingItems = $derived.by(() => {
+    if (!isAdmin()) return [];
+    const tabName = Object.fromEntries(settingsTabs().map((t) => [t.key, t.label]));
+    return settingsIndex().map(([tab, label]) => ({ kind: 'setting', label, hint: tabName[tab], words: `${label} ${tabName[tab]}`, to: 'settings/' + tab + '?find=' + encodeURIComponent(label) }));
+  });
+
   // WordPress users are not stored: the people the user list has read in this window can be found
   // by name, and one entry leads into that list with the text as its search.
   const people = $derived(canManageAny() ? app.people.map((p) => ({ kind: 'user', label: p.name || p.email, hint: [p.email, tr('quick_search.on_sites', { count: p.sites })].filter(Boolean).join(' · '), words: `${p.name} ${p.email} ${p.logins.join(' ')}`, to: 'users?q=' + encodeURIComponent(p.email || p.logins[0] || p.name) })) : []);
-  const KINDS = { site: tr('common.sites'), plugin: tr('common.plugins'), theme: tr('quick_search.themes'), area: tr('quick_search.areas'), user: tr('common.users') };
+  const KINDS = { site: tr('common.sites'), plugin: tr('common.plugins'), theme: tr('quick_search.themes'), area: tr('quick_search.areas'), setting: tr('common.settings'), account: tr('quick_search.accounts'), user: tr('common.users') };
   const PER_KIND = 6;
 
   // Every word of the query has to occur. A match at the start of the name comes first.
@@ -107,7 +111,7 @@
     // The users come last: what was found by name stays the first choice.
     const userSearch = canManageAny() && query.trim().length > 1 ? [{ kind: 'user', label: tr('quick_search.find_user', { query: query.trim() }), hint: '', words: '', to: 'users?all=1&q=' + encodeURIComponent(query.trim()) }] : [];
     // Without a query the field offers the areas; names are matched once something is typed.
-    const out = words.length ? [{ kind: 'site', items: pick(sites) }, { kind: 'plugin', items: pick(plugins) }, { kind: 'theme', items: pick(themes) }, { kind: 'area', items: pick(areas) }, { kind: 'user', items: [...pick(people), ...userSearch] }] : [{ kind: 'area', items: areas.filter((a) => !a.to?.startsWith('settings/')) }];
+    const out = words.length ? [{ kind: 'site', items: pick(sites) }, { kind: 'plugin', items: pick(plugins) }, { kind: 'theme', items: pick(themes) }, { kind: 'area', items: pick(areas) }, { kind: 'setting', items: pick(settingItems) }, { kind: 'account', items: pick(accounts) }, { kind: 'user', items: [...pick(people), ...userSearch] }] : [{ kind: 'area', items: areas.filter((a) => !a.to?.startsWith('settings/')) }];
     return out.filter((g) => g.items.length);
   });
   const flat = $derived(groups.flatMap((g) => g.items));

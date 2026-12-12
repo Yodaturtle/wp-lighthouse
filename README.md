@@ -2,6 +2,8 @@
 
 Self-hosted central management for WordPress sites: inventory, updates, a private plugin repository, security checks, backups and backend access – without additional open ports on the sites.
 
+**Manual:** [yodaturtle.github.io/wp-lighthouse-docs](https://yodaturtle.github.io/wp-lighthouse-docs/) · **Image:** `ghcr.io/yodaturtle/wp-lighthouse`
+
 > **Built with AI.** This software was developed with the help of AI. It is tested automatically but has not been audited independently. Review it yourself before productive use and only run it with backups. The application logo (the lighthouse on the blue tile) is AI-generated as well.
 
 ## Components

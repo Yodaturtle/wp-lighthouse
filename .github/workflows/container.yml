@@ -1,13 +1,13 @@
 # Builds the container image for amd64, arm64 and armv7 and publishes it to the GitHub Container Registry.
-# A published release builds its own version; the weekly run and a manual start rebuild the newest
-# release, so the image picks up updates of the base image and its packages.
+# A published release builds its own version; the weekly run (night to Friday) and a manual start
+# rebuild the newest release, so the image picks up updates of the base image and its packages.
 name: Container image
 
 on:
   release:
     types: [published]
   schedule:
-    - cron: "23 2 * * 1"
+    - cron: "23 1 * * 5"
   workflow_dispatch:
 
 permissions:

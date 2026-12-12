@@ -90,6 +90,10 @@ func TestEvaluateSecurity(t *testing.T) {
 			in.rep.Security["exposed_files"], in.rep.SecurityInfo.ExposedFiles = true, []string{".git", "dump.sql"}
 		}, "exposed_files:high", ".git, dump.sql"},
 		{"php shows errors", func(in *secInput) { in.rep.Security["php_display_errors"] = true }, "php_display_errors:medium", ""},
+		{"ai providers set up", func(in *secInput) {
+			in.rep.Security["ai_connectors"], in.rep.SecurityInfo.AIConnectors = true, []string{"Provider A", "Provider B"}
+		}, "ai_connectors:low", "Provider A, Provider B"},
+		{"ai support without providers", func(in *secInput) { in.rep.Security["ai_connectors"] = false }, "", ""},
 		{"closed plugin", func(in *secInput) {
 			in.wporg["seo"] = store.WPOrgStatus{Slug: "seo", Closed: true, Reason: "Sicherheitsproblem"}
 		}, "plugin_closed:high", "SEO (Sicherheitsproblem)"},
@@ -163,6 +167,20 @@ func TestEvaluateSecurity(t *testing.T) {
 		if c.Title == "" || c.Why == "" || c.Fix == "" || severityRank[c.Severity] == 0 && c.Severity != SevHigh {
 			t.Errorf("check %s is incomplete", c.Key)
 		}
+	}
+}
+
+func TestAISwitchNeedsAConnectorThatKnowsIt(t *testing.T) {
+	site := store.Site{ConnectorVersion: "1.0.0", Caps: []string{"settings"}}
+	if kind, _ := remedyFor(site, "ai_connectors"); kind != "" {
+		t.Fatalf("connector 1.0.0 offers %q", kind)
+	}
+	site.ConnectorVersion = "1.1.0"
+	if kind, label := remedyFor(site, "ai_connectors"); kind != "switch" || label != "@checks.harden_ai" {
+		t.Fatalf("connector 1.1.0: %q %q", kind, label)
+	}
+	if _, label := remedyFor(site, "xmlrpc"); label != "@checks.harden_xmlrpc" {
+		t.Fatalf("xmlrpc switch label %q", label)
 	}
 }
 

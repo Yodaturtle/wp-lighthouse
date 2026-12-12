@@ -169,15 +169,19 @@ const HardenMinConnector = "0.9.0"
 // hardenSwitches maps a finding to the protective switch of the connector that closes it.
 var hardenSwitches = map[string][2]string{
 	"file_editor":   {"harden_file_editor", "@checks.harden_file_editor"},
-	"xmlrpc":        {"harden_xmlrpc", "XML-RPC abschalten"},
+	"xmlrpc":        {"harden_xmlrpc", "@checks.harden_xmlrpc"},
 	"rest_users":    {"harden_rest_users", "@checks.harden_rest_users"},
 	"author_enum":   {"harden_author_pages", "@checks.harden_author_pages"},
 	"app_passwords": {"harden_app_passwords", "@checks.harden_app_passwords"},
 	"uploads_exec":  {"harden_uploads_php", "@checks.harden_uploads_php"},
+	"ai_connectors": {"harden_ai", "@checks.harden_ai"},
 }
 
 // switchMinConnector is the first connector version with a switch, where it is later than HardenMinConnector.
-var switchMinConnector = map[string]string{"uploads_exec": UploadsMinConnector}
+var switchMinConnector = map[string]string{"uploads_exec": UploadsMinConnector, "ai_connectors": AIMinConnector}
+
+// AIMinConnector is the first connector that reports AI providers and can switch the AI functions of WordPress off.
+const AIMinConnector = "1.1.0"
 
 func switchAvailable(site store.Site, key string) bool {
 	min := HardenMinConnector
@@ -348,6 +352,7 @@ var securityChecks = []secCheck{
 	{"inactive_themes", SevLow, "@checks.inactive_themes_title", "@checks.inactive_themes_why", "@checks.inactive_themes_fix"},
 	{"author_enum", SevLow, "@checks.author_enum_title", "@checks.author_enum_why", "@checks.author_enum_fix"},
 	{"app_passwords", SevLow, "@checks.app_passwords_title", "@checks.app_passwords_why", "@checks.app_passwords_fix"},
+	{"ai_connectors", SevLow, "@checks.ai_connectors_title", "@checks.ai_connectors_why", "@checks.ai_connectors_fix"},
 	{"debug_log", SevLow, "@checks.debug_log_title", "@checks.debug_log_why", "@checks.debug_log_fix"},
 	{"many_admins", SevLow, "@checks.many_admins_title", "@checks.many_admins_why", "@checks.many_admins_fix"},
 	{"auto_updates_off", SevLow, "@checks.auto_updates_off_title", "@checks.auto_updates_off_why", "@checks.auto_updates_off_fix"},
@@ -401,6 +406,7 @@ var checkTopics = map[string]string{
 	"file_editor":         "@checks.file_editor_passed",
 	"config_writable":     "@checks.config_writable_passed",
 	"app_passwords":       "@checks.app_passwords_passed",
+	"ai_connectors":       "@checks.ai_connectors_passed",
 	"xmlrpc":              "@checks.xmlrpc_passed",
 	"rest_users":          "@checks.rest_users_passed",
 	"author_enum":         "@checks.author_enum_passed",
@@ -437,6 +443,8 @@ type SecurityInfo struct {
 	UploadsURL  string `json:"uploads_url"`
 	// ExposedFiles: names of risky files in the web directory (dumps, version control, diagnostic scripts).
 	ExposedFiles []string `json:"exposed_files"`
+	// AIConnectors: AI providers of WordPress with credentials, while its AI support is on (connector 1.1 and later).
+	AIConnectors []string `json:"ai_connectors"`
 }
 
 // ScanResult is the file check a site ran on itself.

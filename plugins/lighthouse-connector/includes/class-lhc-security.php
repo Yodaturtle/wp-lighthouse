@@ -81,7 +81,66 @@ class LHC_Security {
 			// What a look from outside would have to ask for like an attacker, seen from inside.
 			'debug_log_public'   => self::debug_log_public(),
 			'dir_listing'        => self::dir_listing(),
-		);
+		) + self::ai_fact();
+	}
+
+	/**
+	 * Whether an AI provider of WordPress is set up and allowed to work; known from WordPress 7.0.
+	 *
+	 * @return array<string,bool>
+	 */
+	private static function ai_fact() {
+		return function_exists( 'wp_supports_ai' ) && function_exists( 'wp_get_connectors' ) ? array( 'ai_connectors' => (bool) self::ai_connectors() ) : array();
+	}
+
+	/**
+	 * The AI providers that WordPress may use and that have credentials, by name. Empty when the
+	 * AI support of WordPress is off: the core then registers no AI providers at all.
+	 *
+	 * @return string[]
+	 */
+	public static function ai_connectors() {
+		if ( ! function_exists( 'wp_supports_ai' ) || ! function_exists( 'wp_get_connectors' ) || ! wp_supports_ai() ) {
+			return array();
+		}
+		$names = array();
+		foreach ( wp_get_connectors() as $id => $connector ) {
+			if ( ! is_array( $connector ) || 'ai_provider' !== ( isset( $connector['type'] ) ? $connector['type'] : '' ) ) {
+				continue;
+			}
+			$auth = isset( $connector['authentication'] ) && is_array( $connector['authentication'] ) ? $connector['authentication'] : array();
+			if ( self::has_credentials( $auth ) ) {
+				$names[] = isset( $connector['name'] ) && is_string( $connector['name'] ) ? $connector['name'] : (string) $id;
+			}
+		}
+		return $names;
+	}
+
+	/**
+	 * Whether the credentials of a connector are set: from the environment, a constant or the database.
+	 *
+	 * @param array $auth Authentication of the connector.
+	 * @return bool
+	 */
+	private static function has_credentials( array $auth ) {
+		$method = isset( $auth['method'] ) ? $auth['method'] : '';
+		if ( 'none' === $method ) {
+			return true;
+		}
+		foreach ( array( 'env_var_name', 'constant_name' ) as $field ) {
+			$name = isset( $auth[ $field ] ) && is_string( $auth[ $field ] ) ? $auth[ $field ] : '';
+			if ( '' === $name ) {
+				continue;
+			}
+			if ( 'env_var_name' === $field && '' !== (string) getenv( $name ) ) {
+				return true;
+			}
+			if ( 'constant_name' === $field && defined( $name ) && '' !== (string) constant( $name ) ) {
+				return true;
+			}
+		}
+		$setting = isset( $auth['setting_name'] ) && is_string( $auth['setting_name'] ) ? $auth['setting_name'] : '';
+		return '' !== $setting && ! empty( get_option( $setting, '' ) );
 	}
 
 	/**
@@ -226,6 +285,7 @@ class LHC_Security {
 			'content_url'   => content_url(),
 			'exposed_files' => self::exposed_files(),
 			'uploads_url'   => isset( $uploads['baseurl'] ) ? (string) $uploads['baseurl'] : '',
+			'ai_connectors' => self::ai_connectors(),
 		);
 	}
 

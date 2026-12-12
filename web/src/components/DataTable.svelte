@@ -35,6 +35,10 @@
     emptyOk = false,
     // While the rows are being fetched: true, or the text to show next to the indicator.
     loading = false,
+    // While rows that are already shown are being replaced: a grey layer with an hourglass lies over the table.
+    working = false,
+    // Rows above the sorted rows that neither sort, search nor selection touches: a snippet that gets the number of columns.
+    leading = null,
     sortKey = '',
     sortDir = 1,
     cell = null,
@@ -212,7 +216,7 @@
     <button class="btn quiet" type="button" data-clear-selection disabled={!selected.length} onclick={() => (selected = [])}>{tr('common.clear_selection')}</button>
   </div>
 {/if}
-<div class="table-wrap">
+<div class="table-wrap" class:working={!!working} aria-busy={working ? 'true' : undefined}>
   <table class="data">
     <thead>
       <tr>
@@ -229,6 +233,7 @@
       </tr>
     </thead>
     <tbody>
+      {#if leading}{@render leading(span)}{/if}
       {#each filtered as row (rowKey(row))}
         <tr
           class:clickable={!!onrow || !!detail || pickRow(row)}
@@ -288,5 +293,10 @@
         <div class="empty">{rows.length === 0 ? empty : tr('common.no_matches')}</div>
       {/if}
     {/if}
+  {/if}
+  {#if working}
+    <div class="table-working" role="status" aria-label={working === true ? tr('common.loading_short') : working}>
+      <svg class="hourglass" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 5 4.5 6 4.5 9.5S7.5 16.5 7.5 21.5M16.5 2.5c0 5-4.5 6-4.5 9.5s4.5 4.5 4.5 9.5" /><path class="sand" d="M9.5 19.5h5L12 16z" /></svg>
+    </div>
   {/if}
 </div>

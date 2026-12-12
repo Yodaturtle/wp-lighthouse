@@ -996,6 +996,10 @@ msgstr "Freitag"
 msgid "From Lighthouse."
 msgstr "Aus Lighthouse."
 
+#: includes/class-lhc-harden.php:60
+msgid "From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay."
+msgstr "Ab WordPress 7.0: keine KI-Anbieter und keine KI-Anfragen. Gespeicherte API-Schlüssel bleiben erhalten."
+
 #: includes/class-lhc-commands.php:345
 msgid "From now on Lighthouse calls the site directly."
 msgstr "Lighthouse ruft die Seite ab jetzt direkt auf."
@@ -1772,7 +1776,7 @@ msgstr "Nur Konten mit diesen Rollen"
 msgid "Only by the site itself (SAMEORIGIN)"
 msgstr "Nur durch die Seite selbst (SAMEORIGIN)"
 
-#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:210
+#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:218
 msgid "Only for signed-in users."
 msgstr "Nur für angemeldete Benutzer."
 
@@ -2595,6 +2599,10 @@ msgstr "Anwendungspasswörter abschalten"
 #: includes/class-lhc-features.php:67
 msgid "Switch off comments"
 msgstr "Kommentare abschalten"
+
+#: includes/class-lhc-harden.php:59
+msgid "Switch off the AI functions of WordPress"
+msgstr "KI-Funktionen von WordPress abschalten"
 
 #: includes/class-lhc-features.php:71
 msgid "Switch off the search of the site"
@@ -3976,7 +3984,7 @@ msgstr "Falscher Wiederherstellungsschlüssel eingegeben"
 msgid "X – adults only"
 msgstr "X – nur Erwachsene"
 
-#: includes/class-lhc-harden.php:160
+#: includes/class-lhc-harden.php:164
 msgid "XML-RPC is switched off on this site."
 msgstr "XML-RPC ist auf dieser Seite abgeschaltet."
 
