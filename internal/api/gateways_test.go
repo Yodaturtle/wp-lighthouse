@@ -50,7 +50,7 @@ func TestGateways(t *testing.T) {
 		t.Fatalf("created: %+v", created)
 	}
 	mu.Lock()
-	handler = gateway.NewHandler(created.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)))
+	handler = gateway.NewHandlerLocal(created.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
 	mu.Unlock()
 	var checked struct {
 		Gateway struct {
@@ -98,7 +98,7 @@ func TestGateways(t *testing.T) {
 	}
 	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/token/show", map[string]any{}, &shown)
 	mu.Lock()
-	handler = gateway.NewHandler(shown.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)))
+	handler = gateway.NewHandlerLocal(shown.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
 	mu.Unlock()
 	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
 

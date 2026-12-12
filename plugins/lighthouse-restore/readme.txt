@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.0
+Stable tag: 1.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -27,6 +27,9 @@ cannot run the restore.
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.0.0 =
+* First stable version; no functional changes compared to 0.4.0.
 
 = 0.4.0 =
 * Share links of SharePoint and OneDrive for work or school, Box and Seafile are downloaded directly, besides those of Nextcloud, ownCloud, Google Drive and Dropbox.

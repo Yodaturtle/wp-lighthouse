@@ -76,8 +76,20 @@ func (a *App) normalizeSourceURL(raw string) (string, error) {
 	return u.String(), nil
 }
 
+// sharedAddressSpace is the range of carrier-grade NAT (RFC 6598); it is not public either.
+var sharedAddressSpace = &net.IPNet{IP: net.IPv4(100, 64, 0, 0), Mask: net.CIDRMask(10, 32)}
+
+// sourceAddressAllowed reports whether a source may be loaded from this address.
+func (a *App) sourceAddressAllowed(ip net.IP) bool {
+	if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
+		return false
+	}
+	return a.Cfg.SourcesAllowPrivate || !(ip.IsPrivate() || sharedAddressSpace.Contains(ip))
+}
+
 // sourceClient loads from addresses an administrator named. It never talks to the machine
-// itself or to link-local addresses, and follows a few redirects only to https.
+// itself or to link-local addresses, to private networks only when LIGHTHOUSE_SOURCES_ALLOW_PRIVATE
+// allows it, and follows a few redirects only to https.
 func (a *App) sourceClient() *http.Client {
 	dialer := &net.Dialer{Timeout: 15 * time.Second, Control: func(network, address string, _ syscall.RawConn) error {
 		if a.Cfg.AllowInsecure {
@@ -87,8 +99,7 @@ func (a *App) sourceClient() *http.Client {
 		if err != nil {
 			return errSourceAddress
 		}
-		ip := net.ParseIP(host)
-		if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
+		if !a.sourceAddressAllowed(net.ParseIP(host)) {
 			return errSourceAddress
 		}
 		return nil

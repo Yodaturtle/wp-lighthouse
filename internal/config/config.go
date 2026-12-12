@@ -18,8 +18,10 @@ type Config struct {
 	KeyDir         string
 	TrustedProxies []*net.IPNet
 	AllowInsecure  bool // permits http site URLs and non-secure cookies; for development and tests only
-	ResetTOTP      bool // removes the second factor of local accounts at start, for a lost authenticator
-	LogLevel       string
+	// SourcesAllowPrivate lets plugin sources lie in private networks.
+	SourcesAllowPrivate bool
+	ResetTOTP           bool // removes the second factor of local accounts at start, for a lost authenticator
+	LogLevel            string
 	// LoginLog is the file sign-in events are appended to, for tools such as fail2ban; empty is off.
 	LoginLog string
 	// Secrets are the secrets given by the environment, by the name of their variable. They
@@ -44,11 +46,12 @@ func (c *Config) Secret(name string) string { return c.Secrets[name] }
 // FromEnv builds the configuration and validates it early with precise messages.
 func FromEnv() (*Config, error) {
 	c := &Config{
-		Listen:        env("LIGHTHOUSE_LISTEN", ":8080"),
-		DataDir:       env("LIGHTHOUSE_DATA_DIR", "/data"),
-		AllowInsecure: boolEnv("LIGHTHOUSE_ALLOW_INSECURE"),
-		ResetTOTP:     boolEnv("LIGHTHOUSE_RESET_TOTP"),
-		LogLevel:      strings.ToLower(env("LOG_LEVEL", "info")),
+		Listen:              env("LIGHTHOUSE_LISTEN", ":8080"),
+		DataDir:             env("LIGHTHOUSE_DATA_DIR", "/data"),
+		AllowInsecure:       boolEnv("LIGHTHOUSE_ALLOW_INSECURE"),
+		SourcesAllowPrivate: boolEnv("LIGHTHOUSE_SOURCES_ALLOW_PRIVATE"),
+		ResetTOTP:           boolEnv("LIGHTHOUSE_RESET_TOTP"),
+		LogLevel:            strings.ToLower(env("LOG_LEVEL", "info")),
 	}
 	c.KeyDir = env("LIGHTHOUSE_KEY_DIR", filepath.Join(c.DataDir, "keys"))
 	switch v := env("LIGHTHOUSE_LOGIN_LOG", ""); {

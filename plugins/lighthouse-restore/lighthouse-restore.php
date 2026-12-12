@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP Lighthouse Restore
  * Description:       Restores a backup made by Lighthouse onto this site, without a connection to Lighthouse.
- * Version:           0.4.0
+ * Version:           1.0.0
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            Nassi
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LHR_VERSION', '0.4.0' );
+define( 'LHR_VERSION', '1.0.0' );
 define( 'LHR_FILE', __FILE__ );
 define( 'LHR_DIR', plugin_dir_path( __FILE__ ) );
 

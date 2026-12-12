@@ -32,7 +32,7 @@ func setup(t *testing.T, allow []string) (*Handler, *Client, *httptest.Server) {
 		w.Write(append([]byte("echo:"), body...))
 	}))
 	t.Cleanup(site.Close)
-	h := NewHandler("geheimes-token-mit-genug-laenge", allow, "test", quiet())
+	h := NewHandlerLocal("geheimes-token-mit-genug-laenge", allow, "test", quiet(), true)
 	gw := httptest.NewServer(h)
 	t.Cleanup(gw.Close)
 	return h, &Client{Name: "GW", URL: gw.URL, Token: "geheimes-token-mit-genug-laenge"}, site
@@ -154,5 +154,20 @@ func TestGatewayTellsVisitorsNothing(t *testing.T) {
 	}
 	if resp, body := get("/healthz"); resp.StatusCode != 200 || body != "ok" || resp.Header.Get("X-Content-Type-Options") != "nosniff" {
 		t.Fatalf("healthz: %d %q", resp.StatusCode, body)
+	}
+}
+
+func TestGatewayNeverReachesItsOwnMachine(t *testing.T) {
+	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) }))
+	t.Cleanup(site.Close)
+	gw := httptest.NewServer(NewHandler("geheimes-token-mit-genug-laenge", nil, "test", quiet()))
+	t.Cleanup(gw.Close)
+	c := &Client{Name: "GW", URL: gw.URL, Token: "geheimes-token-mit-genug-laenge"}
+	for _, target := range []string{site.URL + "/", "http://localhost:" + strings.TrimPrefix(site.URL, "http://127.0.0.1:") + "/", "http://169.254.169.254/latest/meta-data/", "http://[::1]:1/"} {
+		req, _ := http.NewRequest(http.MethodGet, target, nil)
+		if resp, err := c.RoundTrip(req); err == nil {
+			resp.Body.Close()
+			t.Fatalf("%s relayed: %d", target, resp.StatusCode)
+		}
 	}
 }

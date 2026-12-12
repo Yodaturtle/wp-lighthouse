@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"lighthouse/internal/bundle"
 	"lighthouse/internal/protocol"
@@ -35,6 +36,11 @@ type UploadResult struct {
 
 func (a *App) packageDir(slug string) string {
 	return filepath.Join(a.Cfg.DataDir, "packages", slug)
+}
+
+// safePathPart reports whether s can be one name in a path: not empty, no separator, no "..".
+func safePathPart(s string) bool {
+	return s != "" && !strings.Contains(s, "..") && !strings.ContainsAny(s, "/\\\x00") && filepath.Base(s) == s
 }
 
 // PackagePath returns the location of a stored package.
@@ -134,6 +140,11 @@ func (a *App) UploadAs(fileName string, data []byte, actor string, replace bool,
 		}
 	}
 
+	// Slug and version are checked when the package is read; the path is checked again where it is built.
+	if !safePathPart(info.Slug) || !safePathPart(version.Filename) {
+		res.Message = "@upload.dir_not_writable"
+		return res
+	}
 	if err := os.MkdirAll(a.packageDir(info.Slug), 0o750); err != nil {
 		res.Message = "@upload.dir_not_writable"
 		return res

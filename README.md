@@ -2,7 +2,7 @@
 
 Self-hosted central management for WordPress sites: inventory, updates, a private plugin repository, security checks, backups and backend access – without additional open ports on the sites.
 
-> **Built with AI.** This software was developed with the help of AI. It is tested automatically, but it is a beta (version 0.x). Review it yourself before productive use and only run it with backups. The application logo (the lighthouse on the blue tile) is AI-generated as well.
+> **Built with AI.** This software was developed with the help of AI. It is tested automatically but has not been audited independently. Review it yourself before productive use and only run it with backups. The application logo (the lighthouse on the blue tile) is AI-generated as well.
 
 ## Components
 
@@ -85,6 +85,7 @@ Almost everything is set in the interface (name, language, sign-in, permissions,
 | `LIGHTHOUSE_TRUSTED_PROXIES` | empty | Addresses or networks of the reverse proxy (comma-separated) whose `X-Forwarded-For` is trusted |
 | `LIGHTHOUSE_LOGIN_LOG` | off | `1` writes sign-in events to `<data directory>/login.log`, an absolute path to that file (can be evaluated with fail2ban) |
 | `LIGHTHOUSE_RESET_TOTP` | off | `1` removes the second factor of local accounts at start; remove it again afterwards |
+| `LIGHTHOUSE_SOURCES_ALLOW_PRIVATE` | off | `1` allows plugin sources (“Add from address”) in private networks (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, fc00::/7) |
 | `LIGHTHOUSE_ALLOW_INSECURE` | off | `1` allows http instead of https; for development and tests only |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `TZ` | UTC | Time zone for schedules, e.g. `Europe/Berlin` |
@@ -93,7 +94,7 @@ Secrets can be entered in the interface or given from outside: `LIGHTHOUSE_OIDC_
 
 ### Gateway (optional)
 
-If the instance cannot reach a site directly, a gateway elsewhere in the network relays. It uses the same image with the command `gateway`, see [`compose.gateway.example.yml`](compose.gateway.example.yml): `LIGHTHOUSE_GATEWAY_TOKEN` or `LIGHTHOUSE_GATEWAY_TOKEN_FILE` (from Lighthouse under Settings → Gateways) and optionally `LIGHTHOUSE_GATEWAY_ALLOW` (allowed targets).
+If the instance cannot reach a site directly, a gateway elsewhere in the network relays. It uses the same image with the command `gateway`, see [`compose.gateway.example.yml`](compose.gateway.example.yml): `LIGHTHOUSE_GATEWAY_TOKEN` or `LIGHTHOUSE_GATEWAY_TOKEN_FILE` (from Lighthouse under Settings → Gateways) and `LIGHTHOUSE_GATEWAY_ALLOW` (allowed target hosts or endings like `.example.org`; without it the gateway relays to every host). The gateway never relays to its own machine or to link-local addresses.
 
 ## Operation
 

@@ -25,7 +25,7 @@ import (
 )
 
 // version is the version of this build; the plugins carry their own in their headers.
-var version = "0.74.4"
+var version = "1.0.0"
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
@@ -137,9 +137,13 @@ func runGateway() error {
 			allow = append(allow, a)
 		}
 	}
+	if len(allow) == 0 {
+		log.Warn("LIGHTHOUSE_GATEWAY_ALLOW is empty: the gateway relays to every host outside its own machine")
+	}
+	local := os.Getenv("LIGHTHOUSE_ALLOW_INSECURE") == "1"
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return gateway.Serve(ctx, listen, gateway.NewHandler(token, allow, version, log))
+	return gateway.Serve(ctx, listen, gateway.NewHandlerLocal(token, allow, version, log, local))
 }
 
 func healthcheck() int {

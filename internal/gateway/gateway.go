@@ -116,8 +116,34 @@ type Handler struct {
 }
 
 // NewHandler returns a gateway with the shared token.
+// errLocalTarget refuses addresses of the gateway's own machine and link-local addresses.
+var errLocalTarget = errors.New("address of the gateway's own machine or link-local")
+
 func NewHandler(token string, allow []string, version string, log *slog.Logger) *Handler {
+	return NewHandlerLocal(token, allow, version, log, false)
+}
+
+// NewHandlerLocal is NewHandler; local also lets the gateway reach its own machine, for tests only.
+func NewHandlerLocal(token string, allow []string, version string, log *slog.Logger, local bool) *Handler {
+	dialer := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second, Control: func(_, address string, _ syscall.RawConn) error {
+		host, _, err := net.SplitHostPort(address)
+		if err != nil {
+			return errLocalTarget
+		}
+		ip := net.ParseIP(host)
+		if ip == nil {
+			return errLocalTarget
+		}
+		if local {
+			return nil
+		}
+		if ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
+			return errLocalTarget
+		}
+		return nil
+	}}
 	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.DialContext = dialer.DialContext
 	tr.Proxy = nil // the gateway itself is the other place in the network
 	tr.TLSHandshakeTimeout = 15 * time.Second
 	return &Handler{
@@ -268,6 +294,10 @@ func (h *Handler) forward(parent context.Context, in Request) Response {
 	}
 	started := time.Now()
 	resp, err := h.Client.Do(req)
+	if err != nil && errors.Is(err, errLocalTarget) {
+		h.Log.Warn("gateway target not allowed", "host", u.Hostname())
+		return Response{Error: KindRefusedByGateway, Detail: u.Hostname()}
+	}
 	if err != nil {
 		kind := Classify(err)
 		h.Log.Info("gateway relay failed", "host", u.Hostname(), "kind", kind, "err", err)

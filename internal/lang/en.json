@@ -2917,7 +2917,7 @@
     "duration_minutes_other": "{count} minutes",
     "duration_short": "under 2 minutes",
     "gateway_failed": "Not reachable via gateway “{name}”: {problem}",
-    "gateway_not_allowed": "the gateway may not call this site (LIGHTHOUSE_GATEWAY_ALLOW)",
+    "gateway_not_allowed": "the gateway may not call this site (target list or its own machine)",
     "gateway_other": "Gateway error: {error}",
     "gateway_signature": "the answer of the gateway is not signed",
     "gateway_token": "the gateway rejects the token",
