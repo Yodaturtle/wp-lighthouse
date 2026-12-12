@@ -13,9 +13,6 @@ export async function downloadBackup(backup, archive, { plain = false, password 
   a.remove();
 }
 
-// needsDialog: an encrypted backup asks how it is wanted, or for its password.
-export const needsDialog = (backup) => !!backup.encrypted;
-
 export const weekdays = () => [
   { value: -1, label: tr('settings.daily') },
   { value: 1, label: tr('settings.monday') },

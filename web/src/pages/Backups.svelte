@@ -12,11 +12,13 @@
   import BackupList from '../components/BackupList.svelte';
   import BackupUpload from '../components/BackupUpload.svelte';
   import BackupSettingsDialog from '../components/BackupSettingsDialog.svelte';
+  import RestorePluginInfo from '../components/RestorePluginInfo.svelte';
   import { scheduleText, keepText } from '../lib/backups.js';
 
   let data = $state(null);
   let settings = $state(null); // backup settings of the sites
   let uploading = $state(false);
+  let restoreInfo = $state(false);
   let editing = $state(null); // settings rows being edited
   let picked = $state([]);
   const tab = $derived(app.route.params[0] === 'settings' ? 'settings' : 'list');
@@ -81,7 +83,8 @@
       }
       g.backups.push(b);
     }
-    return out.map((g) => {
+    // Only sites that have backups; the tiles above still count the sites without one.
+    return out.filter((g) => g.backups.length).map((g) => {
       const done = g.backups.filter((b) => b.status === 'ok');
       return {
         ...g,
@@ -136,10 +139,10 @@
 {:else}
   <Tiles items={tiles} />
   <div class="card">
-    <DataTable rows={groups} {columns} rowKey={(r) => r.key} sortKey="name" persist="backup-groups" searchPlaceholder={tr('common.search_site')} empty={tr('backups.no_sites')} bind:expanded>
+    <DataTable rows={groups} {columns} rowKey={(r) => r.key} sortKey="name" persist="backup-groups" searchPlaceholder={tr('common.search_site')} empty={tr('backups.none')} bind:expanded>
       {#snippet tools()}
         <span class="spacer"></span>
-        <a class="btn" href="/api/restore-plugin" download id="backups-restore-plugin">{tr('backups.restore_plugin')}</a>
+        <button class="btn" type="button" id="backups-restore-plugin" onclick={() => (restoreInfo = true)}>{tr('backups.restore_plugin')}</button>
         {#if isAdmin()}<button class="btn" type="button" id="backups-upload" onclick={() => (uploading = true)}>{tr('site_backups.upload')}</button>{/if}
       {/snippet}
       {#snippet cell(row, col)}
@@ -165,6 +168,10 @@
 
 {#if uploading}
   <BackupUpload onclose={() => (uploading = false)} ondone={load} />
+{/if}
+
+{#if restoreInfo}
+  <RestorePluginInfo onclose={() => (restoreInfo = false)} />
 {/if}
 
 {#if editing}

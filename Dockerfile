@@ -8,7 +8,7 @@ COPY internal/lang /src/internal/lang
 RUN npm run build
 
 # Stage 2: build the server on the build machine for the target platform (pure Go, no cgo)
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT

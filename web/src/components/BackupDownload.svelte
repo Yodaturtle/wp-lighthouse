@@ -1,23 +1,29 @@
 <script>
-  // Downloading an encrypted backup: as it is kept, under the password of its site, or decrypted
-  // after entering that password; one archive of it is always decrypted.
+  // Downloading a backup: the whole backup, the database or the files. An encrypted backup comes as
+  // it is kept or decrypted after entering its password; a single archive of it is always decrypted.
   import { tr } from '../lib/i18n.js';
   import { fail } from '../lib/app.svelte.js';
-  import { fmtDate } from '../lib/format.js';
+  import { fmtDate, fmtSize } from '../lib/format.js';
   import { downloadBackup } from '../lib/backups.js';
   import Dialog from './Dialog.svelte';
 
-  let { backup, archive = 'all', onclose } = $props();
+  let { backup, onclose } = $props();
+  const parts = $derived([
+    { key: 'all', label: tr('backup_download.all'), size: backup.db_size + backup.files_size, ok: !!backup.db_size && !!backup.files_size },
+    { key: 'database', label: tr('backup_download.database'), size: backup.db_size, ok: !!backup.db_size },
+    { key: 'files', label: tr('backup_download.files'), size: backup.files_size, ok: !!backup.files_size }
+  ]);
+  let part = $state((() => (backup.db_size && backup.files_size ? 'all' : backup.db_size ? 'database' : 'files'))());
   let plain = $state(false);
   let password = $state('');
   let busy = $state(false);
-  const asking = $derived(archive !== 'all' || plain);
+  const asking = $derived(!!backup.encrypted && (part !== 'all' || plain));
 
   async function go() {
     if (busy || (asking && !password)) return;
     busy = true;
     try {
-      await downloadBackup(backup, archive, { plain: asking, password: asking ? password : '' });
+      await downloadBackup(backup, part, { plain: asking, password: asking ? password : '' });
       onclose();
     } catch (err) {
       fail(err);
@@ -29,10 +35,21 @@
 
 <Dialog title={tr('backup_download.title', { date: fmtDate(backup.created_at) })} size="s" {onclose} guard={false}>
   <form class="form" id="bd-form" onsubmit={(e) => { e.preventDefault(); go(); }}>
-    {#if archive === 'all'}
-      <div class="seg" id="bd-kind">
-        <button type="button" class:active={!plain} data-kind="encrypted" onclick={() => (plain = false)}>{tr('backup_download.encrypted')}</button>
-        <button type="button" class:active={plain} data-kind="plain" onclick={() => (plain = true)}>{tr('backup_download.plain')}</button>
+    <div class="form-row">
+      <div class="label">{tr('backup_download.what')}</div>
+      <div class="choice-list" id="bd-part" role="radiogroup">
+        {#each parts as p (p.key)}
+          <label class="check"><input type="radio" name="bd-part" value={p.key} data-part={p.key} disabled={!p.ok} bind:group={part} /> <span class="grow">{p.label}</span> <span class="muted">{p.ok ? fmtSize(p.size) : ''}</span></label>
+        {/each}
+      </div>
+    </div>
+    {#if backup.encrypted && part === 'all'}
+      <div class="form-row">
+        <div class="label">{tr('backup_download.format')}</div>
+        <div class="choice-list" id="bd-kind" role="radiogroup">
+          <label class="check"><input type="radio" name="bd-kind" value={false} data-kind="encrypted" bind:group={plain} /> {tr('backup_download.encrypted')}</label>
+          <label class="check"><input type="radio" name="bd-kind" value={true} data-kind="plain" bind:group={plain} /> {tr('backup_download.plain')}</label>
+        </div>
       </div>
     {/if}
     {#if asking}

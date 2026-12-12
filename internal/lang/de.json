@@ -4012,6 +4012,7 @@
     "deleted": "Sicherung gelöscht.",
     "detail_title": "Sicherung vom {date}",
     "download": "Herunterladen",
+    "download_choose": "Herunterladen …",
     "files": "Dateien",
     "files_info": "{size} · {files} Dateien",
     "left_out": "Ausgelassen",
@@ -4043,17 +4044,12 @@
     "state_running": "Läuft",
     "title": "Sicherungen",
     "upload": "Sicherung hochladen",
-    "upload_bundle": "Sicherung (sicherung-….zip)",
     "upload_checking": "Archive werden geprüft …",
-    "upload_database": "Datenbank-Archiv (database.zip)",
     "upload_done": "Sicherung hochgeladen.",
     "upload_failed": "Hochladen abgebrochen: {error}",
-    "upload_files": "Dateien-Archiv (files.zip)",
-    "upload_one": "Eine Datei",
     "upload_progress": "{name}: {done} von {all}",
     "upload_start": "Hochladen",
     "upload_title": "Sicherung hochladen",
-    "upload_two": "Zwei Archive",
     "uploaded": "hochgeladen"
   },
   "site_security": {
@@ -4237,15 +4233,29 @@
     "title_one": "Sicherungseinstellungen: {site}"
   },
   "backup_download": {
+    "all": "Vollständige Sicherung",
+    "database": "Nur Datenbank",
     "encrypted": "Verschlüsselt",
+    "files": "Nur Dateien",
+    "format": "Format",
     "password": "Passwort der Sicherung",
     "plain": "Entschlüsselt",
-    "title": "Sicherung vom {date} herunterladen"
+    "title": "Sicherung vom {date} herunterladen",
+    "what": "Inhalt"
   },
   "backup_upload": {
     "assigned": "Sicherung hochgeladen und {site} zugeordnet.",
+    "choose": "Dateien auswählen",
+    "drop": "Sicherung hierher ziehen",
     "duplicate": "Diese Sicherung ist bereits vorhanden ({site}).",
+    "hint": "Eine Datei (backup.zip) oder zwei Archive (database.zip und files.zip)",
+    "invalid": "Erwartet: eine vollständige Sicherung oder je ein Datenbank- und ein Dateien-Archiv.",
+    "part_all": "Vollständige Sicherung",
+    "part_database": "Datenbank-Archiv",
+    "part_files": "Dateien-Archiv",
+    "part_none": "Kein ZIP-Archiv",
     "password": "Passwort der Sicherung",
+    "reading": "Wird erkannt …",
     "unlock": "Entschlüsseln"
   },
   "formats": {
@@ -4261,5 +4271,18 @@
   "languages": {
     "de": "Deutsch",
     "en": "English"
+  },
+  "restore_info": {
+    "download": "Plugin herunterladen",
+    "how": "Auf der Zielseite unter Plugins → Installieren → Plugin hochladen einspielen und aktivieren, dann unter Werkzeuge → WP Lighthouse Restore die Sicherung wählen.",
+    "how_label": "So geht’s",
+    "lead": "Das Plugin spielt eine Sicherung von Lighthouse auf einer WordPress-Seite ein – ohne Lighthouse und ohne Connector.",
+    "note": "Verschlüsselte Sicherungen brauchen ihr Passwort. Nach dem Wiederherstellen kann das Plugin wieder gelöscht werden.",
+    "note_label": "Hinweis",
+    "sources": "Datei hochladen, Link (z. B. Nextcloud, Google Drive, Dropbox, SharePoint) oder FTP.",
+    "sources_label": "Quellen",
+    "title": "WP Lighthouse Restore",
+    "when": "Für den Notfall: Die Seite ist defekt, Lighthouse ist nicht erreichbar oder die Seite zieht auf einen neuen Server um. Ist der Connector verbunden, stellt Lighthouse selbst wieder her; dafür braucht es das Plugin nicht.",
+    "when_label": "Wofür"
   }
 }

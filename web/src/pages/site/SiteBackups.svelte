@@ -5,20 +5,21 @@
   import { fail, toast, confirmAction } from '../../lib/app.svelte.js';
   import { fmtDate, fmtSize } from '../../lib/format.js';
   import { startJob } from '../../lib/actions.js';
-  import { downloadBackup, needsDialog } from '../../lib/backups.js';
   import Dialog from '../../components/Dialog.svelte';
   import DataTable from '../../components/DataTable.svelte';
   import BackupRestore from '../../components/BackupRestore.svelte';
   import BackupUpload from '../../components/BackupUpload.svelte';
   import BackupDownload from '../../components/BackupDownload.svelte';
   import BackupSettingsDialog from '../../components/BackupSettingsDialog.svelte';
+  import RestorePluginInfo from '../../components/RestorePluginInfo.svelte';
 
   let { site } = $props();
   let backups = $state(null);
   let notes = $state(null); // backup whose notes are shown
   let uploading = $state(false);
   let restoring = $state(null); // backup chosen for restoring
-  let downloading = $state(null); // { backup, archive } of an encrypted backup
+  let downloading = $state(null); // backup chosen for downloading
+  let restoreInfo = $state(false);
   let settingsRow = $state(null); // backup settings of the site, while editing them
 
   async function load() {
@@ -48,18 +49,6 @@
     { key: 'created_by', label: tr('common.by') }
   ];
 
-  async function download(row, archive) {
-    if (needsDialog(row)) {
-      downloading = { backup: row, archive };
-      return;
-    }
-    try {
-      await downloadBackup(row, archive);
-    } catch (err) {
-      fail(err);
-    }
-  }
-
   async function openSettings() {
     try {
       const all = await get('/api/backup-settings');
@@ -85,7 +74,7 @@
   <DataTable rows={backups || []} {columns} sortKey="created_at" sortDir={-1} loading={backups === null} search={false} empty={tr('site_backups.none')} onrow={(r) => (notes = r)} count={[tr('site_backups.one'), tr('site_backups.many')]}>
     {#snippet tools()}
       <span class="spacer"></span>
-      <a class="btn" href="/api/restore-plugin" download id="sb-restore-plugin">{tr('backups.restore_plugin')}</a>
+      <button class="btn" type="button" id="sb-restore-plugin" onclick={() => (restoreInfo = true)}>{tr('backups.restore_plugin')}</button>
       <button class="btn" type="button" id="sb-settings" onclick={openSettings}>{tr('backup_settings.button')}</button>
       <button class="btn" type="button" id="sb-upload" onclick={() => (uploading = true)}>{tr('site_backups.upload')}</button>
       <button class="btn primary" type="button" id="sb-start" disabled={(backups || []).some((b) => b.status === 'running')} onclick={() => startJob({ action: 'backup.create', site_ids: [site.id] })}>{tr('site_backups.start')}</button>
@@ -95,9 +84,7 @@
     {/snippet}
     {#snippet actions(row)}
       {#if row.status === 'ok'}
-        {#if row.db_size && row.files_size}<button class="btn small" type="button" data-backup-all={row.id} onclick={() => download(row, 'all')}>{tr('site_backups.download')}</button>{/if}
-        {#if row.db_size}<button class="btn small" type="button" data-backup-db={row.id} onclick={() => download(row, 'database')}>{tr('site_backups.database')}</button>{/if}
-        {#if row.files_size}<button class="btn small" type="button" data-backup-files={row.id} onclick={() => download(row, 'files')}>{tr('site_backups.files')}</button>{/if}
+        {#if row.db_size || row.files_size}<button class="btn small" type="button" data-backup-download={row.id} onclick={() => (downloading = row)}>{tr('site_backups.download_choose')}</button>{/if}
         {#if row.db_size && row.files_size && row.site_prefix}<button class="btn small" type="button" data-backup-restore={row.id} onclick={() => (restoring = row)}>{tr('site_backups.restore')}</button>{/if}
       {/if}
       {#if row.status !== 'running' || row.origin === 'upload'}<button class="btn small danger" type="button" data-backup-delete={row.id} onclick={() => remove(row)}>{tr('common.delete')}</button>{/if}
@@ -114,7 +101,11 @@
 {/if}
 
 {#if downloading}
-  <BackupDownload backup={downloading.backup} archive={downloading.archive} onclose={() => (downloading = null)} />
+  <BackupDownload backup={downloading} onclose={() => (downloading = null)} />
+{/if}
+
+{#if restoreInfo}
+  <RestorePluginInfo onclose={() => (restoreInfo = false)} />
 {/if}
 
 {#if settingsRow}

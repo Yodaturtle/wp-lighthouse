@@ -4,7 +4,6 @@
   import { del } from '../lib/api.js';
   import { go, fail, toast, confirmAction } from '../lib/app.svelte.js';
   import { fmtDate, fmtSize } from '../lib/format.js';
-  import { downloadBackup, needsDialog } from '../lib/backups.js';
   import DataTable from './DataTable.svelte';
   import BackupDownload from './BackupDownload.svelte';
   import BackupRestore from './BackupRestore.svelte';
@@ -15,18 +14,6 @@
   let busy = $state(false);
   let downloading = $state(null);
   let restoring = $state(null);
-
-  async function download(row) {
-    if (needsDialog(row)) {
-      downloading = row;
-      return;
-    }
-    try {
-      await downloadBackup(row, 'all');
-    } catch (err) {
-      fail(err);
-    }
-  }
 
   const STATE = { ok: tr('site_backups.state_ok'), running: tr('site_backups.state_running'), failed: tr('site_backups.state_failed') };
   const STATE_KIND = { ok: 'ok', running: 'info', failed: 'error' };
@@ -67,7 +54,7 @@
   {/snippet}
   {#snippet actions(row)}
     {#if row.status === 'ok' && row.db_size && row.files_size}
-      <button class="btn small" type="button" data-list-download={row.id} onclick={() => download(row)}>{tr('site_backups.download')}</button>
+      <button class="btn small" type="button" data-list-download={row.id} onclick={() => (downloading = row)}>{tr('site_backups.download_choose')}</button>
       {#if row.site_prefix}<button class="btn small" type="button" data-list-restore={row.id} onclick={() => (restoring = row)}>{tr('site_backups.restore')}</button>{/if}
     {/if}
   {/snippet}

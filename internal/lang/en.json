@@ -4012,6 +4012,7 @@
     "deleted": "Backup deleted.",
     "detail_title": "Backup from {date}",
     "download": "Download",
+    "download_choose": "Download …",
     "files": "Files",
     "files_info": "{size} · {files} files",
     "left_out": "Left out",
@@ -4043,17 +4044,12 @@
     "state_running": "Running",
     "title": "Backups",
     "upload": "Upload backup",
-    "upload_bundle": "Backup (backup-….zip)",
     "upload_checking": "Checking archives …",
-    "upload_database": "Database archive (database.zip)",
     "upload_done": "Backup uploaded.",
     "upload_failed": "Upload aborted: {error}",
-    "upload_files": "Files archive (files.zip)",
-    "upload_one": "One file",
     "upload_progress": "{name}: {done} of {all}",
     "upload_start": "Upload",
     "upload_title": "Upload backup",
-    "upload_two": "Two archives",
     "uploaded": "uploaded"
   },
   "site_security": {
@@ -4237,15 +4233,29 @@
     "title_one": "Backup settings: {site}"
   },
   "backup_download": {
+    "all": "Complete backup",
+    "database": "Database only",
     "encrypted": "Encrypted",
+    "files": "Files only",
+    "format": "Format",
     "password": "Password of the backup",
     "plain": "Decrypted",
-    "title": "Download backup from {date}"
+    "title": "Download backup from {date}",
+    "what": "Content"
   },
   "backup_upload": {
     "assigned": "Backup uploaded and assigned to {site}.",
+    "choose": "Choose files",
+    "drop": "Drop the backup here",
     "duplicate": "This backup already exists ({site}).",
+    "hint": "One file (backup.zip) or two archives (database.zip and files.zip)",
+    "invalid": "Expected: one complete backup, or one database archive and one files archive.",
+    "part_all": "Complete backup",
+    "part_database": "Database archive",
+    "part_files": "Files archive",
+    "part_none": "No ZIP archive",
     "password": "Password of the backup",
+    "reading": "Recognising …",
     "unlock": "Decrypt"
   },
   "formats": {
@@ -4261,5 +4271,18 @@
   "languages": {
     "de": "Deutsch",
     "en": "English"
+  },
+  "restore_info": {
+    "download": "Download plugin",
+    "how": "On the target site, upload and activate it under Plugins → Add New → Upload Plugin, then choose the backup under Tools → WP Lighthouse Restore.",
+    "how_label": "How",
+    "lead": "The plugin restores a Lighthouse backup onto a WordPress site – without Lighthouse and without the connector.",
+    "note": "Encrypted backups need their password. After restoring, the plugin can be deleted again.",
+    "note_label": "Note",
+    "sources": "File upload, link (e.g. Nextcloud, Google Drive, Dropbox, SharePoint) or FTP.",
+    "sources_label": "Sources",
+    "title": "WP Lighthouse Restore",
+    "when": "For emergencies: the site is broken, Lighthouse cannot be reached, or the site moves to a new server. While the connector is paired, Lighthouse restores by itself; the plugin is not needed for that.",
+    "when_label": "What for"
   }
 }

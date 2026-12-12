@@ -1,34 +1,56 @@
 <script>
-  // Uploading a backup from elsewhere, piece by piece: the one-file backup or both archives. Into
-  // the backups of a site, or without one: then it goes to the site it is of when that site is
-  // here. An encrypted backup asks for its password; one that is here already is not kept twice.
+  // Uploading a backup from elsewhere, piece by piece: the one-file backup or both archives, told
+  // apart by their content. Into the backups of a site, or without one: then it goes to the site it
+  // is of when that site is here. An encrypted backup asks for its password; one that is here
+  // already is not kept twice.
   import { tr } from '../lib/i18n.js';
   import { api, post, del } from '../lib/api.js';
   import { fail, toast } from '../lib/app.svelte.js';
   import { fmtSize } from '../lib/format.js';
+  import { backupPart } from '../lib/ziplist.js';
   import Dialog from './Dialog.svelte';
+  import DropTarget from './DropTarget.svelte';
 
   let { site = null, onclose, ondone = null } = $props();
 
-  let single = $state(true);
-  let bundle = $state(null);
-  let dbFile = $state(null);
-  let filesFile = $state(null);
+  let chosen = $state([]); // [{ file, part }]
+  let reading = $state(false);
   let state = $state('');
   let busy = $state(false);
   let pending = $state(0); // an upload waiting for its password
   let password = $state('');
+  let input = $state();
   let cancel = false;
 
-  const ready = $derived(pending ? !!password : single ? !!bundle : !!dbFile && !!filesFile);
+  const PARTS = { all: tr('backup_upload.part_all'), database: tr('backup_upload.part_database'), files: tr('backup_upload.part_files'), '': tr('backup_upload.part_none') };
+  // A backup is one complete file, or one database archive with one files archive.
+  const plan = $derived.by(() => {
+    const kinds = chosen.map((c) => c.part).sort().join(',');
+    if (kinds === 'all') return [{ name: 'all', file: chosen[0].file }];
+    if (kinds === 'database,files') return ['database', 'files'].map((name) => ({ name, file: chosen.find((c) => c.part === name).file }));
+    return null;
+  });
+  const invalid = $derived(!reading && chosen.length > 0 && !plan);
+  const ready = $derived(pending ? !!password : !!plan && !reading);
 
-  async function sendArchive(id, name, file, piece, label) {
+  async function pick(files) {
+    const list = [...files].slice(0, 2);
+    if (!list.length) return;
+    reading = true;
+    try {
+      chosen = await Promise.all(list.map(async (file) => ({ file, part: await backupPart(file) })));
+    } finally {
+      reading = false;
+    }
+  }
+
+  async function sendArchive(id, name, file, piece) {
     let offset = 0;
     while (offset < file.size) {
       if (cancel) throw new Error(tr('site_backups.upload_failed', { error: tr('common.cancel') }));
       const res = await api('PUT', '/api/backups/' + id + '/upload/' + name + '?offset=' + offset, file.slice(offset, offset + piece));
       offset = res.size;
-      state = tr('site_backups.upload_progress', { name: label, done: fmtSize(offset), all: fmtSize(file.size) });
+      state = tr('site_backups.upload_progress', { name: PARTS[name], done: fmtSize(offset), all: fmtSize(file.size) });
     }
   }
 
@@ -62,12 +84,7 @@
       if (!pending) {
         const started = await post(site ? '/api/sites/' + site.id + '/backups/upload' : '/api/backups/upload', {});
         id = started.id;
-        if (single) {
-          await sendArchive(id, 'all', bundle, started.piece, tr('site_backups.upload_bundle'));
-        } else {
-          await sendArchive(id, 'database', dbFile, started.piece, tr('site_backups.upload_database'));
-          await sendArchive(id, 'files', filesFile, started.piece, tr('site_backups.upload_files'));
-        }
+        for (const p of plan) await sendArchive(id, p.name, p.file, started.piece);
       }
       await finish(id);
     } catch (err) {
@@ -98,19 +115,22 @@
         <input class="field" id="sb-upload-password" type="password" autocomplete="off" bind:value={password} onkeydown={(e) => e.key === 'Enter' && upload()} />
       </div>
     {:else}
-      <div class="seg" id="sb-upload-kind">
-        <button type="button" class:active={single} data-kind="one" disabled={busy} onclick={() => (single = true)}>{tr('site_backups.upload_one')}</button>
-        <button type="button" class:active={!single} data-kind="two" disabled={busy} onclick={() => (single = false)}>{tr('site_backups.upload_two')}</button>
-      </div>
-      {#if single}
-        <label for="sb-upload-bundle">{tr('site_backups.upload_bundle')}</label>
-        <input type="file" id="sb-upload-bundle" accept=".zip,application/zip" disabled={busy} onchange={(e) => (bundle = e.currentTarget.files?.[0] || null)} />
-      {:else}
-        <label for="sb-upload-db">{tr('site_backups.upload_database')}</label>
-        <input type="file" id="sb-upload-db" accept=".zip,application/zip" disabled={busy} onchange={(e) => (dbFile = e.currentTarget.files?.[0] || null)} />
-        <label for="sb-upload-files">{tr('site_backups.upload_files')}</label>
-        <input type="file" id="sb-upload-files" accept=".zip,application/zip" disabled={busy} onchange={(e) => (filesFile = e.currentTarget.files?.[0] || null)} />
+      <DropTarget label={tr('backup_upload.drop')} enabled={!busy} ondrop={pick}>
+        <div class="file-drop" id="sb-upload-drop">
+          <span>{tr('backup_upload.drop')}</span>
+          <button class="btn" type="button" id="sb-upload-choose" disabled={busy} onclick={() => input.click()}>{tr('backup_upload.choose')}</button>
+          <span class="muted">{tr('backup_upload.hint')}</span>
+          <input type="file" id="sb-upload-input" multiple hidden accept=".zip,application/zip" bind:this={input} onchange={(e) => { pick(e.currentTarget.files || []); e.currentTarget.value = ''; }} />
+        </div>
+      </DropTarget>
+      {#if chosen.length}
+        <ul class="file-parts" id="sb-upload-files">
+          {#each chosen as c (c.file.name + c.file.size)}
+            <li data-part={c.part}><span class="cell-clip strong" title={c.file.name}>{c.file.name}</span><span class="muted">{fmtSize(c.file.size)}</span><span class="badge {c.part ? 'ok' : 'error'}">{reading ? tr('backup_upload.reading') : PARTS[c.part]}</span></li>
+          {/each}
+        </ul>
       {/if}
+      {#if invalid}<p class="error-text" id="sb-upload-invalid">{tr('backup_upload.invalid')}</p>{/if}
     {/if}
     {#if state}<p class="muted" id="sb-upload-state">{state}</p>{/if}
   </div>

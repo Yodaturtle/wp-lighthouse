@@ -348,7 +348,7 @@
       {/if}
       <div class="sidebar-foot">
         <div class="user-line">
-          <button class="name account" type="button" title={tr('shell.my_account')} onclick={() => (account = true)}>{app.session.user.display_name || app.session.user.username}</button>
+          <button class="name account" type="button" title={(app.session.user.display_name || app.session.user.username) + ' · ' + tr('shell.my_account')} onclick={() => (account = true)}>{app.session.user.display_name || app.session.user.username}</button>
           <button class="icon-btn" type="button" title={app.theme === 'dark' ? tr('shell.light_theme') : tr('shell.dark_theme')} aria-label={tr('shell.switch_theme')} onclick={() => setTheme(app.theme === 'dark' ? 'light' : 'dark')}>
             {app.theme === 'dark' ? '☀' : '☾'}
           </button>
