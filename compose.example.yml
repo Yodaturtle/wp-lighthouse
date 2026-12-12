@@ -1,8 +1,9 @@
 # Example deployment of Lighthouse. Adjust addresses and names to your environment.
 services:
   lighthouse:
-    build:
-      context: .
+    # Ready image for amd64, arm64 and armv7; ":1" follows all 1.x releases.
+    # To build from the source code instead, use "build: ." in a clone of the repository.
+    image: ghcr.io/yodaturtle/wp-lighthouse:1
     restart: unless-stopped
     environment:
       TZ: Europe/Berlin

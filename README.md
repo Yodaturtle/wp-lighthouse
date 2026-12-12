@@ -44,18 +44,20 @@ Please report vulnerabilities confidentially: see [SECURITY.md](SECURITY.md).
 
 ## Requirements
 
-- Docker with Compose (the image is built from source, on amd64 and ARM)
+- Docker with Compose; ready images for amd64, arm64 and armv7, or a build from the source code
 - A reverse proxy with TLS in front of Lighthouse
 - WordPress sites from version 6.2 with PHP 7.3 or later for the connector
 
 ## Installation
 
+Take [`compose.example.yml`](compose.example.yml), adjust it and start:
+
 ```bash
-git clone <address of this repository> wp-lighthouse
-cd wp-lighthouse
-docker compose -f compose.example.yml build
+docker compose -f compose.example.yml pull
 docker compose -f compose.example.yml up -d
 ```
+
+The image `ghcr.io/yodaturtle/wp-lighthouse` has the tags `latest`, `1` (all 1.x releases), `1.0` and the exact version such as `1.0.1`. Every image of a release is rebuilt once a week with the current base packages. To build it yourself, clone the repository and replace `image:` with `build: .`.
 
 The example [`compose.example.yml`](compose.example.yml) creates two volumes (data and keys) and publishes Lighthouse on `127.0.0.1:8080` only. The reverse proxy forwards the public address (HTTPS) there; its address belongs in `LIGHTHOUSE_TRUSTED_PROXIES`.
 
@@ -99,7 +101,7 @@ If the instance cannot reach a site directly, a gateway elsewhere in the network
 ## Operation
 
 - **Back up:** the data volume (`/data`) and the key directory (`/keys`), plus the emergency key in another place.
-- **Update:** fetch the new state, rebuild the image, restart the container. The database is adjusted at start.
+- **Update:** `docker compose pull` and `docker compose up -d` (or, when built yourself, fetch the new state, rebuild and restart). The database is adjusted at start.
 - **Health:** `GET /healthz`; the container comes with a health check.
 
 ## Development

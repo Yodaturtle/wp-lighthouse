@@ -1,5 +1,5 @@
-# Stage 1: build the web interface
-FROM node:22-alpine AS web
+# Stage 1: build the web interface (on the build machine; the result is the same for every platform)
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -7,8 +7,11 @@ COPY web/ ./
 COPY internal/lang /src/internal/lang
 RUN npm run build
 
-# Stage 2: build the server (pure Go, no cgo, so it builds natively on amd64 and ARM)
-FROM golang:1.26.11-alpine AS build
+# Stage 2: build the server on the build machine for the target platform (pure Go, no cgo)
+FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
+ARG TARGETVARIANT
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -16,7 +19,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY plugins ./plugins
 COPY --from=web /src/internal/webui/dist ./internal/webui/dist
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/lighthouse ./cmd/lighthouse
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} go build -trimpath -ldflags="-s -w" -o /out/lighthouse ./cmd/lighthouse
 
 # Stage 3: runtime
 FROM alpine:3.22

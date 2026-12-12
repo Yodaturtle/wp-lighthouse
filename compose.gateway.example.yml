@@ -1,8 +1,8 @@
 # Example deployment of a gateway. It uses the same image as Lighthouse.
 services:
   lighthouse-gateway:
-    build:
-      context: .
+    # The same image as Lighthouse; to build from the source code, use "build: ." instead.
+    image: ghcr.io/yodaturtle/wp-lighthouse:1
     restart: unless-stopped
     command: ["gateway"]
     environment:
