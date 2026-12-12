@@ -1,0 +1,283 @@
+/* Settings page of the connector. Every rule is bound to .lhc-app, so the rest of the backend stays as it is. */
+.lhc-app {
+	--lhc-bg: #f2f2f2;
+	--lhc-surface: #ffffff;
+	--lhc-overlay: #ffffff;
+	--lhc-surface-2: #f7f7f7;
+	--lhc-border: #dcdcdc;
+	--lhc-border-strong: #a3a3a3;
+	--lhc-text: #1c1c1c;
+	--lhc-strong: #0a0a0a;
+	--lhc-muted: #666666;
+	--lhc-accent: #2271b1;
+	--lhc-accent-text: #ffffff;
+	--lhc-ok: #00a32a;
+	--lhc-ok-bg: #edfaef;
+	--lhc-warn: #996800;
+	--lhc-warn-bg: #fcf9e8;
+	--lhc-error: #d63638;
+	--lhc-error-bg: #fcf0f1;
+	--lhc-track: #a7aaad;
+	--lhc-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+	--lhc-edge: #dcdcdc;
+	color-scheme: light;
+	box-sizing: border-box;
+	padding: 20px 28px 32px;
+	background: var(--lhc-bg);
+	color: var(--lhc-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+.lhc-app[data-lhc-mode="dark"] {
+	--lhc-bg: #141414;
+	--lhc-surface: #1c1c1c;
+	--lhc-overlay: #1c1c1c;
+	--lhc-surface-2: #232323;
+	--lhc-border: #333333;
+	--lhc-border-strong: #5c5c5c;
+	--lhc-text: #e3e3e3;
+	--lhc-strong: #ffffff;
+	--lhc-muted: #9a9a9a;
+	--lhc-accent: #3ea6ff;
+	--lhc-accent-text: #0a0a0a;
+	--lhc-ok: #4fc48d;
+	--lhc-ok-bg: #1f2e26;
+	--lhc-warn: #e8b03a;
+	--lhc-warn-bg: #332b1a;
+	--lhc-error: #f0776b;
+	--lhc-error-bg: #3a2222;
+	--lhc-track: #5c5c5c;
+	--lhc-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+	--lhc-edge: #333333;
+	color-scheme: dark;
+}
+/* The page takes the whole content area next to the menu, in light as in dark. */
+body.lhc-page #wpcontent { padding-left: 0; }
+body.lhc-page #wpbody-content { padding-bottom: 0; }
+body.lhc-page #wpfooter { display: none; }
+.wrap.lhc-app { margin: 0; min-height: calc(100vh - 32px); border-left: 1px solid var(--lhc-edge); }
+.lhc-app > :not(dialog):not(.lhc-toast) { max-width: 1240px; }
+@media (max-width: 782px) { .wrap.lhc-app { min-height: calc(100vh - 46px); padding: 16px 14px 24px; } }
+@media (prefers-color-scheme: dark) {
+	.lhc-app[data-lhc-mode="auto"] {
+		--lhc-bg: #141414;
+		--lhc-surface: #1c1c1c;
+		--lhc-overlay: #1c1c1c;
+		--lhc-surface-2: #232323;
+		--lhc-border: #333333;
+		--lhc-border-strong: #5c5c5c;
+		--lhc-text: #e3e3e3;
+		--lhc-strong: #ffffff;
+		--lhc-muted: #9a9a9a;
+		--lhc-accent: #3ea6ff;
+		--lhc-accent-text: #0a0a0a;
+		--lhc-ok: #4fc48d;
+		--lhc-ok-bg: #1f2e26;
+		--lhc-warn: #e8b03a;
+		--lhc-warn-bg: #332b1a;
+		--lhc-error: #f0776b;
+		--lhc-error-bg: #3a2222;
+		--lhc-track: #5c5c5c;
+		--lhc-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+		--lhc-edge: #333333;
+		color-scheme: dark;
+	}
+}
+.lhc-app *, .lhc-app *::before, .lhc-app *::after { box-sizing: border-box; }
+.lhc-app h1, .lhc-app h2, .lhc-app h3 { color: var(--lhc-strong); margin: 0; padding: 0; }
+.lhc-app code { background: var(--lhc-surface-2); color: var(--lhc-text); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.lhc-app a { color: var(--lhc-accent); }
+
+/* Head of the page and the tab bar: in view while the page scrolls, as wide as the content. */
+.lhc-top { position: sticky; top: 32px; z-index: 6; margin-bottom: 16px; background: var(--lhc-bg); }
+@media (max-width: 782px) { .lhc-top { top: 46px; } }
+@media (max-width: 600px) { .lhc-top { top: 0; } }
+.lhc-page-header { display: flex; align-items: center; gap: 16px; padding: 16px 0 12px; }
+.lhc-page-header__icon { flex: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: var(--lhc-accent); color: #ffffff; }
+.lhc-page-header__icon svg { width: 20px; height: 20px; stroke-width: 2; }
+.lhc-page-header__title { flex: 0 1 auto; min-width: 96px; }
+.lhc-page-header__title h1 { margin: 0; padding: 0; font-size: 20px; line-height: 1.3; font-weight: 600; color: var(--lhc-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lhc-page-header__meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; color: var(--lhc-muted); min-width: 0; }
+.lhc-status { display: inline-flex; gap: 6px; min-width: 0; overflow: hidden; }
+.lhc-status:empty { display: none; }
+.lhc-version { flex: none; white-space: nowrap; }
+.lhc-page-header__actions { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.lhc-page-header__save { flex: 0 1 auto; min-width: 0; display: flex; justify-content: flex-end; gap: 8px; overflow: hidden; padding: 2px; }
+.lhc-page-header__save:empty { display: none; }
+.lhc-page-header__save > * { flex: none; }
+@media (max-width: 600px) {
+	.lhc-page-header { gap: 10px; }
+	.lhc-status .lhc-badge + .lhc-badge { display: none; }
+	.lhc-mode button { padding: 5px 8px; }
+}
+.lhc-mode { flex: none; display: inline-flex; border: 1px solid var(--lhc-border); border-radius: 8px; overflow: hidden; background: var(--lhc-surface); }
+.lhc-mode button { all: unset; cursor: pointer; padding: 5px 12px; font-size: 12.5px; color: var(--lhc-muted); border-bottom: 2px solid transparent; }
+.lhc-mode button + button { border-left: 1px solid var(--lhc-border); }
+.lhc-mode button:hover, .lhc-mode button:focus-visible { color: var(--lhc-strong); border-bottom-color: var(--lhc-border-strong); }
+.lhc-mode button[aria-pressed="true"] { color: var(--lhc-strong); font-weight: 600; border-bottom-color: var(--lhc-accent); }
+.lhc-mode button:focus-visible { outline: 2px solid var(--lhc-accent); outline-offset: -2px; }
+
+.lhc-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--lhc-border); font-size: 12px; line-height: 1.6; color: var(--lhc-text); background: var(--lhc-surface); white-space: nowrap; }
+.lhc-badge.ok { border-color: var(--lhc-ok); color: var(--lhc-ok); background: var(--lhc-ok-bg); }
+.lhc-badge.warn { border-color: var(--lhc-warn); color: var(--lhc-warn); background: var(--lhc-warn-bg); }
+.lhc-badge.off { border-color: var(--lhc-error); color: var(--lhc-error); background: var(--lhc-error-bg); }
+
+/* Notices of the page. */
+.lhc-notice { border: 1px solid var(--lhc-border); border-left: 4px solid var(--lhc-accent); background: var(--lhc-surface); border-radius: 6px; padding: 9px 14px; margin: 0 0 12px; }
+.lhc-app .lhc-notice { color: var(--lhc-text); }
+.lhc-app .lhc-notice.is-ok { border-left-color: var(--lhc-ok); }
+.lhc-app .lhc-notice.is-warn { border-left-color: var(--lhc-warn); }
+.lhc-app .lhc-notice.is-error { border-left-color: var(--lhc-error); }
+
+/* Tabs: a coloured bar under the active one, no background on hover. */
+.lhc-tabs { display: flex; flex-wrap: nowrap; gap: 2px; border-bottom: 1px solid var(--lhc-border); overflow: hidden; }
+.lhc-tab { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--lhc-muted); font-weight: 500; text-decoration: none; }
+.lhc-app a.lhc-tab { color: var(--lhc-muted); text-decoration: none; }
+.lhc-app a.lhc-tab:hover, .lhc-app a.lhc-tab:focus-visible { color: var(--lhc-strong); border-bottom-color: var(--lhc-border-strong); box-shadow: none; }
+.lhc-app a.lhc-tab.is-active { color: var(--lhc-strong); border-bottom-color: var(--lhc-accent); font-weight: 600; }
+.lhc-app a.lhc-tab:focus-visible { outline: 2px solid var(--lhc-accent); outline-offset: -2px; }
+.lhc-tab .lhc-dirty { width: 7px; height: 7px; border-radius: 50%; background: var(--lhc-warn); }
+.lhc-panel[hidden], [data-lhc-show][hidden] { display: none; }
+
+/* Title of a tab. Its save actions stand in the head of the page (admin.js). */
+.lhc-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.lhc-bar h2 { font-size: 15px; font-weight: 600; flex: 1; min-width: 160px; }
+
+.lhc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; align-items: start; }
+.lhc-card { background: var(--lhc-surface); border: 1px solid var(--lhc-border); border-radius: 8px; padding: 16px 20px 18px; min-width: 0; }
+.lhc-card + .lhc-card, .lhc-grid + .lhc-card, .lhc-card + .lhc-grid, .lhc-grid + .lhc-grid { margin-top: 16px; }
+.lhc-grid > .lhc-card { margin-top: 0; }
+.lhc-panel > form + .lhc-card, .lhc-panel > form + form, .lhc-panel > .lhc-card + form { margin-top: 16px; }
+.lhc-card h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.lhc-card h3 { font-size: 13px; font-weight: 600; margin: 16px 0 8px; }
+.lhc-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; }
+.lhc-facts dt { color: var(--lhc-muted); }
+.lhc-facts dd { margin: 0; overflow-wrap: anywhere; }
+.lhc-hint { color: var(--lhc-muted); font-size: 12.5px; margin: 6px 0 0; }
+.lhc-actions { display: flex; gap: 8px; flex-wrap: nowrap; overflow: hidden; align-items: center; margin-top: 14px; padding: 3px; margin-left: -3px; margin-right: -3px; }
+.lhc-actions > * { flex: none; }
+.lhc-actions form { margin: 0; }
+.lhc-app fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.lhc-app fieldset[disabled] { opacity: 0.72; }
+
+/* Switches with their label and a short line below. */
+.lhc-switch { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 8px 0; cursor: pointer; }
+.lhc-switch + .lhc-switch { border-top: 1px solid var(--lhc-border); }
+.lhc-switch input { appearance: none; -webkit-appearance: none; position: relative; width: 34px; height: 20px; margin: 1px 0 0; border: 0; border-radius: 999px; background: var(--lhc-track); cursor: pointer; transition: background-color 0.15s; box-shadow: none; }
+.lhc-switch input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; margin: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.lhc-switch input:checked { background: var(--lhc-accent); }
+.lhc-switch input:checked::before { transform: translateX(14px); content: ""; }
+.lhc-switch input:focus-visible { outline: 2px solid var(--lhc-accent); outline-offset: 2px; }
+.lhc-switch input:disabled { cursor: default; opacity: 0.55; }
+.lhc-switch .lhc-label { color: var(--lhc-text); font-weight: 500; }
+.lhc-switch small { grid-column: 2; color: var(--lhc-muted); font-size: 12.5px; }
+
+/* Fields and buttons of the page. */
+.lhc-row { display: grid; gap: 5px; margin: 0 0 12px; }
+.lhc-row > label, .lhc-row > .lhc-label { font-size: 12.5px; font-weight: 600; color: var(--lhc-muted); }
+.lhc-inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lhc-app .lhc-field { width: 100%; max-width: 100%; min-height: 34px; padding: 5px 10px; border: 1px solid var(--lhc-border-strong); border-radius: 6px; background: var(--lhc-surface); color: var(--lhc-text); font: inherit; box-shadow: none; }
+.lhc-app textarea.lhc-field { min-height: 90px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; }
+.lhc-app .lhc-field.small { width: 110px; }
+.lhc-app .lhc-field:focus { border-color: var(--lhc-accent); outline: 2px solid var(--lhc-accent); outline-offset: -1px; box-shadow: none; }
+.lhc-app .lhc-field:disabled { opacity: 0.6; }
+.lhc-app .lhc-field::placeholder { color: var(--lhc-muted); }
+.lhc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 4px 14px; border: 1px solid var(--lhc-border-strong); border-radius: 6px; background: var(--lhc-surface); color: var(--lhc-text); font: inherit; font-weight: 500; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.lhc-btn:hover:not(:disabled) { border-color: var(--lhc-accent); color: var(--lhc-accent); }
+.lhc-btn:focus-visible { outline: 2px solid var(--lhc-accent); outline-offset: 2px; }
+.lhc-btn.primary { background: var(--lhc-accent); border-color: var(--lhc-accent); color: var(--lhc-accent-text); }
+.lhc-btn.primary:hover:not(:disabled) { color: var(--lhc-accent-text); filter: brightness(1.08); }
+.lhc-btn.danger { border-color: var(--lhc-error); color: var(--lhc-error); }
+.lhc-btn.danger:hover:not(:disabled) { color: var(--lhc-error); background: var(--lhc-error-bg); }
+.lhc-btn:disabled { opacity: 0.5; cursor: default; }
+.lhc-app a.lhc-btn { color: var(--lhc-text); }
+
+/* Several choices: the chosen ones as chips, a search field for more. */
+.lhc-multi { position: relative; border: 1px solid var(--lhc-border-strong); border-radius: 6px; background: var(--lhc-surface); padding: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.lhc-multi:focus-within { border-color: var(--lhc-accent); outline: 2px solid var(--lhc-accent); outline-offset: -1px; }
+.lhc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 9px; border-radius: 999px; background: var(--lhc-surface-2); border: 1px solid var(--lhc-border); font-size: 12.5px; }
+.lhc-chip button { all: unset; cursor: pointer; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: var(--lhc-muted); }
+.lhc-chip button:hover, .lhc-chip button:focus-visible { color: var(--lhc-error); outline: 1px solid var(--lhc-error); }
+.lhc-multi input.lhc-multi-search { flex: 1; min-width: 140px; border: 0; outline: 0; box-shadow: none; background: transparent; color: var(--lhc-text); padding: 4px 6px; min-height: 26px; }
+.lhc-multi-list { position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); z-index: 20; max-height: 240px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--lhc-overlay); border: 1px solid var(--lhc-border-strong); border-radius: 6px; box-shadow: var(--lhc-shadow); }
+.lhc-multi-list[hidden] { display: none; }
+.lhc-multi-list li { margin: 0; padding: 6px 10px; border-radius: 4px; cursor: pointer; border-left: 3px solid transparent; }
+.lhc-multi-list li.is-active { border-left-color: var(--lhc-accent); color: var(--lhc-strong); }
+.lhc-multi-list li.lhc-none { cursor: default; color: var(--lhc-muted); }
+
+/* Tables: search field and sortable headings above, rows below. */
+.lhc-table-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.lhc-table-tools .lhc-field { max-width: 320px; }
+.lhc-table-tools .lhc-count { color: var(--lhc-muted); font-size: 12px; margin-left: auto; }
+.lhc-table-wrap { overflow-x: auto; }
+.lhc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.lhc-table th, .lhc-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--lhc-border); vertical-align: top; }
+.lhc-table th { color: var(--lhc-muted); font-weight: 600; white-space: nowrap; }
+.lhc-table th button { all: unset; cursor: pointer; border-bottom: 2px solid transparent; }
+.lhc-table th button:hover, .lhc-table th button:focus-visible { color: var(--lhc-strong); border-bottom-color: var(--lhc-border-strong); }
+.lhc-table th[aria-sort] button { color: var(--lhc-strong); border-bottom-color: var(--lhc-accent); }
+.lhc-table td.lhc-clip { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lhc-table tbody tr:last-child td { border-bottom: 0; }
+.lhc-table .lhc-empty td { color: var(--lhc-muted); text-align: center; padding: 18px; }
+.lhc-table code { white-space: nowrap; }
+@media (max-width: 600px) {
+	.lhc-table thead { display: none; }
+	.lhc-table, .lhc-table tbody, .lhc-table tr, .lhc-table td { display: block; width: 100%; }
+	.lhc-table tr { padding: 8px 0; border-bottom: 1px solid var(--lhc-border); }
+	.lhc-table td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; }
+	.lhc-table td::before { content: attr(data-label); color: var(--lhc-muted); }
+	.lhc-table td.lhc-clip { max-width: none; white-space: normal; }
+	.lhc-table .lhc-empty td { display: block; }
+	.lhc-table .lhc-empty td::before { content: none; }
+	.lhc-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+	.lhc-facts dd { margin-bottom: 8px; }
+	.lhc-app .lhc-privacy th, .lhc-app .lhc-privacy td { display: block; width: auto; border: 0; padding: 2px 0; }
+	.lhc-app .lhc-privacy tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--lhc-border); }
+}
+.lhc-pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; color: var(--lhc-muted); font-size: 12px; }
+
+/* Privacy report: attribute and value per row. */
+.lhc-app .lhc-privacy { width: 100%; border-collapse: collapse; }
+.lhc-app .lhc-privacy th, .lhc-app .lhc-privacy td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--lhc-border); }
+.lhc-app .lhc-privacy th { width: 190px; color: var(--lhc-muted); font-weight: 500; }
+.lhc-app .lhc-privacy tr:last-child th, .lhc-app .lhc-privacy tr:last-child td { border-bottom: 0; }
+
+/* Confirmation dialog and feedback after saving. */
+.lhc-dialog { border: 1px solid var(--lhc-border); border-radius: 10px; padding: 0; width: min(460px, calc(100vw - 32px)); background: var(--lhc-overlay); color: var(--lhc-text); box-shadow: var(--lhc-shadow); }
+.lhc-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.lhc-dialog .lhc-dialog-body { padding: 18px 20px 6px; }
+.lhc-dialog h2 { font-size: 15px; margin-bottom: 8px; }
+.lhc-dialog .lhc-actions { justify-content: flex-end; padding: 0 20px 16px; }
+.lhc-toast { position: fixed; right: 24px; bottom: 24px; z-index: 100000; max-width: min(420px, calc(100vw - 48px)); padding: 10px 16px; border-radius: 8px; border-left: 4px solid var(--lhc-ok); background: var(--lhc-overlay); color: var(--lhc-text); box-shadow: var(--lhc-shadow); }
+.lhc-toast.error { border-left-color: var(--lhc-error); }
+.lhc-toast[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .lhc-app * { transition: none !important; } }
+
+/* Bars that do not fit: entries move into "More" or "…", never a scrollbar or a second line. */
+.lhc-app [data-lhc-bar-hidden], .lhc-app [data-lhc-bar-ui][hidden] { display: none !important; }
+.lhc-app .lhc-bar-more { flex: none; }
+.lhc-app .lhc-tab.lhc-bar-more::after { content: ''; display: inline-block; margin-left: 6px; vertical-align: middle; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; }
+.lhc-app .lhc-bar-compact { display: flex; align-items: center; justify-content: space-between; width: 100%; min-width: 0; }
+.lhc-app .lhc-bar-compact .lhc-tab:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+.lhc-app .lhc-bar-compact .lhc-bar-more::after { display: none; }
+.lhc-bar-menu { position: fixed; z-index: 100050; margin: 0; padding: 4px; list-style: none; min-width: 180px; max-width: calc(100vw - 16px); max-height: 60vh; overflow-y: auto; background: var(--lhc-overlay); border: 1px solid var(--lhc-border-strong); border-radius: 8px; box-shadow: var(--lhc-shadow); }
+.lhc-bar-menu li { margin: 0; padding: 8px 10px; border-left: 3px solid transparent; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lhc-text); }
+.lhc-bar-menu li:hover, .lhc-bar-menu li:focus { outline: none; color: var(--lhc-strong); border-left-color: var(--lhc-border-strong); }
+.lhc-bar-menu li.is-active { color: var(--lhc-strong); font-weight: 600; border-left-color: var(--lhc-accent); }
+.lhc-bar-menu li.danger { color: var(--lhc-error); }
+.lhc-app button.lhc-tab { background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; font-weight: 500; color: var(--lhc-muted); cursor: pointer; }
+.lhc-app button.lhc-tab:hover { color: var(--lhc-strong); border-bottom-color: var(--lhc-border-strong); }
+.lhc-app button.lhc-tab.is-active { color: var(--lhc-strong); border-bottom-color: var(--lhc-accent); }
+.lhc-app span.lhc-tab.is-active { color: var(--lhc-strong); border-bottom-color: var(--lhc-accent); font-weight: 600; }
+.lhc-bar-menu li.is-apart { margin-top: 4px; border-top: 1px solid var(--lhc-border); padding-top: 10px; }
+.lhc-bar-menu li[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+/* Selection fields draw their own arrow: WordPress sets an arrow image for disabled fields that would otherwise repeat across the field. */
+.lhc-app select.lhc-field, .lhc-app select.lhc-field:disabled, .lhc-app select.lhc-field:focus {
+	-webkit-appearance: none; appearance: none; padding-right: 30px; text-shadow: none; cursor: pointer;
+	background-color: var(--lhc-surface); color: var(--lhc-text);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238c8c8c'/%3E%3C/svg%3E");
+	background-repeat: no-repeat; background-position: right 11px center; background-size: 10px 6px;
+}
+.lhc-app select.lhc-field:disabled { cursor: default; color: var(--lhc-muted); }
+.lhc-app .lhc-row-apart { margin-top: 16px; }
+.lhc-app .lhc-privacy-flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }

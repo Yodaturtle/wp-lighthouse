@@ -1,0 +1,165 @@
+<script>
+  import { tr } from '../lib/i18n.js';
+  import Loading from '../components/Loading.svelte';
+  import { onMount } from 'svelte';
+  import { get } from '../lib/api.js';
+  import { app, fail, toast, go, loadSession, loadInfo } from '../lib/app.svelte.js';
+  import MailSettings from '../components/MailSettings.svelte';
+  import SignInSettings from '../components/SignInSettings.svelte';
+  import SignInMappings from '../components/SignInMappings.svelte';
+  import InventoryPeriods from '../components/InventoryPeriods.svelte';
+  import PrivacyReport from '../components/PrivacyReport.svelte';
+  import Gateways from '../components/Gateways.svelte';
+  import SettingsGeneral from './settings/SettingsGeneral.svelte';
+  import SettingsGroups from './settings/SettingsGroups.svelte';
+  import SettingsCoupling from './settings/SettingsCoupling.svelte';
+  import SettingsSystem from './settings/SettingsSystem.svelte';
+  import SettingsUsers from './settings/SettingsUsers.svelte';
+  import SettingsRetention from './settings/SettingsRetention.svelte';
+  import SettingsInstance from './settings/SettingsInstance.svelte';
+
+  const tabs = [
+    { key: 'general', label: tr('settings.tab_general') },
+    { key: 'login', label: tr('settings.tab_oidc') },
+    { key: 'groups', label: tr('settings.tab_groups') },
+    { key: 'mail', label: tr('settings.tab_mail') },
+    { key: 'coupling', label: tr('settings.tab_instances') },
+    { key: 'gateways', label: tr('settings.tab_gateways') },
+    { key: 'users', label: tr('common.users') },
+    { key: 'instance', label: tr('common.instance') },
+    { key: 'system', label: tr('settings.tab_system') },
+    { key: 'retention', label: tr('settings.retention') },
+    { key: 'privacy', label: tr('settings.tab_privacy') }
+  ];
+
+  // System status, refreshed while the tab is open.
+  let system = $state(null);
+  $effect(() => {
+    if (tab !== 'system') return;
+    let timer;
+    const tick = async () => {
+      try {
+        system = await get('/api/system', { quiet: true });
+      } catch (err) {
+        fail(err);
+      }
+      timer = setTimeout(tick, 10000);
+    };
+    tick();
+    return () => clearTimeout(timer);
+  });
+  // The permissions moved into the sign-in tab; their old address leads there.
+  const tab = $derived(app.route.params[0] === 'rights' ? 'login' : tabs.some((t) => t.key === app.route.params[0]) ? app.route.params[0] : 'general');
+
+  let settings = $state(null);
+  let general = $state({ app_name: '', base_url: '', stepup_required: true, language: '' });
+  let retention = $state({ audit_days: 365, job_days: 180, history_days: 730, mail_log_days: 90, notification_days: 90, fetched_days: 7, backup_days: 30 });
+  let inventoryDialog = $state(false);
+  let groups = $state([]);
+  let users = $state([]);
+  let monitor = $state({ enabled: true, interval: 5, probe: 'standard', inventory_hours: 6, inventory_scope: 'own', security_hour: 3, backup_days: 7, workers: 3, backup_encrypt: true });
+  let advisories = $state({ enabled: true, keywords: '', mail: false, plugins: false, months: 6 });
+  let advisoryState = $state(null);
+  let coupling = $state({ tokens: [], remotes: [] });
+  let ownPlugins = $state([]);
+
+  const rights = [
+    { value: 'read', label: tr('settings.level_read'), hint: tr('settings.level_read_hint') },
+    { value: 'update', label: tr('settings.level_maintain'), hint: tr('settings.level_maintain_hint') },
+    { value: 'manage', label: tr('settings.level_manage'), hint: tr('settings.level_manage_hint') },
+    { value: 'login', label: tr('common.backend_login'), hint: tr('settings.login_backend_hint') },
+    { value: 'repository', label: tr('settings.maintain_repo'), hint: tr('settings.maintain_repo_hint') },
+    { value: 'sysadmin', label: tr('settings.sysadmin'), hint: tr('settings.sysadmin_hint') }
+  ];
+
+  async function load() {
+    try {
+      const [s, g, u, cp, rp] = await Promise.all([get('/api/settings'), get('/api/groups'), get('/api/users'), get('/api/coupling'), get('/api/repo/plugins')]);
+      coupling = cp;
+      // What can be handed over: plugins uploaded here. The connector lives in every instance already.
+      ownPlugins = rp.filter((x) => !x.remote_id && x.slug !== 'lighthouse-connector').sort((a, b) => a.name.localeCompare(b.name));
+      settings = s;
+      general = { app_name: s.app_name, base_url: s.base_url, stepup_required: s.stepup_required, language: s.language };
+      retention = { ...s.retention };
+      monitor = { ...s.monitor };
+      advisories = { ...s.advisories.settings };
+      advisoryState = s.advisories.state;
+      groups = g;
+      users = u;
+    } catch (err) {
+      fail(err);
+    }
+  }
+  onMount(() => {
+    load();
+    // The own account is changed in its own dialog; the list of accounts follows.
+    window.addEventListener('lh-account-changed', load);
+    return () => window.removeEventListener('lh-account-changed', load);
+  });
+
+  // Returns whether the change went through, so a dialog can stay open with what was entered.
+  async function save(fn, message = tr('common.saved')) {
+    try {
+      await fn();
+      toast(message);
+      await load();
+      await loadSession();
+      await loadInfo();
+      return true;
+    } catch (err) {
+      fail(err);
+      return false;
+    }
+  }
+
+  // After a change made inside a tab of its own: the settings, the session and the sign-in page follow.
+  async function refresh() {
+    await load();
+    await loadSession();
+    await loadInfo();
+  }
+</script>
+
+<div class="page-head"><h1>{tr('common.settings')}</h1></div>
+
+<div class="card">
+  <div class="dialog-tabs">
+    <div class="tabs" role="tablist">
+      {#each tabs as t (t.key)}
+        <button class="tab" class:active={tab === t.key} role="tab" aria-selected={tab === t.key} type="button" onclick={() => go('settings/' + t.key)}>{t.label}</button>
+      {/each}
+    </div>
+  </div>
+
+  {#if !settings}
+    <Loading />
+  {:else if tab === 'general'}
+    <SettingsGeneral {settings} bind:general bind:inventoryDialog bind:monitor bind:advisories bind:advisoryState {save} />
+  {:else if tab === 'login'}
+    <SignInSettings view={settings.oidc} onchanged={refresh}>
+      <SignInMappings oidc={settings.oidc} {groups} {rights} />
+    </SignInSettings>
+  {:else if tab === 'groups'}
+    <SettingsGroups {settings} {groups} {save} />
+  {:else if tab === 'mail'}
+    <MailSettings view={settings.mail} />
+  {:else if tab === 'coupling'}
+    <SettingsCoupling {groups} {coupling} {ownPlugins} {load} {save} />
+  {:else if tab === 'gateways'}
+    <Gateways />
+  {:else if tab === 'system'}
+    <SettingsSystem {system} />
+  {:else if tab === 'users'}
+    <SettingsUsers {settings} {groups} {users} {load} />
+  {:else if tab === 'retention'}
+    <SettingsRetention bind:retention {save} />
+  {:else if tab === 'privacy'}
+    <PrivacyReport />
+  {:else}
+    <SettingsInstance {settings} {load} />
+  {/if}
+</div>
+
+{#if inventoryDialog}
+  <InventoryPeriods hours={settings.monitor.inventory_hours} scope={settings.monitor.inventory_scope} onclose={() => (inventoryDialog = false)} />
+{/if}

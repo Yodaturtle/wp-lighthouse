@@ -1,0 +1,444 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Lighthouse Restore\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: lighthouse-restore\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/class-lhr-admin.php:96
+#, php-format
+msgid "%s could not be unpacked unchanged."
+msgstr "%s ließ sich nicht unverändert entpacken."
+
+#: includes/class-lhr-admin.php:271 includes/class-lhr-admin.php:386
+msgid "A restore is in progress."
+msgstr "Eine Wiederherstellung läuft."
+
+#: includes/class-lhr-admin.php:109
+msgid "A statement of the dump is too long."
+msgstr "Eine Anweisung des Dumps ist zu lang."
+
+#: includes/class-lhr-admin.php:181
+msgid "Address here"
+msgstr "Adresse hier"
+
+#: includes/class-lhr-admin.php:177
+msgid "Address of the backup"
+msgstr "Adresse der Sicherung"
+
+#: includes/class-lhr-admin.php:85
+#, php-format
+msgid "Addresses: table %1$d of %2$d"
+msgstr "Adressen: Tabelle %1$d von %2$d"
+
+#: includes/class-lhr-admin.php:178
+msgid "Backed up"
+msgstr "Gesichert am"
+
+#: includes/class-lhr-admin.php:140
+msgid "Backup"
+msgstr "Sicherung"
+
+#: includes/class-lhr-admin.php:147
+msgid "Backup file or all parts of a split archive (.zip.001, .zip.002, …)"
+msgstr "Sicherungsdatei oder alle Teile eines geteilten Archivs (.zip.001, .zip.002, …)"
+
+#: includes/class-lhr-admin.php:191
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: includes/class-lhr-admin.php:114
+#, php-format
+msgid "Cancelled: %s"
+msgstr "Abgebrochen: %s"
+
+#: includes/class-lhr-admin.php:159
+msgid "Changed"
+msgstr "Geändert"
+
+#: includes/class-lhr-admin.php:66
+msgid "Checking the backup …"
+msgstr "Sicherung wird geprüft …"
+
+#: includes/class-lhr-admin.php:208
+msgid "Continue"
+msgstr "Fortsetzen"
+
+#: includes/class-lhr-admin.php:90
+msgid "Database"
+msgstr "Datenbank"
+
+#: includes/class-lhr-admin.php:84
+#, php-format
+msgid "Database: %1$s of %2$s, %3$d tables"
+msgstr "Datenbank: %1$s von %2$s, %3$d Tabellen"
+
+#: includes/class-lhr-admin.php:188
+msgid "Delete the backup file in wp-content afterwards"
+msgstr "Sicherungsdatei in wp-content danach löschen"
+
+#: includes/class-lhr-admin.php:167
+msgid "Download"
+msgstr "Herunterladen"
+
+#: includes/class-lhr-admin.php:64
+#, php-format
+msgid "Downloading: %1$s of %2$s"
+msgstr "Herunterladen: %1$s von %2$s"
+
+#: includes/class-lhr-admin.php:76
+msgid "Encrypted"
+msgstr "Verschlüsselt"
+
+#: includes/class-lhr-admin.php:180
+msgid "Encryption"
+msgstr "Verschlüsselung"
+
+#: includes/class-lhr-admin.php:187
+msgid "Exact: remove files and tables the backup does not hold"
+msgstr "Exakt: Dateien und Tabellen entfernen, die die Sicherung nicht enthält"
+
+#: includes/class-lhr-admin.php:159
+msgid "File"
+msgstr "Datei"
+
+#: includes/class-lhr-admin.php:91
+msgid "Files"
+msgstr "Dateien"
+
+#: includes/class-lhr-admin.php:81
+#, php-format
+msgid "Files: %1$d of %2$d"
+msgstr "Dateien: %1$d von %2$d"
+
+#: includes/class-lhr-admin.php:86
+msgid "Finishing"
+msgstr "Abschluss"
+
+#: includes/class-lhr-admin.php:143
+msgid "From wp-content"
+msgstr "Aus wp-content"
+
+#: includes/class-lhr-admin.php:65
+#, php-format
+msgid "Joining the parts: %1$s of %2$s"
+msgstr "Teile werden zusammengesetzt: %1$s von %2$s"
+
+#: includes/class-lhr-admin.php:132 includes/class-lhr-admin.php:132
+msgid "Light or dark"
+msgstr "Hell oder dunkel"
+
+#: includes/class-lhr-admin.php:144
+msgid "Link"
+msgstr "Link"
+
+#: includes/class-lhr-source.php:159
+msgid "Links of a personal OneDrive do not deliver the file itself. Please download the file and upload it here."
+msgstr "Links eines privaten OneDrive liefern nicht die Datei selbst. Bitte die Datei herunterladen und hier hochladen."
+
+#: includes/class-lhr-admin.php:135
+msgid "Networks of sites are not supported."
+msgstr "Multisite-Netzwerke werden nicht unterstützt."
+
+#: includes/class-lhr-admin.php:69
+msgid "No"
+msgstr "Nein"
+
+#: includes/class-lhr-admin.php:70
+msgid "No backup files in wp-content."
+msgstr "Keine Sicherungsdateien in wp-content."
+
+#: includes/class-lhr-admin.php:372
+msgid "No restore is in progress."
+msgstr "Es läuft keine Wiederherstellung."
+
+#: includes/class-lhr-admin.php:244
+msgid "No restore is prepared."
+msgstr "Es ist keine Wiederherstellung vorbereitet."
+
+#: includes/class-lhr-admin.php:103
+msgid "No temporary file could be created."
+msgstr "Es ließ sich keine temporäre Datei anlegen."
+
+#: includes/class-lhr-admin.php:275
+msgid "No working folder could be created in wp-content."
+msgstr "In wp-content ließ sich kein Arbeitsordner anlegen."
+
+#: includes/class-lhr-admin.php:232
+msgid "Not allowed."
+msgstr "Nicht erlaubt."
+
+#: includes/class-lhr-admin.php:77
+msgid "Not encrypted"
+msgstr "Unverschlüsselt"
+
+#: includes/class-lhr-source.php:550
+#, php-format
+msgid "Not enough disk space: about %1$s needed, %2$s free."
+msgstr "Nicht genug Speicherplatz: etwa %1$s nötig, %2$s frei."
+
+#: includes/class-lhr-admin.php:203
+msgid "Open site"
+msgstr "Seite öffnen"
+
+#: includes/class-lhr-admin.php:184
+msgid "Password of the backup"
+msgstr "Passwort der Sicherung"
+
+#: includes/class-lhr-source.php:532
+msgid "Please enter the password of the backup."
+msgstr "Bitte das Passwort der Sicherung eingeben."
+
+#: includes/class-lhr-admin.php:80
+msgid "Preparing the site"
+msgstr "Seite wird vorbereitet"
+
+#: includes/class-lhr-admin.php:197
+msgid "Progress"
+msgstr "Fortschritt"
+
+#: includes/class-lhr-admin.php:155
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: includes/class-lhr-admin.php:189
+msgid "Remove this plugin afterwards"
+msgstr "Dieses Plugin danach entfernen"
+
+#: includes/class-lhr-admin.php:74
+#, php-format
+msgid "Removed: %1$d files, %2$d tables."
+msgstr "Entfernt: %1$d Dateien, %2$d Tabellen."
+
+#: includes/class-lhr-admin.php:82
+#, php-format
+msgid "Removing files the backup does not hold: %d so far"
+msgstr "Dateien, die die Sicherung nicht enthält, werden entfernt: bisher %d"
+
+#: includes/class-lhr-admin.php:174 includes/class-lhr-admin.php:192
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: includes/class-lhr-admin.php:87
+msgid "Restore complete"
+msgstr "Wiederherstellung abgeschlossen"
+
+#: includes/class-lhr-admin.php:73
+#, php-format
+msgid "Restore complete: %1$d files, %2$d tables, %3$d rows with addresses changed."
+msgstr "Wiederherstellung abgeschlossen: %1$d Dateien, %2$d Tabellen, %3$d Zeilen mit geänderten Adressen."
+
+#: lighthouse-restore.php:4
+msgid "Restores a backup made by Lighthouse onto this site, without a connection to Lighthouse."
+msgstr "Stellt eine mit Lighthouse erstellte Sicherung auf dieser Seite wieder her, ohne Verbindung zu Lighthouse."
+
+#: includes/class-lhr-admin.php:164
+msgid "Share link (for example Nextcloud, SharePoint, Google Drive, Dropbox), web address or FTP address"
+msgstr "Freigabelink (z. B. Nextcloud, SharePoint, Google Drive, Dropbox), Webadresse oder FTP-Adresse"
+
+#: includes/class-lhr-admin.php:204
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: includes/class-lhr-admin.php:75
+msgid "Sign in with an account of the restored site."
+msgstr "Anmeldung mit einem Konto der wiederhergestellten Seite."
+
+#: includes/class-lhr-admin.php:176
+msgid "Site"
+msgstr "Seite"
+
+#: includes/class-lhr-admin.php:159 includes/class-lhr-admin.php:179
+msgid "Size"
+msgstr "Größe"
+
+#: includes/class-lhr-admin.php:137
+msgid "The ZIP extension of PHP is missing on this server."
+msgstr "Auf diesem Server fehlt die ZIP-Erweiterung von PHP."
+
+#: includes/class-lhr-admin.php:97
+msgid "The backup does not say which site it is of."
+msgstr "Die Sicherung gibt nicht an, von welcher Seite sie stammt."
+
+#: includes/class-lhr-admin.php:94
+msgid "The backup file cannot be opened."
+msgstr "Die Sicherungsdatei lässt sich nicht öffnen."
+
+#: includes/class-lhr-admin.php:95
+#, php-format
+msgid "The backup file does not hold %s."
+msgstr "Die Sicherungsdatei enthält %s nicht."
+
+#: includes/class-lhr-source.php:473
+msgid "The backup file is missing."
+msgstr "Die Sicherungsdatei fehlt."
+
+#: includes/class-lhr-source.php:527
+msgid "The backup has not been checked yet."
+msgstr "Die Sicherung wurde noch nicht geprüft."
+
+#: includes/class-lhr-admin.php:67
+msgid "The database and the files of this site are replaced by the backup. This cannot be undone. Restore now?"
+msgstr "Datenbank und Dateien dieser Seite werden durch die Sicherung ersetzt. Das lässt sich nicht rückgängig machen. Jetzt wiederherstellen?"
+
+#: includes/class-lhr-admin.php:104
+msgid "The database archive cannot be opened."
+msgstr "Das Datenbank-Archiv lässt sich nicht öffnen."
+
+#: includes/class-lhr-admin.php:105
+msgid "The database archive carries no dump."
+msgstr "Das Datenbank-Archiv enthält keinen Dump."
+
+#: includes/class-lhr-admin.php:110
+#, php-format
+msgid "The database refused a statement (%1$s): %2$s"
+msgstr "Die Datenbank hat eine Anweisung abgelehnt (%1$s): %2$s"
+
+#: includes/class-lhr-admin.php:107
+msgid "The dump cannot be read."
+msgstr "Der Dump lässt sich nicht lesen."
+
+#: includes/class-lhr-admin.php:106
+msgid "The dump could not be unpacked."
+msgstr "Der Dump ließ sich nicht entpacken."
+
+#: includes/class-lhr-admin.php:108
+msgid "The dump ends in the middle of a statement."
+msgstr "Der Dump endet mitten in einer Anweisung."
+
+#: includes/class-lhr-admin.php:102
+#, php-format
+msgid "The file %s cannot be written."
+msgstr "Die Datei %s lässt sich nicht schreiben."
+
+#: includes/class-lhr-admin.php:101
+#, php-format
+msgid "The file %s could not be read from the archive."
+msgstr "Die Datei %s ließ sich nicht aus dem Archiv lesen."
+
+#: includes/class-lhr-source.php:52 includes/class-lhr-source.php:223 includes/class-lhr-source.php:328
+msgid "The file cannot be written here."
+msgstr "Die Datei lässt sich hier nicht schreiben."
+
+#: includes/class-lhr-source.php:200 includes/class-lhr-source.php:322 includes/class-lhr-source.php:341
+#, php-format
+msgid "The file could not be downloaded: %s"
+msgstr "Die Datei ließ sich nicht herunterladen: %s"
+
+#: includes/class-lhr-source.php:483
+msgid "The file is not a Lighthouse backup: it must hold database.zip and files.zip."
+msgstr "Die Datei ist keine Lighthouse-Sicherung: Sie muss database.zip und files.zip enthalten."
+
+#: includes/class-lhr-source.php:477
+msgid "The file is not a readable ZIP archive."
+msgstr "Die Datei ist kein lesbares ZIP-Archiv."
+
+#: includes/class-lhr-source.php:92
+msgid "The file is not there."
+msgstr "Die Datei ist nicht vorhanden."
+
+#: includes/class-lhr-admin.php:99
+msgid "The files archive cannot be opened."
+msgstr "Das Dateien-Archiv lässt sich nicht öffnen."
+
+#: includes/class-lhr-source.php:101
+msgid "The first part of the split archive is missing."
+msgstr "Der erste Teil des geteilten Archivs fehlt."
+
+#: includes/class-lhr-admin.php:100
+#, php-format
+msgid "The folder %s could not be created."
+msgstr "Der Ordner %s ließ sich nicht anlegen."
+
+#: includes/class-lhr-source.php:206
+msgid "The link does not deliver the file itself. Please check that it is shared for everyone with the link."
+msgstr "Der Link liefert nicht die Datei selbst. Bitte prüfen, ob sie für alle mit dem Link freigegeben ist."
+
+#: includes/class-lhr-source.php:164 includes/class-lhr-source.php:179
+msgid "The link is not a valid address."
+msgstr "Der Link ist keine gültige Adresse."
+
+#: includes/class-lhr-admin.php:98
+msgid "The maintenance file could not be written."
+msgstr "Die Wartungsdatei ließ sich nicht schreiben."
+
+#: includes/class-lhr-source.php:402
+msgid "The parts of the split archive do not fit together."
+msgstr "Die Teile des geteilten Archivs passen nicht zusammen."
+
+#: includes/class-lhr-source.php:542
+msgid "The password does not fit this backup."
+msgstr "Das Passwort passt nicht zu dieser Sicherung."
+
+#: includes/class-lhr-source.php:48
+msgid "The pieces of the file did not arrive in order."
+msgstr "Die Teile der Datei kamen nicht in der richtigen Reihenfolge an."
+
+#: includes/class-lhr-source.php:42
+msgid "The restore has already started."
+msgstr "Die Wiederherstellung hat bereits begonnen."
+
+#: includes/class-lhr-admin.php:71
+msgid "The restore has ended or can no longer be reached. Please open the site."
+msgstr "Die Wiederherstellung ist beendet oder nicht mehr erreichbar. Bitte die Seite aufrufen."
+
+#: includes/class-lhr-admin.php:115
+msgid "The restore is in an unknown state."
+msgstr "Die Wiederherstellung ist in einem unbekannten Zustand."
+
+#: includes/class-lhr-source.php:358
+msgid "The server ended the download early."
+msgstr "Der Server hat den Download vorzeitig beendet."
+
+#: includes/class-lhr-admin.php:111
+#, php-format
+msgid "The site could not be adjusted after the import: %s"
+msgstr "Die Seite ließ sich nach dem Import nicht anpassen: %s"
+
+#: includes/class-lhr-admin.php:72
+#, php-format
+msgid "The step address of the plugin does not answer (%s). The server may block direct access to files of plugins."
+msgstr "Die Schrittadresse des Plugins antwortet nicht (%s). Möglicherweise sperrt der Server den direkten Aufruf von Plugin-Dateien."
+
+#: includes/class-lhr-admin.php:113
+#, php-format
+msgid "The table %1$s could not be changed: %2$s"
+msgstr "Die Tabelle %1$s ließ sich nicht ändern: %2$s"
+
+#: includes/class-lhr-admin.php:112
+#, php-format
+msgid "The table %1$s could not be read: %2$s"
+msgstr "Die Tabelle %1$s ließ sich nicht lesen: %2$s"
+
+#: includes/class-lhr-source.php:491
+msgid "This server cannot open encrypted archives (AES-256 in the ZIP extension of PHP). Please download the backup decrypted from Lighthouse."
+msgstr "Dieser Server kann keine verschlüsselten Archive öffnen (AES-256 in der ZIP-Erweiterung von PHP). Bitte die Sicherung entschlüsselt aus Lighthouse herunterladen."
+
+#: includes/class-lhr-admin.php:79
+#, php-format
+msgid "Unpacking the backup: %1$s %2$s of %3$s"
+msgstr "Sicherung wird entpackt: %1$s %2$s von %3$s"
+
+#: includes/class-lhr-admin.php:83
+msgid "Unpacking the database dump"
+msgstr "Datenbank-Dump wird entpackt"
+
+#: includes/class-lhr-admin.php:142 includes/class-lhr-admin.php:150
+msgid "Upload"
+msgstr "Hochladen"
+
+#: includes/class-lhr-admin.php:63
+#, php-format
+msgid "Uploading: %1$s of %2$s"
+msgstr "Hochladen: %1$s von %2$s"
+
+#: includes/class-lhr-admin.php:156
+msgid "Use"
+msgstr "Übernehmen"
+
+#: includes/class-lhr-admin.php:68
+msgid "Yes"
+msgstr "Ja"

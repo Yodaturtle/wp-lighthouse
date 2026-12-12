@@ -1,0 +1,18 @@
+web/node_modules/
+internal/webui/dist/*
+!internal/webui/dist/.keep
+.env
+.env.*
+secrets/
+*.key
+*.pem
+*.db
+*.db-*
+# Build output and local files
+/lighthouse
+*.log
+logs/
+tmp/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,26 @@
+# Example deployment of Lighthouse. Adjust addresses and names to your environment.
+services:
+  lighthouse:
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      # Key files, kept apart from the database.
+      LIGHTHOUSE_KEY_DIR: /keys
+      # Address or network of the reverse proxy in front of Lighthouse, so the address of the
+      # client is used for rate limits and logs.
+      LIGHTHOUSE_TRUSTED_PROXIES: 192.0.2.10
+      # Optional sign-in log for fail2ban on the host; needs a mount that UID 10001 may write to.
+      # LIGHTHOUSE_LOGIN_LOG: /logs/login.log
+    volumes:
+      - lighthouse_data:/data
+      - lighthouse_keys:/keys
+      # - ./logs:/logs
+    ports:
+      # Reachable from this host only; the reverse proxy with TLS forwards to it.
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  lighthouse_data:
+  lighthouse_keys:

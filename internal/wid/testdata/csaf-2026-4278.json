@@ -1,0 +1,15 @@
+{
+ "document": {
+  "aggregate_severity": {"text": "mittel"},
+  "category": "csaf_base",
+  "title": "phpMyAdmin: Mehrere Schwachstellen",
+  "notes": [{"category": "summary", "text": "Ein Angreifer kann die Schwachstellen ausnutzen, um Code auszuführen.", "title": "Angriff"}],
+  "references": [{"category": "self", "summary": "WID-SEC-2026-4278 - Portal Version", "url": "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4278"}],
+  "tracking": {"id": "WID-SEC-W-2026-4278", "initial_release_date": "2026-11-01T23:00:00.000+00:00", "current_release_date": "2026-11-01T23:00:00.000+00:00", "status": "final", "version": "1"}
+ },
+ "product_tree": {"branches": [{"category": "vendor", "name": "Open Source", "branches": [{"category": "product_name", "name": "phpMyAdmin", "branches": [
+  {"category": "product_version_range", "name": "<5.2.9", "product": {"name": "Open Source phpMyAdmin <5.2.9", "product_id": "T1"}},
+  {"category": "product_version", "name": "5.2.9", "product": {"name": "Open Source phpMyAdmin 5.2.9", "product_id": "T1-fixed", "product_identification_helper": {"cpe": "cpe:/a:phpmyadmin:phpmyadmin:5.2.9"}}}
+ ]}]}]},
+ "vulnerabilities": [{"cve": "CVE-2026-0001"}]
+}

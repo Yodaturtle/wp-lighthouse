@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>BSI Warn- und Informationsdienst (WID): Schwachstellen-Informationen (Security Advisories)</title>
+    <link>https://wid.cert-bund.de/portal/wid/securityadvisory</link>
+    <description>Kurzbeschreibung.</description>
+    <pubDate>Fri, 20 Nov 2026 19:02:29 GMT</pubDate>
+    <item>
+      <title>[UPDATE] [hoch] PHP: Mehrere Schwachstellen</title>
+      <link>https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4684</link>
+      <description>Kurzbeschreibung.</description>
+      <category>hoch</category>
+      <pubDate>Fri, 20 Nov 2026 12:27:01 GMT</pubDate>
+    </item>
+<item>
+      <title>[UPDATE] [hoch] PHP: Schwachstelle ermöglicht Codeausführung</title>
+      <link>https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4145</link>
+      <description>Kurzbeschreibung.</description>
+      <category>hoch</category>
+      <pubDate>Fri, 20 Nov 2026 09:17:01 GMT</pubDate>
+    </item>
+<item>
+      <title>[NEU] [hoch] JetBrains IntelliJ IDEA: Mehrere Schwachstellen</title>
+      <link>https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4721</link>
+      <description>Kurzbeschreibung.</description>
+      <category>hoch</category>
+      <pubDate>Fri, 20 Nov 2026 13:02:01 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,123 @@
+package api_test
+
+import (
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+
+	"lighthouse/internal/gateway"
+)
+
+func TestGateways(t *testing.T) {
+	h := newHarness(t)
+	h.setupAndLogin()
+	f := newFakeSite(t)
+	id := h.addSite(f, "Alpha", 1, "stable")
+
+	// The gateway container gets its token after the gateway was created in Lighthouse.
+	var mu sync.Mutex
+	var handler *gateway.Handler
+	relays := 0
+	gw := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		hd := handler
+		if r.URL.Path == "/relay" {
+			relays++
+		}
+		mu.Unlock()
+		if hd == nil {
+			http.Error(w, "not ready", http.StatusServiceUnavailable)
+			return
+		}
+		hd.ServeHTTP(w, r)
+	}))
+	defer gw.Close()
+	var created struct {
+		Gateway struct {
+			ID string `json:"id"`
+		} `json:"gateway"`
+		Token string `json:"token"`
+	}
+	if status, _ := h.call("POST", "/api/gateways", map[string]any{"name": "Partner", "url": "http://gateway.example.org"}, nil); status != 400 {
+		t.Fatalf("http outside the own network accepted: %d", status)
+	}
+	h.must("POST", "/api/gateways", map[string]any{"name": "Partner", "url": gw.URL}, &created)
+	if len(created.Token) < 40 || created.Gateway.ID == "" {
+		t.Fatalf("created: %+v", created)
+	}
+	mu.Lock()
+	handler = gateway.NewHandler(created.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)))
+	mu.Unlock()
+	var checked struct {
+		Gateway struct {
+			Version    string `json:"version"`
+			CheckError string `json:"check_error"`
+		} `json:"gateway"`
+	}
+	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/check", map[string]any{}, &checked)
+	if checked.Gateway.Version != "test-gw" || checked.Gateway.CheckError != "" {
+		t.Fatalf("check: %+v", checked)
+	}
+
+	// A site set to the gateway is reached through it, commands and checks alike.
+	if status, _ := h.call("PUT", "/api/sites/"+id+"/route", map[string]any{"route": "über:alles"}, nil); status != 400 {
+		t.Fatalf("unknown route accepted: %d", status)
+	}
+	h.must("PUT", "/api/sites/"+id+"/route", map[string]any{"route": "gw:" + created.Gateway.ID}, nil)
+	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
+	mu.Lock()
+	n := relays
+	mu.Unlock()
+	if n == 0 {
+		t.Fatal("refresh did not go through the gateway")
+	}
+	var view struct {
+		Route struct {
+			Kind string `json:"kind"`
+			Name string `json:"name"`
+		} `json:"route"`
+	}
+	h.must("GET", "/api/sites/"+id, nil, &view)
+	if view.Route.Kind != "gw" || view.Route.Name != "Partner" {
+		t.Fatalf("route in the view: %+v", view.Route)
+	}
+
+	// A new token stops the old one; the message names the gateway, not the site.
+	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/token", map[string]any{}, nil)
+	status, _ := h.call("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
+	_, body := h.get("/api/sites/" + id)
+	if status == 200 || !strings.Contains(body, "Gateway „Partner“") {
+		t.Fatalf("refresh with a stale token: %d %s", status, body)
+	}
+	var shown struct {
+		Token string `json:"token"`
+	}
+	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/token/show", map[string]any{}, &shown)
+	mu.Lock()
+	handler = gateway.NewHandler(shown.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)))
+	mu.Unlock()
+	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
+
+	// Removing the gateway sends the site the direct way again.
+	h.must("DELETE", "/api/gateways/"+created.Gateway.ID, nil, nil)
+	var after struct {
+		Site struct {
+			Route string `json:"route"`
+		} `json:"site"`
+	}
+	h.must("GET", "/api/sites/"+id, nil, &after)
+	if after.Site.Route != "" {
+		t.Fatalf("route after removal: %q", after.Site.Route)
+	}
+	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
+	_, audit := h.get("/api/audit")
+	for _, want := range []string{"gateway.create", "site.route", "gateway.token_rotate", "gateway.token_show", "gateway.delete"} {
+		if !strings.Contains(audit, want) {
+			t.Fatalf("audit lacks %s", want)
+		}
+	}
+}

@@ -1,0 +1,4251 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Lighthouse Connector\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: lighthouse-connector\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/class-lhc-privacy.php:296
+#, php-format
+msgid "%1$d days, at most %2$d entries (setting: %3$s)."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:268
+#, php-format
+msgid "%1$d days, at most %2$d entries per connection (setting: %3$s)."
+msgstr ""
+
+#: includes/class-lhc-restore.php:1315
+#, php-format
+msgid "%1$d files written, %2$d left as they were, %3$d tables, %4$d rows with addresses changed"
+msgstr ""
+
+#: includes/class-lhc-updates.php:330
+#, php-format
+msgid "%1$s %2$s loaded from Lighthouse, on command from Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-updates.php:330
+#, php-format
+msgid "%1$s %2$s loaded from Lighthouse, through the plugin list"
+msgstr ""
+
+#: includes/class-lhc-updates.php:330
+#, php-format
+msgid "%1$s %2$s loaded from Lighthouse, triggered by another instance"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1467
+#, php-format
+msgid "%1$s by %2$s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1462
+#, php-format
+msgid "%1$s · ID %2$s"
+msgstr ""
+
+#: includes/class-lhc-headers.php:688
+#, php-format
+msgid "%s is set elsewhere in the .htaccess but does not arrive."
+msgstr ""
+
+#: includes/class-lhc-headers.php:697
+#, php-format
+msgid "%s no longer arrives."
+msgstr ""
+
+#: includes/class-lhc-headers.php:691
+#, php-format
+msgid "%s sent by PHP does not arrive; something in front of the site removes it."
+msgstr ""
+
+#: includes/class-lhc-headers.php:694
+#, php-format
+msgid "%s sent by PHP is missing on cached pages."
+msgstr ""
+
+#: includes/class-lhc-headers.php:832
+msgid "1 day"
+msgstr ""
+
+#: includes/class-lhc-headers.php:834
+msgid "1 year"
+msgstr ""
+
+#: includes/class-lhc-headers.php:833
+msgid "6 months"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1541
+msgid "60 seconds, once"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1136
+msgid "<div class=\"lhc-notice is-warn\">The connector is switched off by <code>LIGHTHOUSE_CONNECTOR_DISABLED</code>. Commands from Lighthouse are not accepted.</div>"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1374
+msgid "<p class=\"lhc-hint\">Polling runs through WP-Cron and therefore only when the site is visited. For regular polling on sites with few visitors, set up a system cron that calls <code>wp-cron.php</code> every minute.</p>"
+msgstr ""
+
+#: includes/class-lhc-updates.php:362
+msgid "<p>No details.</p>"
+msgstr ""
+
+#: includes/class-lhc-updates.php:361
+msgid "<p>Plugin from the Lighthouse repository.</p>"
+msgstr ""
+
+#: includes/class-lhc-guard.php:122
+msgid "<span>Protected</span>"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:205
+msgid "A backup of another site, with the right “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile"
+msgstr ""
+
+#: includes/class-lhc-roles.php:598
+msgid "A capability name may contain lower-case letters, digits, “_” and “-” only (2 to 60)."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:403
+msgid "A custom link needs a label."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:397
+msgid "A custom link needs an address starting with http, https, mailto or tel, a path or #."
+msgstr ""
+
+#: includes/class-lhc-files.php:151 includes/class-lhc-files.php:277
+msgid "A file of this name exists."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:236
+msgid "A folder of the same webspace"
+msgstr ""
+
+#: includes/class-lhc-files.php:148
+msgid "A folder of this name exists."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1253
+msgid "A further instance can serve the site only once the primary instance has approved it. The primary instance sets what it may do."
+msgstr ""
+
+#: includes/class-lhc-admin.php:184
+msgid "A further instance serves the site only after approval in this instance. What it may do on the site is set here; it cannot raise this itself."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:391
+msgid "A label has at most 200 characters."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:416
+msgid "A menu entry has an unknown kind."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:374
+msgid "A menu entry is not readable."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:408 includes/class-lhc-navigation.php:413
+msgid "A menu entry links to content that does not exist."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:377
+msgid "A menu has at most 500 entries."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:538
+msgid "A menu with this name already exists."
+msgstr ""
+
+#: includes/class-lhc-pull.php:340
+msgid "A poll is already running."
+msgstr ""
+
+#: includes/class-lhc-roles.php:638
+msgid "A post type needs this capability; it cannot be removed."
+msgstr ""
+
+#: includes/class-lhc-restore.php:141
+msgid "A restore is already in progress on this site."
+msgstr ""
+
+#: includes/class-lhc-roles.php:510
+msgid "A role with this key already exists."
+msgstr ""
+
+#: includes/class-lhc-staging.php:186
+msgid "A staging copy already exists. Please delete it first."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:245
+msgid "A staging copy exists or is being built."
+msgstr ""
+
+#: includes/class-lhc-restore.php:787
+msgid "A statement of the dump is too long."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:299
+msgid "A static page"
+msgstr ""
+
+#: includes/class-lhc-admin.php:281 includes/class-lhc-admin.php:1072 includes/class-lhc-admin.php:1433
+msgid "Access"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:53
+msgid "Access to the data"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:64
+msgid "Accounts and roles"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1757
+msgid "Action"
+msgstr ""
+
+#: includes/class-lhc-commands.php:194
+msgid "Activated."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1657
+msgid "Add namespace …"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1511
+msgid "Add role …"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1331
+msgid "Address"
+msgstr ""
+
+#: includes/class-lhc-embed.php:319
+msgid "Address of Lighthouse unknown"
+msgstr ""
+
+#: includes/class-lhc-restore.php:392
+#, php-format
+msgid "Addresses: table %1$d of %2$d"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:187
+msgid "Administration email address"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:152
+msgid "Administrators of the site"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:282
+msgid "Administrators who change plugins, themes or administrator accounts on the site"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:254
+msgid "Administrators who change the settings of the connector"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:391
+msgid "Administrators who choose a display mode on the settings page"
+msgstr ""
+
+#: includes/class-lhc-manage.php:1287
+msgid "All sessions ended."
+msgstr ""
+
+#: includes/class-lhc-admin.php:952
+msgid "All tabs"
+msgstr ""
+
+#: includes/class-lhc-installer.php:734
+msgid "All translations are up to date."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:372
+msgid "Allow comments"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:365
+msgid "Allow pingbacks and trackbacks"
+msgstr ""
+
+#: includes/class-lhc-features.php:104
+msgid "Also no e-mails of plugins, for a test copy of a site. Plugins that send without WordPress are not covered."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:274
+msgid "Also with the connection when it is removed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:146
+msgid "Another Lighthouse instance delivers this plugin on this site. An update can be triggered; the site fetches the package there."
+msgstr ""
+
+#: includes/class-lhc-installer.php:535
+msgid "Another Lighthouse instance delivers this theme on this site."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:78
+msgid "Another system"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:195
+msgid "Anyone can register"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:36
+msgid "Application"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1538
+msgid "Applies to the log of every connection and to the notes about backend sessions."
+msgstr ""
+
+#: includes/class-lhc-admin.php:256
+msgid "Applies to the user overview in Lighthouse. Without a selection all accounts appear; the user list of the site always shows all."
+msgstr ""
+
+#: includes/class-lhc-embed.php:131
+msgid "Approval for the further address expired"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:503
+msgid "Approve every comment manually"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1363
+msgid "Approve here"
+msgstr ""
+
+#: includes/class-lhc-commands.php:410
+msgid "Approved by the primary instance"
+msgstr ""
+
+#: includes/class-lhc-admin.php:755
+msgid "Approved locally"
+msgstr ""
+
+#: includes/class-lhc-restore.php:314
+#, php-format
+msgid "Archive received: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1117
+msgid "Areas"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:89
+msgid "At another system"
+msgstr ""
+
+#: includes/class-lhc-proxy.php:241
+#, php-format
+msgid "At most %d trusted proxies."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:510
+msgid "Author needs a previously approved comment"
+msgstr ""
+
+#: includes/class-lhc-harden.php:48
+msgid "Author pages stay reachable at their address."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1222 includes/class-lhc-headers.php:845
+msgid "Automatic"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:93
+msgid "Automatically after the period"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:94
+msgid "Automatically anonymised instead of deleted"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:548 includes/class-lhc-core-settings.php:555 includes/class-lhc-core-settings.php:573
+msgid "Avatars"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1765
+msgid "Back"
+msgstr ""
+
+#: includes/class-lhc-state.php:438
+msgid "Back up the database and the files of the site"
+msgstr ""
+
+#: includes/class-lhc-rest.php:614
+msgid "Backend opened without a matching account: sign-in on the site"
+msgstr ""
+
+#: includes/class-lhc-rest.php:621
+#, php-format
+msgid "Backend session opened as %s"
+msgstr ""
+
+#: includes/class-lhc-rest.php:607
+msgid "Backend session opened as the Lighthouse user"
+msgstr ""
+
+#: includes/class-lhc-rest.php:621
+#, php-format
+msgid "Backend session opened in Lighthouse as %s"
+msgstr ""
+
+#: includes/class-lhc-rest.php:607
+msgid "Backend session opened in Lighthouse as the Lighthouse user"
+msgstr ""
+
+#: includes/class-lhc-state.php:430
+msgid "Backend sign-in"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:308
+msgid "Backend sign-in from Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-manage.php:917
+msgid "Background image"
+msgstr ""
+
+#: includes/class-lhc-backup.php:189
+msgid "Backup cancelled."
+msgstr ""
+
+#: includes/class-lhc-backup.php:209
+#, php-format
+msgid "Backup handed over: %1$d tables, %2$d files."
+msgstr ""
+
+#: includes/class-lhc-backup.php:97
+msgid "Backup started."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:577
+msgid "Blank"
+msgstr ""
+
+#: includes/class-lhc-harden.php:55
+msgid "Block PHP in the uploads folder"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:441
+msgid "Break comments into pages"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:86
+msgid "Browser storage"
+msgstr ""
+
+#: includes/class-lhc-headers.php:737
+msgid "Browsers then reach the site only over HTTPS. Only for sites that are served over HTTPS for good."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:97
+msgid "By the operating environment"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1186
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-lhc-restore.php:360
+msgid "Cancelled while applying; the site may be incomplete."
+msgstr ""
+
+#: includes/class-lhc-staging.php:152
+msgid "Cancelled."
+msgstr ""
+
+#: includes/class-lhc-restore.php:344 includes/class-lhc-staging.php:326
+#, php-format
+msgid "Cancelled: %s"
+msgstr ""
+
+#: includes/class-lhc-roles.php:638
+msgid "Capabilities of WordPress itself cannot be removed."
+msgstr ""
+
+#: includes/class-lhc-roles.php:612
+msgid "Capability created."
+msgstr ""
+
+#: includes/class-lhc-roles.php:653
+msgid "Capability removed."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:695
+msgid "Category base"
+msgstr ""
+
+#: includes/class-lhc-state.php:432
+msgid "Change settings of WordPress and prepared plugins"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1438
+msgid "Change settings only from the primary instance"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1400
+msgid "Changeable only here"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:279
+msgid "Changes made on the site itself"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1399
+msgid "Changes to the permissions"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1740 includes/class-lhc-headers.php:816 includes/class-lhc-headers.php:819
+msgid "Check again"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1735
+#, php-format
+msgid "Checked %s"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:400
+msgid "Close after"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:393
+msgid "Close comments on older posts"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:258
+msgid "Command"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:349
+msgid "Commands waiting to run, with their details"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:382 includes/class-lhc-core-settings.php:389 includes/class-lhc-core-settings.php:396
+msgid "Comments"
+msgstr ""
+
+#: includes/class-lhc-features.php:273
+msgid "Comments are switched off on this site."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:448
+msgid "Comments per page"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:65
+msgid "Communication"
+msgstr ""
+
+#: includes/class-lhc-admin.php:945
+msgid "Confirm"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1068
+msgid "Connect"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1068
+msgid "Connect another instance"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:335
+msgid "Connected Lighthouse instances (the notes, for diagnosis)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1333
+msgid "Connected since"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1288 includes/class-lhc-admin.php:1323
+msgid "Connection"
+msgstr ""
+
+#: includes/class-lhc-admin.php:709
+msgid "Connection disconnected locally"
+msgstr ""
+
+#: includes/class-lhc-rest.php:257
+msgid "Connection not approved yet"
+msgstr ""
+
+#: includes/class-lhc-commands.php:414
+#, php-format
+msgid "Connection to “%s” approved."
+msgstr ""
+
+#: includes/class-lhc-commands.php:443
+#, php-format
+msgid "Connection to “%s” removed."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:367
+msgid "Connections, settings and technical users"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:60
+msgid "Connector"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:200
+msgid "Content (on request)"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:63
+msgid "Content data"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:87
+msgid "Cookie"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:316
+msgid "Cookie “lhc_embed” of a session shown inside Lighthouse (until the browser is closed)"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:233
+msgid "Copied from the site on request from Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:375
+msgid "Copy of the .htaccess from before the connector last changed it"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:230
+msgid "Copy of the files of the site"
+msgstr ""
+
+#: includes/class-lhc-state.php:436
+msgid "Create and delete staging copies"
+msgstr ""
+
+#: includes/class-lhc-state.php:434
+msgid "Create, change and delete users"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:40
+msgid "Created"
+msgstr ""
+
+#: includes/class-lhc-manage.php:552 includes/class-lhc-manage.php:1180
+msgid "Created."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1180
+msgid "Created. The email with the password link is on its way."
+msgstr ""
+
+#: includes/class-lhc-files.php:207 includes/class-lhc-files.php:285
+#, php-format
+msgid "Created: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1343
+msgid "Cron job (every minute)"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:616
+msgid "Crop thumbnail to exact dimensions"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:149 includes/class-lhc-core-settings.php:683
+msgid "Custom structure"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1224
+msgid "Dark"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:47
+msgid "Data fields"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:121
+msgid "Data of children possible"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:194
+msgid "Data of the site passed on to Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:46
+msgid "Data subjects"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:431
+msgid "Data the connector itself stores, processes or passes on. WordPress itself and other plugins keep their own reports."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:82
+msgid "Database of the application"
+msgstr ""
+
+#: includes/class-lhc-restore.php:391
+#, php-format
+msgid "Database: %1$s of %2$s, %3$d tables"
+msgstr ""
+
+#: includes/class-lhc-staging.php:133
+#, php-format
+msgid "Database: table %1$d of %2$d"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:229
+msgid "Date format"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:37
+msgid "Day and name"
+msgstr ""
+
+#: includes/class-lhc-commands.php:198
+msgid "Deactivated."
+msgstr ""
+
+#: includes/class-lhc-admin.php:796
+msgid "Deactivating and deleting are allowed for 15 minutes."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1627
+msgid "Deactivating and deleting locked"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1625
+#, php-format
+msgid "Deactivation allowed until %s"
+msgstr ""
+
+#: includes/class-lhc-guard.php:192
+msgid "Deactivation allowed with unlock code"
+msgstr ""
+
+#: includes/class-lhc-guard.php:96
+msgid "Deactivation prevented"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:570
+msgid "Default avatar"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:268
+msgid "Default post category"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:276
+msgid "Default post format"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1417
+msgid "Delete the technical user and log of this connection"
+msgstr ""
+
+#: includes/class-lhc-manage.php:607
+msgid "Deleted permanently."
+msgstr ""
+
+#: includes/class-lhc-commands.php:202 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
+msgid "Deleted."
+msgstr ""
+
+#: includes/class-lhc-files.php:258
+#, php-format
+msgid "Deleted: %s"
+msgstr ""
+
+#: includes/class-lhc-staging.php:143
+msgid "Deleting files"
+msgstr ""
+
+#: includes/class-lhc-staging.php:143
+msgid "Deleting tables"
+msgstr ""
+
+#: includes/class-lhc-guard.php:108
+msgid "Deletion prevented"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:116
+msgid "Determined by the operating environment"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:418
+msgid "Determined by the operating environment."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:338
+msgid "Diagnosis."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1010
+msgid "Discard"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:54
+msgid "Disclosure"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:117
+msgid "Disclosure to third parties"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1407 includes/class-lhc-admin.php:1419
+msgid "Disconnect"
+msgstr ""
+
+#: includes/class-lhc-commands.php:310
+msgid "Disconnected."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:350
+msgid "Discourage search engines from indexing this site"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:65
+msgid "Discussion"
+msgstr ""
+
+#: includes/class-lhc-admin.php:168 includes/class-lhc-admin.php:284 includes/class-lhc-admin.php:1075
+msgid "Display"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:389
+msgid "Display mode of the settings page"
+msgstr ""
+
+#: includes/class-lhc-harden.php:47
+msgid "Do not reveal user names through ?author="
+msgstr ""
+
+#: includes/class-lhc-harden.php:52
+msgid "Do not switch on if apps or services sign in with application passwords."
+msgstr ""
+
+#: includes/class-lhc-features.php:76
+msgid "Do not switch on if forms or other functions of the site use the REST API for visitors."
+msgstr ""
+
+#: includes/class-lhc-harden.php:40
+msgid "Do not switch on if the WordPress app or another service uses it."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:102
+msgid "E-mail delivery"
+msgstr ""
+
+#: includes/class-lhc-admin.php:167 includes/class-lhc-admin.php:1578
+msgid "E-mails of WordPress"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:109
+msgid "EU/EEA"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:489
+msgid "Email on every new comment"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:496
+msgid "Email when a comment awaits moderation"
+msgstr ""
+
+#: includes/class-lhc-state.php:435
+msgid "Embed the backend in Lighthouse (beta)"
+msgstr ""
+
+#: includes/class-lhc-commands.php:206
+msgid "Embedding is not switched on for this site."
+msgstr ""
+
+#: includes/class-lhc-commands.php:209
+msgid "Embedding requires HTTPS on the site."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:74
+msgid "Entered by administrators or authorised people"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:73
+msgid "Entered by the person themselves"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:52
+msgid "Erasure"
+msgstr ""
+
+#: includes/class-lhc-admin.php:949
+msgid "Error"
+msgstr ""
+
+#: includes/class-lhc-pull.php:111
+msgid "Every minute (Lighthouse)"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:227
+msgid "Everybody whose data the site holds"
+msgstr ""
+
+#: includes/class-lhc-restore.php:1318
+#, php-format
+msgid "Exact: %1$d files and %2$d tables that the backup does not hold were removed"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:345
+msgid "Excerpt"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:476
+msgid "Export as Markdown"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:103
+msgid "External interface"
+msgstr ""
+
+#: includes/class-lhc-manage.php:874
+msgid "Featured image"
+msgstr ""
+
+#: includes/class-lhc-installer.php:766
+msgid "File changes are locked on this site."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:83
+msgid "File storage of the application"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:670 includes/class-lhc-privacy-report.php:66
+msgid "Files"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:203
+msgid "Files of the WordPress folder, with the right “files” (on request)"
+msgstr ""
+
+#: includes/class-lhc-restore.php:388
+#, php-format
+msgid "Files: %1$d of %2$d"
+msgstr ""
+
+#: includes/class-lhc-staging.php:136
+#, php-format
+msgid "Files: %s copied"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1332
+msgid "Fingerprint"
+msgstr ""
+
+#: includes/class-lhc-restore.php:393
+msgid "Finishing"
+msgstr ""
+
+#: includes/class-lhc-admin.php:73
+msgid "First administrator"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:469
+msgid "First page"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1539
+msgid "Fixed periods"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:45
+msgid "Flags"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:202
+msgid "Folders of plugins and themes as an archive (on request)"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:298
+#, php-format
+msgid "For good, at most %1$d entries (setting: %2$s)."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:270
+#, php-format
+msgid "For good, at most %1$d entries per connection (setting: %2$s)."
+msgstr ""
+
+#: includes/class-lhc-headers.php:776
+msgid "Frames allowed"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:122
+msgid "Free text"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:259
+msgid "Friday"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:242
+msgid "From Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-commands.php:345
+msgid "From now on Lighthouse calls the site directly."
+msgstr ""
+
+#: includes/class-lhc-commands.php:345
+msgid "From now on the site polls for commands itself."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:229
+msgid "Full copy of the database, user accounts included"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:344
+msgid "Full text"
+msgstr ""
+
+#: includes/class-lhc-admin.php:283 includes/class-lhc-admin.php:1074 includes/class-lhc-admin.php:1572
+msgid "Functions"
+msgstr ""
+
+#: includes/class-lhc-admin.php:163 includes/class-lhc-admin.php:1605
+msgid "Functions for visitors"
+msgstr ""
+
+#: includes/class-lhc-admin.php:166 includes/class-lhc-admin.php:1577
+msgid "Functions of the backend"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1561
+msgid "Functions of the site changed locally"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:558
+msgid "G – suitable for all audiences"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1077 includes/class-lhc-privacy.php:544
+msgid "GDPR"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:62
+msgid "General"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:77
+msgid "Generated by the system"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:578
+msgid "Gravatar logo"
+msgstr ""
+
+#: includes/class-lhc-headers.php:741
+msgid "HSTS duration"
+msgstr ""
+
+#: includes/class-lhc-headers.php:673
+msgid "HSTS is only sent over HTTPS."
+msgstr ""
+
+#: includes/class-lhc-manage.php:914
+msgid "Header image"
+msgstr ""
+
+#: includes/class-lhc-features.php:79
+msgid "Hide Site Health"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1403
+msgid "Hide in the user list"
+msgstr ""
+
+#: includes/class-lhc-admin.php:189
+msgid "Hide the technical user in the user list"
+msgstr ""
+
+#: includes/class-lhc-features.php:83
+msgid "Hide update notices in the backend"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:517
+msgid "Hold in the queue from"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:304
+msgid "Homepage"
+msgstr ""
+
+#: includes/class-lhc-admin.php:234
+msgid "IP addresses or networks (CIDR) of the reverse proxies in front of the site, one per line. Only for requests from there does the address in X-Forwarded-For count as the visitor address, for all plugins. Empty: off."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1615
+msgid "IP addresses or networks (CIDR) of the reverse proxies in front of the site. Only for requests from there does the address in X-Forwarded-For count as the visitor address, for all plugins. Empty: off."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:123
+msgid "Identifier"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:75 includes/class-lhc-privacy-report.php:101
+msgid "Identity provider"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:597 includes/class-lhc-core-settings.php:608 includes/class-lhc-core-settings.php:619
+msgid "Image sizes"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:76
+msgid "Import"
+msgstr ""
+
+#: includes/class-lhc-manage.php:876
+msgid "In a field"
+msgstr ""
+
+#: includes/class-lhc-headers.php:654
+msgid "In front of the site"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:88
+msgid "In memory only"
+msgstr ""
+
+#: includes/class-lhc-manage.php:875
+msgid "In the content"
+msgstr ""
+
+#: includes/class-lhc-headers.php:752
+msgid "Include subdomains"
+msgstr ""
+
+#: includes/class-lhc-state.php:428
+msgid "Install updates"
+msgstr ""
+
+#: includes/class-lhc-state.php:429
+msgid "Install, activate, deactivate and delete plugins and themes"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:39
+msgid "Installation"
+msgstr ""
+
+#: includes/class-lhc-installer.php:356 includes/class-lhc-installer.php:499
+#, php-format
+msgid "Installed, but activation failed: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1289 includes/class-lhc-admin.php:1329
+msgid "Instance"
+msgstr ""
+
+#: includes/class-lhc-rest.php:532
+msgid "Instance key changed"
+msgstr ""
+
+#: includes/class-lhc-rest.php:533
+msgid "Instance key changed."
+msgstr ""
+
+#: includes/class-lhc-shared.php:139 includes/class-lhc-shared.php:144
+msgid "Invalid decision."
+msgstr ""
+
+#: includes/class-lhc-shared.php:157 includes/class-lhc-shared.php:162
+msgid "Invalid exception."
+msgstr ""
+
+#: includes/class-lhc-rest.php:514
+msgid "Invalid key change rejected"
+msgstr ""
+
+#: includes/class-lhc-tech-user.php:168
+msgid "Invalid sign-in details."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:217
+msgid "Inventory; on request user accounts, content, media and settings"
+msgstr ""
+
+#: includes/class-lhc-manage.php:1244
+msgid "It is not stated what happens to the content."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:331
+msgid "Items in the feed"
+msgstr ""
+
+#: includes/class-lhc-admin.php:268 includes/class-lhc-admin.php:1536
+msgid "Keep the log for good"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:115
+msgid "Kept for good"
+msgstr ""
+
+#: includes/class-lhc-rest.php:520
+msgid "Key of another connection rejected"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1460
+msgid "Key stored"
+msgstr ""
+
+#: includes/class-lhc-commands.php:334
+msgid "Keys, log and queue of this connection are deleted"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:37
+msgid "Kind"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:213 includes/class-lhc-core-settings.php:223 includes/class-lhc-core-settings.php:232
+msgid "Language and time"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:656
+msgid "Large size max height"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:645
+msgid "Large size max width"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1334
+msgid "Last contact"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1340
+msgid "Last error"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:468
+msgid "Last page"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1338
+msgid "Last poll"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1465
+msgid "Last used"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1475
+msgid "Lift the lock"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1472
+msgid "Lift the settings lock and the protection against deactivation? The primary instance learns this with the next report."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1223
+msgid "Light"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1335
+msgid "Lighthouse calls the site directly"
+msgstr ""
+
+#: includes/class-lhc-updates.php:323
+msgid "Lighthouse delivered a different package."
+msgstr ""
+
+#: includes/class-lhc-heartbeat.php:147
+msgid "Lighthouse did not accept the report."
+msgstr ""
+
+#: includes/class-lhc-updates.php:320
+#, php-format
+msgid "Lighthouse did not provide the package: %s"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:126
+#, php-format
+msgid "Lighthouse is not reachable from this site: %s"
+msgstr ""
+
+#: includes/class-lhc-heartbeat.php:142 includes/class-lhc-pull.php:544 includes/class-lhc-updates.php:400
+msgid "Lighthouse is not reachable."
+msgstr ""
+
+#: includes/class-lhc-tech-user.php:84
+msgid "Lighthouse management"
+msgstr ""
+
+#: includes/class-lhc-tech-user.php:84
+#, php-format
+msgid "Lighthouse management (%s)"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:131
+#, php-format
+msgid "Lighthouse rejected the pairing. The pairing package is invalid, expired or already used, or the address entered in Lighthouse does not match this site (%s)."
+msgstr ""
+
+#: includes/class-lhc-pull.php:548
+msgid "Lighthouse rejected the request."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:150
+msgid "Lighthouse → Retention"
+msgstr ""
+
+#: includes/class-lhc-admin.php:174
+msgid "Lock the connector settings in WordPress"
+msgstr ""
+
+#: includes/class-lhc-harden.php:35
+msgid "Lock the file editor in the backend"
+msgstr ""
+
+#: includes/class-lhc-admin.php:170 includes/class-lhc-admin.php:1525 includes/class-lhc-admin.php:1752
+msgid "Log"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:84
+msgid "Log file"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:250
+msgid "Log of commands"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:288
+msgid "Login of the account that made the change"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:67
+msgid "Logs"
+msgstr ""
+
+#: includes/class-lhc-admin.php:738
+msgid "Made the primary instance"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1368
+msgid "Make primary instance"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1367
+msgid "Make this instance the primary instance? It may then update and protect the connector and change the settings of the site."
+msgstr ""
+
+#: includes/class-lhc-admin.php:181
+msgid "Manage further Lighthouse instances of this site"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1439
+msgid "Manage further Lighthouse instances of this site through the primary instance"
+msgstr ""
+
+#: includes/class-lhc-state.php:433
+msgid "Manage pages, posts and media"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:217
+msgid "Managing the site. Every message is signed; only a connected instance gets an answer."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:208
+msgid "Managing, updating and assessing the site from Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:96
+msgid "Manually only"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:533
+msgid "Markdown export"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:552
+msgid "Maximum rating"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:66
+msgid "Media"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:201
+msgid "Media (on request)"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:634
+msgid "Medium size max height"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:623
+msgid "Medium size max width"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:198 includes/class-lhc-core-settings.php:205
+msgid "Membership"
+msgstr ""
+
+#: includes/class-lhc-navigation.php:196
+msgid "Menu created."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:218
+msgid "Menu deleted."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:259
+msgid "Menu locations saved."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:196
+msgid "Menu saved."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:311
+msgid "Menus cannot link to this kind of content."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:369
+msgid "Menus have at most eight levels."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1760
+msgid "Message"
+msgstr ""
+
+#: includes/class-lhc-headers.php:803
+msgid "Method"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:255
+msgid "Monday"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:38
+msgid "Month and name"
+msgstr ""
+
+#: includes/class-lhc-admin.php:950
+msgid "More"
+msgstr ""
+
+#: includes/class-lhc-manage.php:568
+msgid "Moved to the trash."
+msgstr ""
+
+#: includes/class-lhc-move.php:64
+#, php-format
+msgid "Moving the site from %1$s to %2$s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1105
+msgid "Multisite installations are not supported."
+msgstr ""
+
+#: includes/class-lhc-staging.php:189
+msgid "Multisite is not supported."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:576
+msgid "Mystery person"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:259
+msgid "Name of the account that triggered it"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:350
+msgid "Name of the account that triggered them"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:371
+msgid "Name, address and keys of the connected instances"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1659
+msgid "Namespaces"
+msgstr ""
+
+#: includes/class-lhc-navigation.php:227
+msgid "Navigation moved to the trash."
+msgstr ""
+
+#: includes/class-lhc-headers.php:781
+msgid "Never (DENY)"
+msgstr ""
+
+#: includes/class-lhc-features.php:526
+#, php-format
+msgid "New comment on “%s”"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1439
+msgid "New connections wait for approval; the primary instance sets what they may do."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:361 includes/class-lhc-core-settings.php:368 includes/class-lhc-core-settings.php:375
+msgid "New posts"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:202
+msgid "New user default role"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:484
+msgid "Newest first"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1765
+msgid "Next"
+msgstr ""
+
+#: includes/class-lhc-backup.php:559
+msgid "No backup is under way."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1214
+msgid "No change."
+msgstr ""
+
+#: includes/class-lhc-updates.php:306
+msgid "No connected Lighthouse instance offers this package."
+msgstr ""
+
+#: includes/class-lhc-features.php:91
+msgid "No e-mail to the administrator about new users"
+msgstr ""
+
+#: includes/class-lhc-features.php:95
+msgid "No e-mail to the administrator about reset passwords"
+msgstr ""
+
+#: includes/class-lhc-features.php:87
+msgid "No e-mails about automatic updates"
+msgstr ""
+
+#: includes/class-lhc-features.php:99
+msgid "No e-mails about new comments"
+msgstr ""
+
+#: includes/class-lhc-admin.php:948
+msgid "No entries yet"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:98
+msgid "No erasure provided"
+msgstr ""
+
+#: includes/class-lhc-admin.php:947
+msgid "No matches"
+msgstr ""
+
+#: includes/class-lhc-state.php:312
+msgid "No more Lighthouse instances can be connected to this site."
+msgstr ""
+
+#: includes/class-lhc-move.php:76
+msgid "No move is under way."
+msgstr ""
+
+#: includes/class-lhc-features.php:68
+msgid "No new comments or pingbacks, existing ones are hidden, the comment area leaves the backend."
+msgstr ""
+
+#: includes/class-lhc-commands.php:361 includes/class-lhc-commands.php:420
+msgid "No permissions were given."
+msgstr ""
+
+#: includes/class-lhc-recovery.php:156
+msgid "No recovery key is stored on this site."
+msgstr ""
+
+#: includes/class-lhc-restore.php:331
+msgid "No restore is in progress."
+msgstr ""
+
+#: includes/class-lhc-restore.php:255
+msgid "No restore is waiting for archives."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1664
+msgid "No routes found."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1077
+msgid "No settings are available for this plugin."
+msgstr ""
+
+#: includes/class-lhc-staging.php:122
+msgid "No staging copy present."
+msgstr ""
+
+#: includes/class-lhc-backup.php:64 includes/class-lhc-backup.php:258 includes/class-lhc-installer.php:265
+msgid "No temporary file could be created."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:369
+msgid "Nobody (the entries are technical; a technical user is an account of the site without a person behind it)"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:362
+msgid "Nobody (the queue is not shown)"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:336
+msgid "Nobody for tokens and counters"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:374 includes/class-lhc-privacy-report.php:457 includes/class-lhc-privacy.php:484
+msgid "None"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1152
+msgid "None of the connected instances is the primary instance. Only the primary instance can update and protect the connector."
+msgstr ""
+
+#: includes/class-lhc-rest.php:269 includes/class-lhc-rest.php:297
+msgid "Not allowed"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:124
+msgid "Not classified"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1208
+msgid "Not connected"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1402
+msgid "Not created yet."
+msgstr ""
+
+#: includes/class-lhc-restore.php:177
+#, php-format
+msgid "Not enough disk space on the site: about %1$s needed, %2$s free."
+msgstr ""
+
+#: includes/class-lhc-staging.php:749
+#, php-format
+msgid "Not enough free space for the copy: %1$s is free, the file %2$s needs %3$s."
+msgstr ""
+
+#: includes/class-lhc-files.php:253
+msgid "Not everything could be deleted."
+msgstr ""
+
+#: includes/class-lhc-backup.php:409
+#, php-format
+msgid "Not readable, left out: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1722 includes/class-lhc-headers.php:711
+msgid "Not set up yet."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:213
+msgid "Not stored by the connector."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:210
+msgid "Not stored by the connector; the data stay in WordPress"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:55
+msgid "Note"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:327
+#, php-format
+msgid "Notes %1$d days, at most 20 (setting: %2$s); everything else at most 8 hours."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:338
+msgid "Notes about sessions shown inside Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:329
+#, php-format
+msgid "Notes for good, at most 20 (setting: %s); everything else at most 8 hours."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:332
+msgid "Notes: the period is set to “for good”. Tokens, sessions and counters expire by themselves."
+msgstr ""
+
+#: includes/class-lhc-roles.php:473
+msgid "Nothing changed."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1478
+msgid "Nothing locked"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:215
+msgid "Nothing to delete: the connector keeps none of it."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1111
+msgid "Nothing was changed."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1131
+msgid "Notices"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:492 includes/class-lhc-core-settings.php:499 includes/class-lhc-core-settings.php:506
+msgid "Notification and moderation"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:304
+msgid "Notifications in Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:358
+msgid "Notify linked blogs about new posts"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:39
+msgid "Numeric"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:414
+msgid "Offer consent to store the details"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:483
+msgid "Oldest first"
+msgstr ""
+
+#: includes/class-lhc-admin.php:196 includes/class-lhc-admin.php:1441
+msgid "On removal, hand content over to"
+msgstr ""
+
+#: includes/class-lhc-rest.php:266 includes/class-lhc-rest.php:302
+msgid "On this site, only the primary instance may do this."
+msgstr ""
+
+#: includes/class-lhc-commands.php:398
+msgid "On this site, the administrator manages further instances in WordPress."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:361
+msgid "Once the result was fetched."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:288
+msgid "One address per line."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1614
+msgid "One entry per line"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:374
+msgid "One technical user per connection: login name, display name, random password"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:532 includes/class-lhc-core-settings.php:541
+msgid "One word or IP address per line."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:314
+msgid "One-time sign-in token with the name and e-mail address of the account that asked for it (60 seconds)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:732
+msgid "Only a connected instance can be the primary instance."
+msgstr ""
+
+#: includes/class-lhc-admin.php:252 includes/class-lhc-admin.php:1497
+msgid "Only accounts with these roles"
+msgstr ""
+
+#: includes/class-lhc-headers.php:780
+msgid "Only by the site itself (SAMEORIGIN)"
+msgstr ""
+
+#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:210
+msgid "Only for signed-in users."
+msgstr ""
+
+#: includes/class-lhc-rest.php:265 includes/class-lhc-rest.php:301
+msgid "Only for the primary instance"
+msgstr ""
+
+#: includes/class-lhc-headers.php:755
+msgid "Only if every subdomain is served over HTTPS."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:420
+msgid "Only links can carry entries below them."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:386
+msgid "Only signed-in users may comment"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1659
+msgid "Open to visitors"
+msgstr ""
+
+#: includes/class-lhc-admin.php:222 includes/class-lhc-admin.php:1652
+msgid "Open to visitors nevertheless"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1382
+msgid "Opens the backend as the technical user, without an account of your own. Only through Lighthouse; a session lasts at most 8 hours."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1381
+msgid "Opens the backend with your own account of the site."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:70
+msgid "Operating environment"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1335
+msgid "Operating mode"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:377
+msgid "Operating the connection to Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:413
+msgid "Operation and recovery."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:163 includes/class-lhc-privacy.php:421
+msgid "Operator of the server"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:322
+msgid "Options and transients of the site"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:379
+msgid "Options and users of the site"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:265 includes/class-lhc-privacy.php:293 includes/class-lhc-privacy.php:356
+msgid "Options of the site"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1262
+msgid "Or from a file"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:478
+msgid "Order"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:667
+msgid "Organize uploads into month- and year-based folders"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:49
+msgid "Origin"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:79 includes/class-lhc-privacy-report.php:90 includes/class-lhc-privacy-report.php:106
+msgid "Other"
+msgstr ""
+
+#: includes/class-lhc-headers.php:772
+msgid "Other sites may no longer show the site in a frame."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:415
+msgid "Outside the connector"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:104
+msgid "Own application"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:559
+msgid "PG – from 13"
+msgstr ""
+
+#: includes/class-lhc-rest.php:393
+#, php-format
+msgid "PHP error: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:901
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1264
+msgid "Pair"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1302
+msgid "Pair again"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:182
+msgid "Paired with Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:182
+msgid "Paired with Lighthouse, waiting for approval by the primary instance"
+msgstr ""
+
+#: includes/class-lhc-provision.php:65
+msgid "Paired with the pairing package that came with the connector."
+msgstr ""
+
+#: includes/class-lhc-admin.php:554
+msgid "Pairing done. Please compare the fingerprint in Lighthouse and confirm the pairing there."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1249 includes/class-lhc-admin.php:1260
+msgid "Pairing package"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:378
+msgid "Pairing package of Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-admin.php:177
+msgid "Pairing, permissions and switches can then only be changed from this instance."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:105
+msgid "Payment service"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:216
+msgid "People in Lighthouse with the rights for this site, as far as the connection is permitted to"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:283
+msgid "People named in e-mails of WordPress that are reported to Lighthouse instead of sent"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:253 includes/class-lhc-privacy.php:345
+msgid "People who manage the site through Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:311
+msgid "People who open the backend of the site from Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-embed.php:316
+msgid "Permission “Backend sign-in” missing"
+msgstr ""
+
+#: includes/class-lhc-embed.php:313
+msgid "Permission “Embed backend” missing"
+msgstr ""
+
+#: includes/class-lhc-admin.php:581
+msgid "Permissions changed locally"
+msgstr ""
+
+#: includes/class-lhc-commands.php:383
+#, php-format
+msgid "Permissions changed: %s"
+msgstr ""
+
+#: includes/class-lhc-commands.php:440
+#, php-format
+msgid "Permissions of “%s” set."
+msgstr ""
+
+#: includes/class-lhc-commands.php:434
+#, php-format
+msgid "Permissions set by the primary instance: %s"
+msgstr ""
+
+#: includes/class-lhc-commands.php:434
+#, php-format
+msgid "Permissions set by the primary instance: %s (locked)"
+msgstr ""
+
+#: includes/class-lhc-commands.php:383
+msgid "Permissions unchanged."
+msgstr ""
+
+#: includes/class-lhc-harden.php:56
+msgid "Places a blocking .htaccess there. Works with Apache and LiteSpeed; with Nginx the rule belongs in the server configuration."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:147
+msgid "Plain"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:829
+msgid "Plain permalinks cannot be set from Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1185
+msgid "Please confirm"
+msgstr ""
+
+#: includes/class-lhc-staging.php:229
+msgid "Please give a valid address for the copy."
+msgstr ""
+
+#: includes/class-lhc-staging.php:211
+msgid "Please give the folder with its full path."
+msgstr ""
+
+#: includes/class-lhc-harden.php:36
+msgid "Plugins and themes can no longer be edited in the backend."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1495
+msgid "Plugins from a Lighthouse repository are then updated only from Lighthouse, not from WordPress.org."
+msgstr ""
+
+#: includes/class-lhc-admin.php:248
+msgid "Plugins from the Lighthouse repository can then also be updated in WordPress."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:454 includes/class-lhc-privacy.php:477
+msgid "Points to note"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1358
+msgid "Poll now"
+msgstr ""
+
+#: includes/class-lhc-pull.php:403
+msgid "Polled command is not validly signed"
+msgstr ""
+
+#: includes/class-lhc-admin.php:784
+#, php-format
+msgid "Polled. %d commands carried out."
+msgstr ""
+
+#: includes/class-lhc-admin.php:784
+msgid "Polled. No commands."
+msgstr ""
+
+#: includes/class-lhc-pull.php:333
+msgid "Polling mode is not switched on."
+msgstr ""
+
+#: includes/class-lhc-pull.php:148
+msgid "Polling mode switched off"
+msgstr ""
+
+#: includes/class-lhc-pull.php:148
+msgid "Polling mode switched on"
+msgstr ""
+
+#: includes/class-lhc-pull.php:530
+msgid "Polling mode was ended."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:40
+msgid "Post name"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:340
+msgid "Posts in the feed"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:313
+msgid "Posts page"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:322
+msgid "Posts per page"
+msgstr ""
+
+#: includes/class-lhc-restore.php:387
+msgid "Preparing the site"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:245
+#, php-format
+msgid "Presets of the pairing package applied: %d settings"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:239
+#, php-format
+msgid "Presets of the pairing package not applied: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1056 includes/class-lhc-admin.php:1326
+msgid "Primary instance"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:68
+msgid "Privacy"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:715
+msgid "Privacy policy page"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1171 includes/class-lhc-privacy-report.php:435
+msgid "Privacy report"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1211
+msgid "Protected against deactivation"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1620
+msgid "Protection against deactivation"
+msgstr ""
+
+#: includes/class-lhc-guard.php:139
+msgid "Protection against deactivation switched off"
+msgstr ""
+
+#: includes/class-lhc-commands.php:321
+msgid "Protection against deactivation switched off."
+msgstr ""
+
+#: includes/class-lhc-guard.php:139
+msgid "Protection against deactivation switched on"
+msgstr ""
+
+#: includes/class-lhc-commands.php:321
+msgid "Protection against deactivation switched on."
+msgstr ""
+
+#: includes/class-lhc-admin.php:162 includes/class-lhc-admin.php:1600
+msgid "Protective switches"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:48
+msgid "Purpose"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1543
+msgid "Queue"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:342
+msgid "Queue and pending results"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:560
+msgid "R – from 17"
+msgstr ""
+
+#: includes/class-lhc-features.php:75
+msgid "REST API only for signed-in users"
+msgstr ""
+
+#: includes/class-lhc-admin.php:226
+msgid "REST namespaces of plugins and themes that visitors may use although the REST API is for signed-in users only."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:209
+msgid "Read from WordPress"
+msgstr ""
+
+#: includes/class-lhc-state.php:427
+msgid "Read inventory and status"
+msgstr ""
+
+#: includes/class-lhc-state.php:437
+msgid "Read, change and delete the files of the WordPress folder"
+msgstr ""
+
+#: includes/class-lhc-files.php:118
+#, php-format
+msgid "Read: %s"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:64
+msgid "Reading"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1413
+msgid "Really disconnect from this Lighthouse instance?"
+msgstr ""
+
+#: includes/class-lhc-restore.php:386
+msgid "Receiving the archives"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1459
+msgid "Recovery"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1473
+msgid "Recovery key"
+msgstr ""
+
+#: includes/class-lhc-recovery.php:100 includes/class-lhc-recovery.php:113
+msgid "Recovery key stored."
+msgstr ""
+
+#: includes/class-lhc-admin.php:946 includes/class-lhc-admin.php:1509 includes/class-lhc-admin.php:1655
+msgid "Remove"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1312
+msgid "Remove entry"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1308
+msgid "Remove the entry with its technical user and log?"
+msgstr ""
+
+#: includes/class-lhc-restore.php:389
+#, php-format
+msgid "Removing files the backup does not hold: %d so far"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:151
+msgid "Removing the connector deletes everything it stored."
+msgstr ""
+
+#: includes/class-lhc-rest.php:248
+msgid "Repeated command rejected"
+msgstr ""
+
+#: includes/class-lhc-files.php:207
+#, php-format
+msgid "Replaced: %s"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:538
+msgid "Report (Markdown)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:772
+msgid "Report sent."
+msgstr ""
+
+#: includes/class-lhc-features.php:107
+msgid "Report stopped e-mails to Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:363
+msgid "Reporting what a command did."
+msgstr ""
+
+#: includes/class-lhc-embed.php:139
+#, php-format
+msgid "Request in the frame with session: %s"
+msgstr ""
+
+#: includes/class-lhc-embed.php:141
+#, php-format
+msgid "Request in the frame, but embedding is not available: %s"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:410
+msgid "Requests to the connector in the log of the web server: IP address, time, address"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:379
+msgid "Require name and email"
+msgstr ""
+
+#: includes/class-lhc-state.php:439
+msgid "Restore a backup onto the site, replacing its database and files"
+msgstr ""
+
+#: includes/class-lhc-restore.php:366
+msgid "Restore cancelled."
+msgstr ""
+
+#: includes/class-lhc-restore.php:394
+msgid "Restore complete"
+msgstr ""
+
+#: includes/class-lhc-restore.php:1320
+msgid "Restore complete; the site is open again"
+msgstr ""
+
+#: includes/class-lhc-restore.php:242
+msgid "Restore prepared; the archives follow."
+msgstr ""
+
+#: includes/class-lhc-restore.php:485
+msgid "Restore started; the site is closed for visitors meanwhile"
+msgstr ""
+
+#: includes/class-lhc-manage.php:590
+msgid "Restored."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1759
+msgid "Result"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:260
+msgid "Result and a short message"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:363
+msgid "Results of the commands"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:351
+msgid "Results waiting to be fetched"
+msgstr ""
+
+#: includes/class-lhc-admin.php:285 includes/class-lhc-admin.php:1076 includes/class-lhc-admin.php:1522
+msgid "Retention"
+msgstr ""
+
+#: includes/class-lhc-admin.php:260 includes/class-lhc-admin.php:1528
+msgid "Retention of the log (days)"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:51
+msgid "Retention period"
+msgstr ""
+
+#: includes/class-lhc-roles.php:526
+msgid "Role created."
+msgstr ""
+
+#: includes/class-lhc-roles.php:577
+msgid "Role deleted."
+msgstr ""
+
+#: includes/class-lhc-roles.php:479
+msgid "Role saved."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1659
+msgid "Routes"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:354
+msgid "Running commands one after another, also for sites Lighthouse cannot reach directly."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:235
+msgid "Same database with a table prefix of its own"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:260
+msgid "Saturday"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1011
+msgid "Save changes"
+msgstr ""
+
+#: includes/class-lhc-admin.php:585 includes/class-lhc-admin.php:629 includes/class-lhc-admin.php:680
+msgid "Saved."
+msgstr ""
+
+#: includes/class-lhc-admin.php:629
+msgid "Saved. The settings are now locked and are changed in the primary instance."
+msgstr ""
+
+#: includes/class-lhc-admin.php:943
+msgid "Saving failed."
+msgstr ""
+
+#: includes/class-lhc-guard.php:214
+msgid "Schedules are removed"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:41
+msgid "Scope"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1753
+msgid "Search log"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1753
+msgid "Search log …"
+msgstr ""
+
+#: includes/class-lhc-features.php:72
+msgid "Search requests of visitors end on the “not found” page; search forms are not shown."
+msgstr ""
+
+#: includes/class-lhc-admin.php:282 includes/class-lhc-admin.php:1073 includes/class-lhc-admin.php:1597
+msgid "Security"
+msgstr ""
+
+#: includes/class-lhc-admin.php:164 includes/class-lhc-admin.php:1685
+msgid "Security headers"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1720
+msgid "Security headers: state"
+msgstr ""
+
+#: includes/class-lhc-features.php:103
+msgid "Send no e-mails at all"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1354
+msgid "Send report now"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:320 includes/class-lhc-privacy.php:355
+msgid "Sent by Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:264
+msgid "Sent by Lighthouse with every command"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:406
+msgid "Server logs and backups"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1542
+msgid "Session as the Lighthouse user"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:68
+msgid "Sessions and browser"
+msgstr ""
+
+#: includes/class-lhc-staging.php:139
+msgid "Setting up the copy"
+msgstr ""
+
+#: includes/class-lhc-admin.php:426
+msgid "Settings"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:206
+msgid "Settings (on request)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1214
+msgid "Settings locked"
+msgstr ""
+
+#: includes/class-lhc-settings.php:1119
+#, php-format
+msgid "Settings of %1$s changed: %2$s"
+msgstr ""
+
+#: includes/class-lhc-guard.php:213
+msgid "Settings, log, queue and cache are deleted"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:545
+msgid "Show avatars"
+msgstr ""
+
+#: includes/class-lhc-admin.php:238 includes/class-lhc-admin.php:1494
+msgid "Show in the menu under “Settings”"
+msgstr ""
+
+#: includes/class-lhc-admin.php:245 includes/class-lhc-admin.php:1495
+msgid "Show updates from Lighthouse in the plugin list"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:291
+msgid "Showing in Lighthouse what was changed on the site without Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:394
+msgid "Showing the settings page in the chosen mode."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:462
+msgid "Shown first"
+msgstr ""
+
+#: includes/class-lhc-state.php:431
+msgid "Sign in to the backend as the Lighthouse user"
+msgstr ""
+
+#: includes/class-lhc-embed.php:279
+#, php-format
+msgid "Sign-in answer with %d bytes of headers"
+msgstr ""
+
+#: includes/class-lhc-embed.php:188
+msgid "Sign-in for the frame accepted"
+msgstr ""
+
+#: includes/class-lhc-embed.php:185
+#, php-format
+msgid "Sign-in for the frame accepted (for %s)"
+msgstr ""
+
+#: includes/class-lhc-rest.php:590
+#, php-format
+msgid "Sign-in for the frame rejected: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1541
+msgid "Sign-in links"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1402
+msgid "Sign-in only through this instance"
+msgstr ""
+
+#: includes/class-lhc-embed.php:125
+msgid "Sign-in token invalid or outdated"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:243
+msgid "Signed-in users of the copy (it sends no mail and is closed to visitors)"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:319
+msgid "Signing people in with their own account of the site or, where a connection allows it, as its technical user; showing the backend inside Lighthouse and slowing down repeated rejected requests."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:180
+msgid "Site address (URL)"
+msgstr ""
+
+#: includes/class-lhc-manage.php:907
+msgid "Site icon"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:210
+msgid "Site language"
+msgstr ""
+
+#: includes/class-lhc-admin.php:160 includes/class-lhc-admin.php:1437
+msgid "Site management"
+msgstr ""
+
+#: includes/class-lhc-move.php:96
+#, php-format
+msgid "Site moved to %1$s; %2$d rows with addresses changed"
+msgstr ""
+
+#: includes/class-lhc-admin.php:678
+msgid "Site security changed locally"
+msgstr ""
+
+#: includes/class-lhc-admin.php:620
+msgid "Site settings changed locally"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:159
+msgid "Site title"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:120
+msgid "Special categories"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:225 includes/class-lhc-staging.php:962
+msgid "Staging copy"
+msgstr ""
+
+#: includes/class-lhc-staging.php:146
+#, php-format
+msgid "Staging copy ready: %s"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:58
+msgid "Standalone application"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:85
+msgid "Standard output (container log)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1292 includes/class-lhc-admin.php:1330 includes/class-lhc-headers.php:810
+msgid "State"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:50
+msgid "Storage location"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:676 includes/class-lhc-privacy-report.php:42
+msgid "Structure"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:289
+msgid "Subject and text of reported e-mails"
+msgstr ""
+
+#: includes/class-lhc-features.php:108
+msgid "Subject and text of the e-mails stopped above appear as notifications in Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:261
+msgid "Sunday"
+msgstr ""
+
+#: includes/class-lhc-harden.php:39
+msgid "Switch off XML-RPC"
+msgstr ""
+
+#: includes/class-lhc-harden.php:51
+msgid "Switch off application passwords"
+msgstr ""
+
+#: includes/class-lhc-features.php:67
+msgid "Switch off comments"
+msgstr ""
+
+#: includes/class-lhc-features.php:71
+msgid "Switch off the search of the site"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1202 includes/class-lhc-privacy-report.php:119
+msgid "Switched off"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:373
+msgid "Switches of the connector and results of the security check"
+msgstr ""
+
+#: includes/class-lhc-headers.php:799
+msgid "Switches off camera, microphone, location, payment and USB for the site and everything it embeds. Not with maps that show the own location or with payment buttons."
+msgstr ""
+
+#: includes/class-lhc-backup.php:279
+#, php-format
+msgid "Table %s could not be read and is missing."
+msgstr ""
+
+#: includes/class-lhc-staging.php:1003
+msgid "Tables deleted. The folder carries no mark of this copy and stays in place."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:704
+msgid "Tag base"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:166
+msgid "Tagline"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:191
+msgid "Takes effect at once, without a confirmation email."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:69
+msgid "Technical data"
+msgstr ""
+
+#: includes/class-lhc-admin.php:161 includes/class-lhc-admin.php:191 includes/class-lhc-admin.php:1297
+msgid "Technical user"
+msgstr ""
+
+#: includes/class-lhc-tech-user.php:109
+msgid "Technical user of the WP Lighthouse Connector. Sign-in only through Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1441
+msgid "Technical users"
+msgstr ""
+
+#: includes/class-lhc-restore.php:984
+msgid "Test copy: search engines are asked to stay away, no e-mails are sent"
+msgstr ""
+
+#: includes/class-lhc-headers.php:681
+msgid "The .htaccess cannot be written."
+msgstr ""
+
+#: includes/class-lhc-guard.php:109
+msgid "The WP Lighthouse Connector is protected against deletion. To delete it, enter an unlock code from Lighthouse or the recovery key in the connector settings."
+msgstr ""
+
+#: includes/class-lhc-installer.php:657
+msgid "The active theme cannot be deleted."
+msgstr ""
+
+#: includes/class-lhc-staging.php:1067
+#, php-format
+msgid "The address is not reachable: %s"
+msgstr ""
+
+#: includes/class-lhc-pairing.php:53
+msgid "The address of Lighthouse must start with https://."
+msgstr ""
+
+#: includes/class-lhc-move.php:30
+msgid "The address of the site is fixed in wp-config.php (WP_HOME or WP_SITEURL) and has to be changed there."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:138
+msgid "The answer does not come from the Lighthouse instance in the pairing package."
+msgstr ""
+
+#: includes/class-lhc-pull.php:552 includes/class-lhc-updates.php:414
+msgid "The answer from Lighthouse is invalid."
+msgstr ""
+
+#: includes/class-lhc-updates.php:410
+msgid "The answer is not signed by Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-restore.php:283
+msgid "The archive cannot be written here."
+msgstr ""
+
+#: includes/class-lhc-backup.php:337 includes/class-lhc-backup.php:395 includes/class-lhc-backup.php:435
+msgid "The archive could not be written."
+msgstr ""
+
+#: includes/class-lhc-restore.php:297
+msgid "The archive did not arrive unchanged."
+msgstr ""
+
+#: includes/class-lhc-pack.php:112 includes/class-lhc-pack.php:205
+msgid "The archive is no longer there."
+msgstr ""
+
+#: includes/class-lhc-installer.php:908
+msgid "The backup of the existing version could not be created."
+msgstr ""
+
+#: includes/class-lhc-headers.php:685
+msgid "The block in the .htaccess had no effect and was taken out again."
+msgstr ""
+
+#: includes/class-lhc-commands.php:358
+msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:304
+msgid "The changes; the login of the account only to an instance with the right “Users”; reported e-mails only to the primary instance"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:393
+#, php-format
+msgid "The chosen mode (automatic, light or dark) per account, as user meta “%s”"
+msgstr ""
+
+#: includes/class-lhc-backup.php:54 includes/class-lhc-backup.php:138 includes/class-lhc-backup.php:167
+msgid "The command is incomplete."
+msgstr ""
+
+#: includes/class-lhc-rest.php:249
+msgid "The command was already carried out."
+msgstr ""
+
+#: includes/class-lhc-restore.php:480
+msgid "The connection could not be kept aside."
+msgstr ""
+
+#: includes/class-lhc-restore.php:472
+#, php-format
+msgid "The connection could not be kept aside: %s"
+msgstr ""
+
+#: includes/class-lhc-restore.php:894
+#, php-format
+msgid "The connection could not be put back: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:760
+msgid "The connection is approved."
+msgstr ""
+
+#: includes/class-lhc-commands.php:333
+msgid "The connection of this instance is being removed. The connector stays for the other instances of the site."
+msgstr ""
+
+#: includes/class-lhc-admin.php:712
+#, php-format
+msgid "The connection to “%s” was disconnected."
+msgstr ""
+
+#: includes/class-lhc-admin.php:702
+#, php-format
+msgid "The connection to “%s” was removed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:823
+msgid "The connector cannot be deactivated remotely."
+msgstr ""
+
+#: includes/class-lhc-installer.php:847
+msgid "The connector cannot be deleted remotely."
+msgstr ""
+
+#: includes/class-lhc-rest.php:262
+msgid "The connector does not know this command."
+msgstr ""
+
+#: includes/class-lhc-admin.php:539
+msgid "The connector is switched off on this site."
+msgstr ""
+
+#: includes/class-lhc-guard.php:208
+msgid "The connector now removes itself completely."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:822
+msgid "The custom structure needs at least one placeholder, for example %postname%."
+msgstr ""
+
+#: includes/class-lhc-restore.php:692
+msgid "The database archive cannot be opened."
+msgstr ""
+
+#: includes/class-lhc-restore.php:707
+msgid "The database archive cannot be read."
+msgstr ""
+
+#: includes/class-lhc-restore.php:702
+msgid "The database archive carries no dump."
+msgstr ""
+
+#: includes/class-lhc-restore.php:802
+#, php-format
+msgid "The database refused a statement (%1$s): %2$s"
+msgstr ""
+
+#: includes/class-lhc-backups.php:63
+msgid "The details of the plugin could not be read."
+msgstr ""
+
+#: includes/class-lhc-restore.php:740
+msgid "The dump cannot be read."
+msgstr ""
+
+#: includes/class-lhc-restore.php:720
+msgid "The dump could not be unpacked."
+msgstr ""
+
+#: includes/class-lhc-restore.php:765
+msgid "The dump ends in the middle of a statement."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1272
+msgid "The email with the link is on its way."
+msgstr ""
+
+#: includes/class-lhc-manage.php:587
+msgid "The entry could not be restored."
+msgstr ""
+
+#: includes/class-lhc-manage.php:584
+msgid "The entry is not in the trash."
+msgstr ""
+
+#: includes/class-lhc-manage.php:177 includes/class-lhc-manage.php:275
+msgid "The entry no longer exists on the site."
+msgstr ""
+
+#: includes/class-lhc-manage.php:516
+msgid "The entry was changed on the site in the meantime. Please reload."
+msgstr ""
+
+#: includes/class-lhc-admin.php:722
+msgid "The entry was removed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:913
+msgid "The existing version could not be backed up."
+msgstr ""
+
+#: includes/class-lhc-restore.php:576 includes/class-lhc-restore.php:584 includes/class-lhc-restore.php:602
+#, php-format
+msgid "The file %s cannot be written."
+msgstr ""
+
+#: includes/class-lhc-staging.php:769 includes/class-lhc-staging.php:801 includes/class-lhc-staging.php:810
+#, php-format
+msgid "The file %s could not be copied. Is there enough free space?"
+msgstr ""
+
+#: includes/class-lhc-restore.php:568
+#, php-format
+msgid "The file %s could not be read from the archive."
+msgstr ""
+
+#: includes/class-lhc-restore.php:597
+#, php-format
+msgid "The file %s is a folder on this site."
+msgstr ""
+
+#: includes/class-lhc-files.php:90 includes/class-lhc-files.php:100
+msgid "The file cannot be read."
+msgstr ""
+
+#: includes/class-lhc-files.php:169 includes/class-lhc-files.php:197
+msgid "The file cannot be written here."
+msgstr ""
+
+#: includes/class-lhc-manage.php:762
+msgid "The file could not be loaded from Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-files.php:184 includes/class-lhc-manage.php:766
+msgid "The file did not arrive unchanged. Nothing was saved."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1206 includes/class-lhc-settings.php:1228
+#, php-format
+msgid "The file has to be of one of these types: %s."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1209 includes/class-lhc-settings.php:1231
+#, php-format
+msgid "The file is larger than %s."
+msgstr ""
+
+#: includes/class-lhc-manage.php:741
+#, php-format
+msgid "The file is larger than the upload limit of the site (%s)."
+msgstr ""
+
+#: includes/class-lhc-files.php:227 includes/class-lhc-files.php:395
+msgid "The file is no longer there."
+msgstr ""
+
+#: includes/class-lhc-manage.php:807 includes/class-lhc-manage.php:934
+msgid "The file no longer exists on the site."
+msgstr ""
+
+#: includes/class-lhc-installer.php:94
+msgid "The file system is not writable."
+msgstr ""
+
+#: includes/class-lhc-files.php:190
+msgid "The file was changed in the meantime. Nothing was saved."
+msgstr ""
+
+#: includes/class-lhc-restore.php:525 includes/class-lhc-restore.php:1129
+msgid "The files archive cannot be opened."
+msgstr ""
+
+#: includes/class-lhc-files.php:145 includes/class-lhc-files.php:274
+msgid "The files of the connector are not changed this way."
+msgstr ""
+
+#: includes/class-lhc-staging.php:721
+#, php-format
+msgid "The folder %s could not be created in the copy."
+msgstr ""
+
+#: includes/class-lhc-restore.php:556 includes/class-lhc-restore.php:563
+#, php-format
+msgid "The folder %s could not be created."
+msgstr ""
+
+#: includes/class-lhc-files.php:281
+msgid "The folder cannot be created here."
+msgstr ""
+
+#: includes/class-lhc-files.php:42
+msgid "The folder cannot be read."
+msgstr ""
+
+#: includes/class-lhc-staging.php:219
+msgid "The folder contains the site itself."
+msgstr ""
+
+#: includes/class-lhc-staging.php:215
+msgid "The folder does not exist. Please create it at the hosting provider first."
+msgstr ""
+
+#: includes/class-lhc-files.php:235
+msgid "The folder is not empty."
+msgstr ""
+
+#: includes/class-lhc-staging.php:235 includes/class-lhc-staging.php:278 includes/class-lhc-staging.php:282
+msgid "The folder is not writable."
+msgstr ""
+
+#: includes/class-lhc-pack.php:65
+msgid "The folder is too large to be handed over as an archive."
+msgstr ""
+
+#: includes/class-lhc-staging.php:222
+msgid "The folder lies in wp-content of the site."
+msgstr ""
+
+#: includes/class-lhc-staging.php:225
+msgid "The folder must be empty."
+msgstr ""
+
+#: includes/class-lhc-staging.php:205
+#, php-format
+msgid "The folder “%s” already exists on the site."
+msgstr ""
+
+#: includes/class-lhc-headers.php:677
+msgid "The front page answers with an error; nothing was changed."
+msgstr ""
+
+#: includes/class-lhc-headers.php:200
+msgid "The headers were checked."
+msgstr ""
+
+#: includes/class-lhc-installer.php:885
+msgid "The installation failed."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:215
+msgid "The installed languages are available."
+msgstr ""
+
+#: includes/class-lhc-rest.php:515 includes/class-lhc-rest.php:521
+msgid "The key change is invalid."
+msgstr ""
+
+#: includes/class-lhc-roles.php:506
+msgid "The key of the role may contain lower-case letters, digits, “_” and “-” only (at most 40)."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:317
+msgid "The last 20 notes about such sessions: time, event, path"
+msgstr ""
+
+#: includes/class-lhc-roles.php:379 includes/class-lhc-roles.php:384
+msgid "The list of capabilities is not valid."
+msgstr ""
+
+#: includes/class-lhc-installer.php:174
+msgid "The main folder of the package does not match the plugin."
+msgstr ""
+
+#: includes/class-lhc-installer.php:558
+msgid "The main folder of the package does not match the theme."
+msgstr ""
+
+#: includes/class-lhc-restore.php:483
+msgid "The maintenance file could not be written."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:216 includes/class-lhc-navigation.php:225
+msgid "The menu could not be deleted."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:172
+msgid "The menu needs a name of at most 120 characters."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:324
+msgid "The menu no longer exists on the site."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:333
+msgid "The menu was changed on the site in the meantime. Please reload it."
+msgstr ""
+
+#: includes/class-lhc-roles.php:403 includes/class-lhc-roles.php:499
+msgid "The name of the role is missing or too long."
+msgstr ""
+
+#: includes/class-lhc-staging.php:200
+msgid "The name of the subfolder may only contain lowercase letters, digits and hyphens."
+msgstr ""
+
+#: includes/class-lhc-move.php:34
+msgid "The new address is not valid."
+msgstr ""
+
+#: includes/class-lhc-features.php:92
+msgid "The new user still receives the e-mail for setting the password."
+msgstr ""
+
+#: includes/class-lhc-installer.php:277
+msgid "The package could not be loaded from Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-updates.php:292
+msgid "The package details are invalid."
+msgstr ""
+
+#: includes/class-lhc-installer.php:260
+msgid "The package source does not belong to the paired Lighthouse instance."
+msgstr ""
+
+#: includes/class-lhc-admin.php:473
+msgid "The page has expired. Please reload it."
+msgstr ""
+
+#: includes/class-lhc-features.php:84
+msgid "The page “Updates” stays reachable."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:45
+msgid "The pairing package comes from an unsupported Lighthouse version."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:48
+msgid "The pairing package has expired. Please create a new one in Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:37
+msgid "The pairing package is damaged."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:41
+msgid "The pairing package is incomplete."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1139
+msgid "The pairing package that came with the connector could not be used yet: Lighthouse was not reachable. The connector tries again with the next view of the backend."
+msgstr ""
+
+#: includes/class-lhc-files.php:378
+msgid "The path is not valid."
+msgstr ""
+
+#: includes/class-lhc-files.php:399
+msgid "The path leads out of the folder of WordPress."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:273
+msgid "The period is set to “for good”; the oldest entries go when the limit is reached, all of them with the connection."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:301
+msgid "The period is set to “for good”; the oldest entries go when the limit is reached."
+msgstr ""
+
+#: includes/class-lhc-commands.php:358
+msgid "The permissions are locked on the site and can only be changed there."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:402
+msgid "The person themselves"
+msgstr ""
+
+#: includes/class-lhc-files.php:161 includes/class-lhc-restore.php:275
+msgid "The pieces of the file did not arrive in order."
+msgstr ""
+
+#: includes/class-lhc-installer.php:863
+msgid "The plugin could not be deleted."
+msgstr ""
+
+#: includes/class-lhc-installer.php:313
+msgid "The plugin is already installed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:382
+msgid "The plugin is already up to date."
+msgstr ""
+
+#: includes/class-lhc-guard.php:215
+msgid "The plugin is deactivated and deleted"
+msgstr ""
+
+#: includes/class-lhc-installer.php:377 includes/class-lhc-installer.php:807 includes/class-lhc-installer.php:826
+msgid "The plugin is not installed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:254
+msgid "The plugin slug is invalid."
+msgstr ""
+
+#: includes/class-lhc-installer.php:199 includes/class-lhc-installer.php:350
+msgid "The plugin was not found after the installation."
+msgstr ""
+
+#: includes/class-lhc-installer.php:327
+msgid "The plugin was not found on WordPress.org."
+msgstr ""
+
+#: includes/class-lhc-installer.php:967 includes/class-lhc-rest.php:400
+msgid "The previous version was restored."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1629
+msgid "The primary instance creates an unlock code in the view of this site; it allows deactivation for 15 minutes."
+msgstr ""
+
+#: includes/class-lhc-heartbeat.php:115
+msgid "The primary instance has not approved this connection yet."
+msgstr ""
+
+#: includes/class-lhc-rest.php:258
+msgid "The primary instance of the site has not approved this connection yet."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1622
+msgid "The primary instance switches the protection on."
+msgstr ""
+
+#: includes/class-lhc-staging.php:927
+msgid "The protection of the copy could not be set up."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1239
+msgid "The recipient of the content is missing or invalid."
+msgstr ""
+
+#: includes/class-lhc-recovery.php:96
+msgid "The recovery key is invalid."
+msgstr ""
+
+#: includes/class-lhc-recovery.php:166
+msgid "The recovery key is not correct."
+msgstr ""
+
+#: includes/class-lhc-restore.php:457
+msgid "The restore is in an unknown state."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1155 includes/class-lhc-manage.php:1206
+msgid "The role does not exist on this site."
+msgstr ""
+
+#: includes/class-lhc-roles.php:433 includes/class-lhc-roles.php:546
+msgid "The role no longer exists on the site."
+msgstr ""
+
+#: includes/class-lhc-roles.php:516
+msgid "The role to copy no longer exists on the site."
+msgstr ""
+
+#: includes/class-lhc-admin.php:127
+#, php-format
+msgid "The role “%s” does not exist on the site."
+msgstr ""
+
+#: includes/class-lhc-roles.php:549
+msgid "The role “Administrator” cannot be deleted."
+msgstr ""
+
+#: includes/class-lhc-roles.php:444
+msgid "The role “Administrator” keeps all of its capabilities."
+msgstr ""
+
+#: includes/class-lhc-admin.php:120
+msgid "The roles are expected as a list."
+msgstr ""
+
+#: includes/class-lhc-rest.php:400
+#, php-format
+msgid "The run was cancelled: %s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1145
+#, php-format
+msgid "The settings are locked and are changed in the primary instance “%s”."
+msgstr ""
+
+#: includes/class-lhc-admin.php:480
+msgid "The settings are locked and are changed in the primary instance."
+msgstr ""
+
+#: includes/class-lhc-settings.php:672 includes/class-lhc-settings.php:702 includes/class-lhc-settings.php:1036
+msgid "The settings are only reachable through Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1082
+msgid "The settings were changed on the site in the meantime. Please reload."
+msgstr ""
+
+#: includes/class-lhc-installer.php:291
+msgid "The signature of the package is invalid. Nothing was installed."
+msgstr ""
+
+#: includes/class-lhc-move.php:38
+msgid "The site already has this address."
+msgstr ""
+
+#: includes/class-lhc-backup.php:48 includes/class-lhc-pack.php:35
+msgid "The site cannot build archives: the ZIP extension of PHP is missing."
+msgstr ""
+
+#: includes/class-lhc-headers.php:675
+msgid "The site cannot reach its own front page; nothing was changed."
+msgstr ""
+
+#: includes/class-lhc-restore.php:137
+msgid "The site cannot read archives: the ZIP extension of PHP is missing."
+msgstr ""
+
+#: includes/class-lhc-installer.php:210 includes/class-lhc-installer.php:411 includes/class-lhc-installer.php:592
+msgid "The site could not check itself."
+msgstr ""
+
+#: includes/class-lhc-guard.php:155
+msgid "The site has no primary instance that could issue an unlock code."
+msgstr ""
+
+#: includes/class-lhc-restore.php:146
+msgid "The site is busy with a backup or a staging copy; please try again later."
+msgstr ""
+
+#: includes/class-lhc-heartbeat.php:112
+msgid "The site is not paired."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1335
+msgid "The site polls for commands itself"
+msgstr ""
+
+#: includes/class-lhc-installer.php:408
+#, php-format
+msgid "The site stopped answering after the update from %1$s to %2$s."
+msgstr ""
+
+#: includes/class-lhc-installer.php:207 includes/class-lhc-installer.php:589
+#, php-format
+msgid "The site stopped answering after the update to %s."
+msgstr ""
+
+#: includes/class-lhc-pull.php:391
+msgid "The site was busy with other work for too long."
+msgstr ""
+
+#: includes/class-lhc-manage.php:737
+msgid "The source does not belong to the paired Lighthouse instance."
+msgstr ""
+
+#: includes/class-lhc-restore.php:1077 includes/class-lhc-restore.php:1294
+#, php-format
+msgid "The table %1$s could not be changed: %2$s"
+msgstr ""
+
+#: includes/class-lhc-staging.php:403
+#, php-format
+msgid "The table %1$s could not be created: %2$s"
+msgstr ""
+
+#: includes/class-lhc-restore.php:1052 includes/class-lhc-staging.php:429
+#, php-format
+msgid "The table %1$s could not be read: %2$s"
+msgstr ""
+
+#: includes/class-lhc-staging.php:399
+#, php-format
+msgid "The table %s could not be created."
+msgstr ""
+
+#: includes/class-lhc-staging.php:395
+#, php-format
+msgid "The table %s could not be read."
+msgstr ""
+
+#: includes/class-lhc-staging.php:887
+msgid "The table prefix is missing in wp-config.php."
+msgstr ""
+
+#: includes/class-lhc-restore.php:171
+msgid "The table prefix of the backup is not readable."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1142
+msgid "The technical user can only view these settings."
+msgstr ""
+
+#: includes/class-lhc-restore.php:972
+#, php-format
+msgid "The technical user could not be created again: %s"
+msgstr ""
+
+#: includes/class-lhc-manage.php:135
+msgid "The technical user could not be created."
+msgstr ""
+
+#: includes/class-lhc-guard.php:212
+#, php-format
+msgid "The technical user is deleted, their content goes to %s"
+msgstr ""
+
+#: includes/class-lhc-manage.php:1119
+msgid "The technical user is managed only in the connector."
+msgstr ""
+
+#: includes/class-lhc-commands.php:334
+msgid "The technical user of this connection is deleted"
+msgstr ""
+
+#: includes/class-lhc-installer.php:623 includes/class-lhc-installer.php:628
+#, php-format
+msgid "The theme cannot be used: %s"
+msgstr ""
+
+#: includes/class-lhc-installer.php:635
+msgid "The theme could not be activated."
+msgstr ""
+
+#: includes/class-lhc-installer.php:667
+msgid "The theme could not be deleted."
+msgstr ""
+
+#: includes/class-lhc-navigation.php:246
+msgid "The theme has no such menu location."
+msgstr ""
+
+#: includes/class-lhc-installer.php:618
+msgid "The theme is active already."
+msgstr ""
+
+#: includes/class-lhc-installer.php:472
+msgid "The theme is already installed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:437
+msgid "The theme is already up to date."
+msgstr ""
+
+#: includes/class-lhc-installer.php:432 includes/class-lhc-installer.php:615 includes/class-lhc-installer.php:654
+msgid "The theme is not installed."
+msgstr ""
+
+#: includes/class-lhc-installer.php:660
+msgid "The theme is the parent of the active theme and cannot be deleted."
+msgstr ""
+
+#: includes/class-lhc-installer.php:493 includes/class-lhc-installer.php:581
+msgid "The theme was not found after the installation."
+msgstr ""
+
+#: includes/class-lhc-installer.php:482
+msgid "The theme was not found on WordPress.org."
+msgstr ""
+
+#: includes/class-lhc-rest.php:245
+msgid "The time window of the command is invalid."
+msgstr ""
+
+#: includes/class-lhc-manage.php:540
+msgid "The title is missing."
+msgstr ""
+
+#: includes/class-lhc-installer.php:709
+msgid "The translations could not be updated."
+msgstr ""
+
+#: includes/class-lhc-guard.php:151
+msgid "The unlock code is invalid, expired or already used."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1116
+msgid "The user no longer exists on the site."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:220
+#, php-format
+msgid "The user overview of Lighthouse lists accounts with these roles only: %s."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:221
+msgid "The user overview of Lighthouse lists the accounts of all roles."
+msgstr ""
+
+#: includes/class-lhc-headers.php:152 includes/class-lhc-headers.php:181
+msgid "The value is not one of the choices."
+msgstr ""
+
+#: includes/class-lhc-headers.php:679
+msgid "The web server does not read .htaccess files."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:204
+msgid "The whole database and all files as a backup, with the right “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
+msgstr ""
+
+#: includes/class-lhc-staging.php:908
+msgid "The wp-config.php of the copy could not be written."
+msgstr ""
+
+#: includes/class-lhc-staging.php:878
+msgid "The wp-config.php of the site could not be read."
+msgstr ""
+
+#: includes/class-lhc-staging.php:905
+msgid "The wp-config.php of the site has an unexpected format."
+msgstr ""
+
+#: includes/class-lhc-installer.php:637
+msgid "Theme activated."
+msgstr ""
+
+#: includes/class-lhc-installer.php:671
+msgid "Theme deleted."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1045 includes/class-lhc-settings.php:1050 includes/class-lhc-settings.php:1055
+msgid "There is no choice for this field."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:246
+msgid "There is no staging copy at present."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:110
+msgid "Third country"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:351
+#, php-format
+msgid "Third country: %s"
+msgstr ""
+
+#: includes/class-lhc-settings.php:1140
+msgid "This action does not exist on the site."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1201
+msgid "This action needs a file."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1198
+msgid "This action takes no file."
+msgstr ""
+
+#: includes/class-lhc-restore.php:266
+msgid "This archive has already arrived."
+msgstr ""
+
+#: includes/class-lhc-files.php:224
+msgid "This cannot be deleted: the connector lies here."
+msgstr ""
+
+#: includes/class-lhc-roles.php:601
+msgid "This capability already exists."
+msgstr ""
+
+#: includes/class-lhc-roles.php:635
+msgid "This capability does not exist on the site."
+msgstr ""
+
+#: includes/class-lhc-commands.php:402
+msgid "This connection does not exist on the site."
+msgstr ""
+
+#: includes/class-lhc-admin.php:493
+msgid "This connection no longer exists."
+msgstr ""
+
+#: includes/class-lhc-staging.php:1070
+msgid "This folder cannot be seen at the address."
+msgstr ""
+
+#: includes/class-lhc-files.php:38
+msgid "This is not a folder."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:30
+msgid "This is not a pairing package."
+msgstr ""
+
+#: includes/class-lhc-roles.php:552
+msgid "This is the default role for new users. Choose another one in the general settings first."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1209
+msgid "This is the last administrator of the site. Their role stays."
+msgstr ""
+
+#: includes/class-lhc-manage.php:1233
+msgid "This is the last administrator of the site. They are not deleted."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1438
+msgid "This page is then read-only. The primary instance can lift this."
+msgstr ""
+
+#: includes/class-lhc-rest.php:270 includes/class-lhc-rest.php:298
+msgid "This site does not allow the action."
+msgstr ""
+
+#: includes/class-lhc-pairing.php:72 includes/class-lhc-state.php:294
+msgid "This site is already connected to the Lighthouse instance."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1251
+msgid "This site is not connected to any Lighthouse instance."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:421
+msgid "Threaded comments"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:605
+msgid "Thumbnail height"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:594
+msgid "Thumbnail width"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:258
+msgid "Thursday"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1756 includes/class-lhc-privacy.php:257 includes/class-lhc-privacy.php:286
+msgid "Time"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:261
+msgid "Time and login of the last use of the recovery key"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:239
+msgid "Time format"
+msgstr ""
+
+#: includes/class-lhc-rest.php:244
+msgid "Time window invalid"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:220
+msgid "Timezone"
+msgstr ""
+
+#: includes/class-lhc-shared.php:125
+msgid "Too many entries."
+msgstr ""
+
+#: includes/class-lhc-recovery.php:160
+msgid "Too many wrong entries. Please try again in 15 minutes."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:263
+msgid "Tracing what was done on the site from Lighthouse."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:118
+msgid "Transfer to a third country"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1758
+msgid "Triggered by"
+msgstr ""
+
+#: includes/class-lhc-admin.php:230 includes/class-lhc-admin.php:1613
+msgid "Trusted proxies"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:232
+msgid "Trying out updates and changes without touching the live site."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:256
+msgid "Tuesday"
+msgstr ""
+
+#: includes/class-lhc-staging.php:980
+msgid "Unexpected table prefix of the copy; nothing deleted."
+msgstr ""
+
+#: includes/class-lhc-roles.php:450
+#, php-format
+msgid "Unknown capability: %s"
+msgstr ""
+
+#: includes/class-lhc-commands.php:347 includes/class-lhc-manage.php:145
+msgid "Unknown command."
+msgstr ""
+
+#: includes/class-lhc-manage.php:417 includes/class-lhc-manage.php:521
+msgid "Unknown content type."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1092
+#, php-format
+msgid "Unknown field: %s"
+msgstr ""
+
+#: includes/class-lhc-navigation.php:157 includes/class-lhc-navigation.php:184 includes/class-lhc-navigation.php:229
+msgid "Unknown kind of menu."
+msgstr ""
+
+#: includes/class-lhc-shared.php:129
+msgid "Unknown kind of outside check."
+msgstr ""
+
+#: includes/class-lhc-staging.php:232
+msgid "Unknown location for the copy."
+msgstr ""
+
+#: includes/class-lhc-commands.php:342
+msgid "Unknown operating mode."
+msgstr ""
+
+#: includes/class-lhc-commands.php:167
+msgid "Unknown package source."
+msgstr ""
+
+#: includes/class-lhc-manage.php:535
+msgid "Unknown status."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1633
+msgid "Unlock"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1631
+msgid "Unlock code"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1147
+msgid "Unlock with the recovery key"
+msgstr ""
+
+#: includes/class-lhc-recovery.php:179
+msgid "Unlocked with the recovery key: settings lock and protection against deactivation lifted"
+msgstr ""
+
+#: includes/class-lhc-admin.php:810
+msgid "Unlocked. The settings can be changed here, and the connector can be deactivated and deleted."
+msgstr ""
+
+#: includes/class-lhc-restore.php:390
+msgid "Unpacking the database dump"
+msgstr ""
+
+#: includes/class-lhc-admin.php:944
+msgid "Unsaved changes"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:399
+msgid "Until it is changed or the account is deleted."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:359
+msgid "Until the command has run and its result was fetched, usually a few minutes."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:382
+msgid "Until the connection is removed."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:240
+msgid "Until the copy is removed from Lighthouse. There is no automatic deletion."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:284
+msgid "Update services"
+msgstr ""
+
+#: includes/class-lhc-installer.php:227
+#, php-format
+msgid "Updated from %1$s to %2$s and activated."
+msgstr ""
+
+#: includes/class-lhc-installer.php:227 includes/class-lhc-installer.php:415 includes/class-lhc-installer.php:449
+#, php-format
+msgid "Updated from %1$s to %2$s."
+msgstr ""
+
+#: includes/class-lhc-updates.php:288
+msgid "Updates from Lighthouse are switched off on this site."
+msgstr ""
+
+#: includes/class-lhc-updates.php:99
+msgid "Updates from Lighthouse are switched off."
+msgstr ""
+
+#: includes/class-lhc-manage.php:790
+msgid "Uploaded."
+msgstr ""
+
+#: includes/class-lhc-manage.php:733
+msgid "Uploads are not allowed on this site."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:199
+msgid "User accounts: login name, name, e-mail address, roles, time of registration (on request)"
+msgstr ""
+
+#: includes/class-lhc-harden.php:43
+msgid "User list of the REST API only for signed-in users"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:396
+msgid "User meta of the site"
+msgstr ""
+
+#: includes/class-lhc-admin.php:169
+msgid "User overview"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1497
+msgid "User overview in Lighthouse"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:196
+msgid "Users and authors of the site"
+msgstr ""
+
+#: includes/class-lhc-roles.php:562
+msgid "Users have this role. Choose a role they get instead."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:346
+msgid "Users of the site a command is about"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1659
+msgid "Uses the REST API"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:38
+msgid "Version"
+msgstr ""
+
+#: includes/class-lhc-installer.php:219
+#, php-format
+msgid "Version %1$s was installed, but activation failed: %2$s"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1217
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: includes/class-lhc-installer.php:231
+#, php-format
+msgid "Version %s installed again and activated."
+msgstr ""
+
+#: includes/class-lhc-installer.php:231 includes/class-lhc-installer.php:600
+#, php-format
+msgid "Version %s installed again."
+msgstr ""
+
+#: includes/class-lhc-installer.php:233 includes/class-lhc-installer.php:360 includes/class-lhc-installer.php:503
+#, php-format
+msgid "Version %s installed and activated."
+msgstr ""
+
+#: includes/class-lhc-installer.php:233 includes/class-lhc-installer.php:360 includes/class-lhc-installer.php:503
+#, php-format
+msgid "Version %s installed."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:198
+msgid "Versions, plugins, themes, number of users and security facts of the site (regularly)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:165 includes/class-lhc-admin.php:1613
+msgid "Visitor address"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:408
+msgid "Visitors and users of the site"
+msgstr ""
+
+#: includes/class-lhc-installer.php:968
+msgid "WARNING: The previous version could not be restored. The site must be checked."
+msgstr ""
+
+#: includes/class-lhc-installer.php:791
+msgid "WARNING: The site does not answer without errors after the update and must be checked."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:257
+msgid "Wednesday"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:249
+msgid "Week starts on"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:287
+msgid "What changed: plugin, theme, WordPress or administrator account, with name and version"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:372
+msgid "What each instance may do"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:411
+msgid "What the connector stored, as part of backups of the site"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1384
+msgid "What this instance may do on the site"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:352
+msgid "What was entered for a user in a command about them, such as login name, name and e-mail address"
+msgstr ""
+
+#: includes/class-lhc-admin.php:241
+msgid "When hidden, the page stays reachable from the plugin list."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1494
+msgid "When hidden, this page stays reachable from the plugin list."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:401
+msgid "With the account. Removing the connector keeps it, because other plugins can use the same setting."
+msgstr ""
+
+#: includes/class-lhc-headers.php:683
+msgid "With the block the site answered with an error; the backup of the .htaccess was put back."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:384
+msgid "With the connection: its keys, its log and its technical user."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:95
+msgid "With the object it belongs to"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1512
+msgid "Without a selection all accounts appear; the user list of the site always shows all."
+msgstr ""
+
+#: includes/class-lhc-admin.php:1400
+msgid "Without the tick, the instance itself sets what it may do on this site."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:173
+msgid "WordPress address (URL)"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1493
+msgid "WordPress backend"
+msgstr ""
+
+#: includes/class-lhc-installer.php:91
+msgid "WordPress cannot write to the file system directly on this site."
+msgstr ""
+
+#: includes/class-lhc-installer.php:784 includes/class-lhc-installer.php:788
+#, php-format
+msgid "WordPress could not be updated: %s"
+msgstr ""
+
+#: includes/class-lhc-installer.php:778
+msgid "WordPress is already up to date."
+msgstr ""
+
+#: includes/class-lhc-staging.php:193
+msgid "WordPress lives in its own folder beside the site address; staging copies do not support this yet."
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:59
+msgid "WordPress plugin"
+msgstr ""
+
+#: includes/class-lhc-manage.php:179
+msgid "WordPress rejected the request."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:315
+msgid "WordPress session of the technical user, where a connection allows signing in as the Lighthouse user (at most 8 hours)"
+msgstr ""
+
+#: includes/class-lhc-installer.php:793
+#, php-format
+msgid "WordPress updated from %1$s to %2$s."
+msgstr ""
+
+#: includes/class-lhc-installer.php:336
+#, php-format
+msgid "WordPress.org does not offer version %s of the plugin."
+msgstr ""
+
+#: includes/class-lhc-installer.php:730
+#, php-format
+msgid "WordPress.org still offers the same pack again: %s."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:527
+msgid "Words for the moderation queue"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:536
+msgid "Words for the trash"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:63
+msgid "Writing"
+msgstr ""
+
+#: includes/class-lhc-staging.php:499
+#, php-format
+msgid "Writing to %1$s failed: %2$s"
+msgstr ""
+
+#: includes/class-lhc-recovery.php:165
+msgid "Wrong recovery key entered"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:561
+msgid "X – adults only"
+msgstr ""
+
+#: includes/class-lhc-harden.php:160
+msgid "XML-RPC is switched off on this site."
+msgstr ""
+
+#: includes/class-lhc-privacy.php:452
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/class-lhc-admin.php:462 includes/class-lhc-admin.php:467
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:294
+msgid "Your homepage displays"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:298
+msgid "Your latest posts"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1542
+msgid "at most 8 hours"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:111
+msgid "at the operator"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1324
+msgid "connected"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:406
+msgid "days"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1053 includes/class-lhc-admin.php:1293
+msgid "disconnected"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:428
+msgid "levels"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:523
+msgid "links"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:112
+msgid "location unknown"
+msgstr ""
+
+#: includes/class-lhc-headers.php:657
+msgid "missing"
+msgstr ""
+
+#: includes/class-lhc-embed.php:322
+msgid "no HTTPS"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1334 includes/class-lhc-admin.php:1338
+msgid "none yet"
+msgstr ""
+
+#: includes/class-lhc-staging.php:149
+#, php-format
+msgid "not copied: %d views and triggers of the database"
+msgstr ""
+
+#: includes/class-lhc-embed.php:310
+msgid "not paired"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1622 includes/class-lhc-headers.php:658
+msgid "off"
+msgstr ""
+
+#: includes/class-lhc-privacy.php:457
+msgid "privacy-report"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1294
+#, php-format
+msgid "since %s"
+msgstr ""
+
+#: includes/class-lhc-privacy-report.php:355
+msgid "switched off"
+msgstr ""
+
+#: includes/class-lhc-guard.php:242
+msgid "the first administrator"
+msgstr ""
+
+#: includes/class-lhc-rest.php:397
+msgid "unknown cause"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1543
+msgid "until the result was fetched"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1058
+msgid "waiting"
+msgstr ""
+
+#: includes/class-lhc-admin.php:1324
+msgid "waiting for approval by the primary instance"
+msgstr ""
+
+#: includes/class-lhc-core-settings.php:307 includes/class-lhc-core-settings.php:316 includes/class-lhc-core-settings.php:718
+msgid "– none –"
+msgstr ""
+
+#: includes/class-lhc-settings.php:961
+#, php-format
+msgid "“%1$s”, column “%2$s”: The value is not allowed."
+msgstr ""
+
+#: includes/class-lhc-settings.php:944
+#, php-format
+msgid "“%1$s”, row %2$d: %3$s"
+msgstr ""
+
+#: includes/class-lhc-settings.php:937
+#, php-format
+msgid "“%1$s”, row %2$d: “%3$s” is not allowed."
+msgstr ""
+
+#: includes/class-lhc-settings.php:983
+#, php-format
+msgid "“%1$s”, row %2$d: “%3$s” must not be empty."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1003
+#, php-format
+msgid "“%1$s”: at least %2$d rows."
+msgstr ""
+
+#: includes/class-lhc-settings.php:845
+#, php-format
+msgid "“%1$s”: at most %2$d characters."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1000
+#, php-format
+msgid "“%1$s”: at most %2$d rows."
+msgstr ""
+
+#: includes/class-lhc-settings.php:993
+#, php-format
+msgid "“%1$s”: row %2$d duplicates row %3$d."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1096
+#, php-format
+msgid "“%s” cannot be changed."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1166
+#, php-format
+msgid "“%s” done."
+msgstr ""
+
+#: includes/class-lhc-settings.php:825
+#, php-format
+msgid "“%s” expects a colour such as #1a2b3c."
+msgstr ""
+
+#: includes/class-lhc-settings.php:832
+#, php-format
+msgid "“%s” expects a date (YYYY-MM-DD)."
+msgstr ""
+
+#: includes/class-lhc-settings.php:921 includes/class-lhc-settings.php:926
+#, php-format
+msgid "“%s” expects a list of rows."
+msgstr ""
+
+#: includes/class-lhc-settings.php:765
+#, php-format
+msgid "“%s” expects a number."
+msgstr ""
+
+#: includes/class-lhc-settings.php:838
+#, php-format
+msgid "“%s” expects a time (HH:MM)."
+msgstr ""
+
+#: includes/class-lhc-settings.php:819
+#, php-format
+msgid "“%s” expects an address with http or https."
+msgstr ""
+
+#: includes/class-lhc-settings.php:813
+#, php-format
+msgid "“%s” expects an email address."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1162
+#, php-format
+msgid "“%s” failed."
+msgstr ""
+
+#: includes/class-lhc-proxy.php:220
+#, php-format
+msgid "“%s” is neither an IP address nor a network."
+msgstr ""
+
+#: includes/class-lhc-admin.php:742
+#, php-format
+msgid "“%s” is now the primary instance."
+msgstr ""
+
+#: includes/class-lhc-proxy.php:230
+#, php-format
+msgid "“%s” is too broad; almost anyone could then claim any address."
+msgstr ""
+
+#: includes/class-lhc-settings.php:1106
+#, php-format
+msgid "“%s” must not be empty."
+msgstr ""
+
+#: includes/class-lhc-settings.php:783
+#, php-format
+msgid "“%s”: A value is not allowed."
+msgstr ""
+
+#: includes/class-lhc-proxy.php:226
+#, php-format
+msgid "“%s”: The network size is invalid."
+msgstr ""
+
+#: includes/class-lhc-settings.php:776
+#, php-format
+msgid "“%s”: The value is not allowed."
+msgstr ""
+
+#: includes/class-lhc-settings.php:769
+#, php-format
+msgid "“%s”: The value is out of the allowed range."
+msgstr ""
+
+#: includes/class-lhc-settings.php:758
+#, php-format
+msgid "“%s”: The value is too long."
+msgstr ""
+
+#: includes/class-lhc-settings.php:797
+#, php-format
+msgid "“%s”: Too many entries."
+msgstr ""
+
+#: includes/class-lhc-admin.php:899
+#, php-format
+msgid "%d entry"
+msgid_plural "%d entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-lhc-admin.php:1206
+#, php-format
+msgid "%d instance connected"
+msgid_plural "%d instances connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-lhc-installer.php:737
+#, php-format
+msgid "%d translation updated."
+msgid_plural "%d translations updated."
+msgstr[0] ""
+msgstr[1] ""

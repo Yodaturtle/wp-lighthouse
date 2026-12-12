@@ -1,0 +1,68 @@
+.lhr {
+	--lhr-bg: #f6f7f8;
+	--lhr-card: #fff;
+	--lhr-text: #1d2327;
+	--lhr-muted: #646970;
+	--lhr-border: #dcdcde;
+	--lhr-accent: #2271b1;
+	--lhr-accent-text: #fff;
+	--lhr-danger: #b32d2e;
+	--lhr-ok: #00a32a;
+	max-width: 960px;
+	color: var(--lhr-text);
+}
+.lhr[data-theme="dark"] {
+	--lhr-bg: #1e1e1e;
+	--lhr-card: #2a2a2a;
+	--lhr-text: #e6e6e6;
+	--lhr-muted: #a0a0a0;
+	--lhr-border: #444;
+	--lhr-accent: #4f94d4;
+	--lhr-accent-text: #111;
+	--lhr-danger: #e65054;
+	background: var(--lhr-bg);
+	padding: 12px 16px;
+	border-radius: 6px;
+}
+.lhr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lhr h1 { color: var(--lhr-text); }
+.lhr h2 { margin: 0 0 12px; font-size: 15px; color: var(--lhr-text); }
+.lhr-version { font-size: 12px; font-weight: 400; color: var(--lhr-muted); }
+.lhr-card { background: var(--lhr-card); border: 1px solid var(--lhr-border); border-radius: 6px; padding: 16px 18px; margin: 14px 0; }
+.lhr-error { color: var(--lhr-danger); }
+.lhr-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--lhr-border); margin-bottom: 14px; }
+.lhr-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; color: var(--lhr-muted); cursor: pointer; font-size: 13px; }
+.lhr-tab:hover { color: var(--lhr-text); border-bottom-color: var(--lhr-border); }
+.lhr-tab.active { color: var(--lhr-text); border-bottom-color: var(--lhr-accent); font-weight: 600; }
+.lhr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.lhr-actions { justify-content: flex-end; margin-top: 16px; }
+.lhr-label { display: block; margin: 4px 0; color: var(--lhr-muted); }
+.lhr-field { min-width: 0; flex: 1; width: 100%; max-width: 560px; height: 32px; padding: 0 8px; border: 1px solid var(--lhr-border); border-radius: 4px; background: var(--lhr-card); color: var(--lhr-text); }
+.lhr-field-row { margin: 12px 0; }
+.lhr-check { display: block; margin: 8px 0; }
+.lhr-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 1px solid var(--lhr-border); border-radius: 4px; background: var(--lhr-card); color: var(--lhr-text); cursor: pointer; text-decoration: none; font-size: 13px; }
+.lhr-btn:hover, .lhr-btn:focus { border-color: var(--lhr-accent); color: var(--lhr-text); text-decoration: none; }
+.lhr-btn.primary { background: var(--lhr-accent); border-color: var(--lhr-accent); color: var(--lhr-accent-text); }
+.lhr-btn.primary:hover { color: var(--lhr-accent-text); border-color: var(--lhr-text); }
+.lhr-btn.danger { background: var(--lhr-danger); border-color: var(--lhr-danger); color: #fff; }
+.lhr-btn.danger:hover { color: #fff; border-color: var(--lhr-text); }
+.lhr-btn:disabled { opacity: .5; cursor: default; }
+.lhr-theme { width: 32px; justify-content: center; padding: 0; }
+.lhr-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.lhr-table th, .lhr-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--lhr-border); }
+.lhr-table th { color: var(--lhr-muted); font-weight: 600; }
+.lhr-table tbody tr { cursor: pointer; }
+.lhr-table th:first-child, .lhr-table td:first-child { width: 24px; }
+.lhr-facts { display: grid; grid-template-columns: 200px 1fr; gap: 6px 12px; margin: 0 0 12px; }
+.lhr-facts dt { color: var(--lhr-muted); }
+.lhr-facts dd { margin: 0; word-break: break-all; }
+.lhr-progress { margin-top: 12px; }
+.lhr-bar { height: 8px; border-radius: 4px; background: var(--lhr-border); overflow: hidden; }
+.lhr-bar span { display: block; height: 100%; width: 0; background: var(--lhr-accent); transition: width .3s; }
+.lhr-muted { color: var(--lhr-muted); }
+.lhr-notice { border-left: 4px solid var(--lhr-danger); background: var(--lhr-card); color: var(--lhr-text); padding: 10px 14px; margin: 14px 0; }
+.lhr-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 100000; }
+.lhr-modal[hidden] { display: none; }
+.lhr-dialog { width: min(480px, calc(100vw - 32px)); background: var(--lhr-card); color: var(--lhr-text); border: 1px solid var(--lhr-border); border-radius: 6px; padding: 18px; }
+.lhr [hidden] { display: none !important; }
+.lhr-theme svg { width: 16px; height: 16px; fill: currentColor; }

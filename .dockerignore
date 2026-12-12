@@ -1,0 +1,12 @@
+.git
+.gitignore
+README.md
+SECURITY.md
+THIRD_PARTY_LICENSES
+compose*.yml
+web/node_modules
+internal/webui/dist/assets
+internal/webui/dist/index.html
+internal/webui/dist/favicon.svg
+**/*_test.go
+**/testdata

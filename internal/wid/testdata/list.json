@@ -1,0 +1,118 @@
+{
+ "content": [
+  {
+   "basescore": 83,
+   "classification": "hoch",
+   "cves": [
+    "CVE-2026-133182",
+    "CVE-2026-133253",
+    "CVE-2026-133254"
+   ],
+   "name": "WID-SEC-2026-4721",
+   "noPatch": false,
+   "productNames": [
+    "JetBrains IntelliJ IDEA"
+   ],
+   "published": "2026-11-20T13:02:01.238Z",
+   "status": "NEU",
+   "temporalscore": 0,
+   "title": "JetBrains IntelliJ IDEA: Mehrere Schwachstellen",
+   "uuid": "f81c83eb-a7b4-4f35-aa9d-40e9efac2187"
+  },
+  {
+   "basescore": 98,
+   "classification": "hoch",
+   "cves": [
+    "CVE-2026-126714",
+    "CVE-2026-115560",
+    "CVE-2026-127960"
+   ],
+   "name": "WID-SEC-2026-4684",
+   "noPatch": false,
+   "productNames": [
+    "Debian Linux",
+    "Open Source PHP"
+   ],
+   "published": "2026-11-20T12:27:01.015Z",
+   "status": "UPDATE",
+   "temporalscore": 0,
+   "title": "PHP: Mehrere Schwachstellen",
+   "uuid": "0181feee-a3b0-4f24-a58d-1e976714a35b"
+  },
+  {
+   "basescore": 88,
+   "classification": "hoch",
+   "cves": [],
+   "name": "WID-SEC-2026-4667",
+   "noPatch": false,
+   "productNames": [
+    "Open Source WordPress"
+   ],
+   "published": "2026-11-19T11:57:01.271Z",
+   "status": "NEU",
+   "temporalscore": 0,
+   "title": "WordPress: Mehrere Schwachstellen",
+   "uuid": "2f186887-929d-495a-abce-41c079a4b4c4"
+  },
+  {
+   "basescore": 53,
+   "classification": "mittel",
+   "cves": [
+    "CVE-2026-107099"
+   ],
+   "name": "WID-SEC-2026-4593",
+   "noPatch": false,
+   "productNames": [
+    "WP Royal Royal Elementor Addons"
+   ],
+   "published": "2026-11-17T11:17:01.203Z",
+   "status": "NEU",
+   "temporalscore": 0,
+   "title": "WP Royal Royal Elementor Addons: Schwachstelle ermöglicht Offenlegung von Informationen",
+   "uuid": "fa285820-0d29-4ec7-9b0f-5b7a98671b7b"
+  },
+  {
+   "basescore": 44,
+   "classification": "niedrig",
+   "cves": [
+    "CVE-2026-123857",
+    "CVE-2026-123858"
+   ],
+   "name": "WID-SEC-2026-4397",
+   "noPatch": false,
+   "productNames": [
+    "JetBrains PhpStorm"
+   ],
+   "published": "2026-11-09T11:32:06.847Z",
+   "status": "NEU",
+   "temporalscore": 0,
+   "title": "JetBrains PhpStorm: Mehrere Schwachstellen",
+   "uuid": "6c9ca003-5daf-4428-8928-d9762144d4af"
+  },
+  {
+   "basescore": 75,
+   "classification": "mittel",
+   "cves": [
+    "CVE-2026-119426",
+    "CVE-2026-119427",
+    "CVE-2026-119428"
+   ],
+   "name": "WID-SEC-2026-4278",
+   "noPatch": true,
+   "productNames": [
+    "Open Source phpMyAdmin"
+   ],
+   "published": "2026-11-02T13:17:35.238Z",
+   "status": "NEU",
+   "temporalscore": 0,
+   "title": "phpMyAdmin: Mehrere Schwachstellen",
+   "uuid": "b07e02f0-dd7e-49ab-9cd9-1497603532f3"
+  }
+ ],
+ "page": {
+  "size": 100,
+  "number": 0,
+  "totalElements": 6,
+  "totalPages": 1
+ }
+}

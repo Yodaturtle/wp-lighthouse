@@ -1,0 +1,566 @@
+{
+ "document": {
+  "aggregate_severity": {
+   "text": "hoch"
+  },
+  "category": "csaf_base",
+  "csaf_version": "2.0",
+  "distribution": {
+   "tlp": {
+    "label": "WHITE",
+    "url": "https://www.first.org/tlp/"
+   }
+  },
+  "lang": "de-DE",
+  "notes": [
+   {
+    "category": "description",
+    "text": "Beschreibung des Produkts.",
+    "title": "Produktbeschreibung"
+   },
+   {
+    "category": "summary",
+    "text": "Ein Angreifer kann die Schwachstellen ausnutzen, um Code auszuführen.",
+    "title": "Angriff"
+   }
+  ],
+  "publisher": {
+   "category": "other",
+   "contact_details": "csaf-provider@cert-bund.de",
+   "name": "Bundesamt für Sicherheit in der Informationstechnik",
+   "namespace": "https://www.bsi.bund.de"
+  },
+  "references": [
+   {
+    "category": "self",
+    "summary": "WID-SEC-W-2026-4667 - CSAF Version",
+    "url": "https://wid.cert-bund.de/.well-known/csaf/white/2026/wid-sec-w-2026-4667.json"
+   },
+   {
+    "category": "self",
+    "summary": "WID-SEC-2026-4667 - Portal Version",
+    "url": "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4667"
+   },
+   {
+    "category": "external",
+    "summary": "GitHub Security Advisories vom 2026-11-18",
+    "url": "https://github.com/WordPress/wordpress-develop/security/advisories/"
+   }
+  ],
+  "source_lang": "en-US",
+  "title": "WordPress: Mehrere Schwachstellen",
+  "tracking": {
+   "current_release_date": "2026-11-18T23:00:00.000+00:00",
+   "generator": {
+    "date": "2026-11-19T11:57:06.792+00:00",
+    "engine": {
+     "name": "BSI-WID",
+     "version": "1.7.0"
+    }
+   },
+   "id": "WID-SEC-W-2026-4667",
+   "initial_release_date": "2026-11-18T23:00:00.000+00:00",
+   "revision_history": [
+    {
+     "date": "2026-11-18T23:00:00.000+00:00",
+     "number": "1",
+     "summary": "Initiale Fassung"
+    }
+   ],
+   "status": "final",
+   "version": "1"
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "branches": [
+     {
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "<7.1.5",
+        "product": {
+         "name": "Open Source WordPress <7.1.5",
+         "product_id": "T063405"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.1.5",
+        "product": {
+         "name": "Open Source WordPress 7.1.5",
+         "product_id": "T063405-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:7.1.5"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<7.0.9",
+        "product": {
+         "name": "Open Source WordPress <7.0.9",
+         "product_id": "T063406"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.0.9",
+        "product": {
+         "name": "Open Source WordPress 7.0.9",
+         "product_id": "T063406-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:7.0.9"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.9.12",
+        "product": {
+         "name": "Open Source WordPress <6.9.12",
+         "product_id": "T063407"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.9.12",
+        "product": {
+         "name": "Open Source WordPress 6.9.12",
+         "product_id": "T063407-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.9.12"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.8.13",
+        "product": {
+         "name": "Open Source WordPress <6.8.13",
+         "product_id": "T063408"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.8.13",
+        "product": {
+         "name": "Open Source WordPress 6.8.13",
+         "product_id": "T063408-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.8.13"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.7.12",
+        "product": {
+         "name": "Open Source WordPress <6.7.12",
+         "product_id": "T063409"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.7.12",
+        "product": {
+         "name": "Open Source WordPress 6.7.12",
+         "product_id": "T063409-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.7.12"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.6.12",
+        "product": {
+         "name": "Open Source WordPress <6.6.12",
+         "product_id": "T063410"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.6.12",
+        "product": {
+         "name": "Open Source WordPress 6.6.12",
+         "product_id": "T063410-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.6.12"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.5.15",
+        "product": {
+         "name": "Open Source WordPress <6.5.15",
+         "product_id": "T063411"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.5.15",
+        "product": {
+         "name": "Open Source WordPress 6.5.15",
+         "product_id": "T063411-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.5.15"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.4.15",
+        "product": {
+         "name": "Open Source WordPress <6.4.15",
+         "product_id": "T063412"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.4.15",
+        "product": {
+         "name": "Open Source WordPress 6.4.15",
+         "product_id": "T063412-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.4.15"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.3.15",
+        "product": {
+         "name": "Open Source WordPress <6.3.15",
+         "product_id": "T063413"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.3.15",
+        "product": {
+         "name": "Open Source WordPress 6.3.15",
+         "product_id": "T063413-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.3.15"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.2.16",
+        "product": {
+         "name": "Open Source WordPress <6.2.16",
+         "product_id": "T063414"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.2.16",
+        "product": {
+         "name": "Open Source WordPress 6.2.16",
+         "product_id": "T063414-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.2.16"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.1.17",
+        "product": {
+         "name": "Open Source WordPress <6.1.17",
+         "product_id": "T063415"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.1.17",
+        "product": {
+         "name": "Open Source WordPress 6.1.17",
+         "product_id": "T063415-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.1.17"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<6.0.19",
+        "product": {
+         "name": "Open Source WordPress <6.0.19",
+         "product_id": "T063416"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.0.19",
+        "product": {
+         "name": "Open Source WordPress 6.0.19",
+         "product_id": "T063416-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:6.0.19"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.9.21",
+        "product": {
+         "name": "Open Source WordPress <5.9.21",
+         "product_id": "T063417"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.9.21",
+        "product": {
+         "name": "Open Source WordPress 5.9.21",
+         "product_id": "T063417-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.9.21"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.8.20",
+        "product": {
+         "name": "Open Source WordPress <5.8.20",
+         "product_id": "T063418"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.8.20",
+        "product": {
+         "name": "Open Source WordPress 5.8.20",
+         "product_id": "T063418-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.8.20"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.7.22",
+        "product": {
+         "name": "Open Source WordPress <5.7.22",
+         "product_id": "T063419"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.7.22",
+        "product": {
+         "name": "Open Source WordPress 5.7.22",
+         "product_id": "T063419-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.7.22"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.6.24",
+        "product": {
+         "name": "Open Source WordPress <5.6.24",
+         "product_id": "T063420"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.6.24",
+        "product": {
+         "name": "Open Source WordPress 5.6.24",
+         "product_id": "T063420-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.6.24"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.5.25",
+        "product": {
+         "name": "Open Source WordPress <5.5.25",
+         "product_id": "T063421"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.5.25",
+        "product": {
+         "name": "Open Source WordPress 5.5.25",
+         "product_id": "T063421-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.5.25"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.4.26",
+        "product": {
+         "name": "Open Source WordPress <5.4.26",
+         "product_id": "T063422"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.4.26",
+        "product": {
+         "name": "Open Source WordPress 5.4.26",
+         "product_id": "T063422-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.4.26"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.3.28",
+        "product": {
+         "name": "Open Source WordPress <5.3.28",
+         "product_id": "T063423"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.3.28",
+        "product": {
+         "name": "Open Source WordPress 5.3.28",
+         "product_id": "T063423-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.3.28"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.2.31",
+        "product": {
+         "name": "Open Source WordPress <5.2.31",
+         "product_id": "T063424"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.2.31",
+        "product": {
+         "name": "Open Source WordPress 5.2.31",
+         "product_id": "T063424-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.2.31"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.1.29",
+        "product": {
+         "name": "Open Source WordPress <5.1.29",
+         "product_id": "T063425"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.1.29",
+        "product": {
+         "name": "Open Source WordPress 5.1.29",
+         "product_id": "T063425-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.1.29"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<5.0.32",
+        "product": {
+         "name": "Open Source WordPress <5.0.32",
+         "product_id": "T063426"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "5.0.32",
+        "product": {
+         "name": "Open Source WordPress 5.0.32",
+         "product_id": "T063426-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:5.0.32"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<4.9.36",
+        "product": {
+         "name": "Open Source WordPress <4.9.36",
+         "product_id": "T063427"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "4.9.36",
+        "product": {
+         "name": "Open Source WordPress 4.9.36",
+         "product_id": "T063427-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:4.9.36"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<4.8.35",
+        "product": {
+         "name": "Open Source WordPress <4.8.35",
+         "product_id": "T063428"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "4.8.35",
+        "product": {
+         "name": "Open Source WordPress 4.8.35",
+         "product_id": "T063428-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:4.8.35"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<4.7.40",
+        "product": {
+         "name": "Open Source WordPress <4.7.40",
+         "product_id": "T063429"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "4.7.40",
+        "product": {
+         "name": "Open Source WordPress 4.7.40",
+         "product_id": "T063429-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:wordpress:wordpress:4.7.40"
+         }
+        }
+       }
+      ],
+      "category": "product_name",
+      "name": "WordPress"
+     }
+    ],
+    "category": "vendor",
+    "name": "Open Source"
+   }
+  ]
+ },
+ "vulnerabilities": []
+}

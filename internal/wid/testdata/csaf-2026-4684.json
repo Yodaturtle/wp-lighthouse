@@ -1,0 +1,224 @@
+{
+ "document": {
+  "aggregate_severity": {
+   "text": "hoch"
+  },
+  "category": "csaf_base",
+  "csaf_version": "2.0",
+  "distribution": {
+   "tlp": {
+    "label": "WHITE",
+    "url": "https://www.first.org/tlp/"
+   }
+  },
+  "lang": "de-DE",
+  "notes": [
+   {
+    "category": "description",
+    "text": "Beschreibung des Produkts.",
+    "title": "Produktbeschreibung"
+   },
+   {
+    "category": "summary",
+    "text": "Ein Angreifer kann die Schwachstellen ausnutzen, um Code auszuführen.",
+    "title": "Angriff"
+   }
+  ],
+  "publisher": {
+   "category": "other",
+   "contact_details": "csaf-provider@cert-bund.de",
+   "name": "Bundesamt für Sicherheit in der Informationstechnik",
+   "namespace": "https://www.bsi.bund.de"
+  },
+  "references": [
+   {
+    "category": "self",
+    "summary": "WID-SEC-W-2026-4684 - CSAF Version",
+    "url": "https://wid.cert-bund.de/.well-known/csaf/white/2026/wid-sec-w-2026-4684.json"
+   },
+   {
+    "category": "self",
+    "summary": "WID-SEC-2026-4684 - Portal Version",
+    "url": "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4684"
+   },
+   {
+    "category": "external",
+    "summary": "Upcoming Critical PHP Security Release vom 2026-11-18",
+    "url": "https://www.php.net/archive/2026.php#2026-11-18-1"
+   }
+  ],
+  "source_lang": "en-US",
+  "title": "PHP: Mehrere Schwachstellen",
+  "tracking": {
+   "current_release_date": "2026-11-19T23:00:00.000+00:00",
+   "generator": {
+    "date": "2026-11-20T12:27:04.159+00:00",
+    "engine": {
+     "name": "BSI-WID",
+     "version": "1.7.0"
+    }
+   },
+   "id": "WID-SEC-W-2026-4684",
+   "initial_release_date": "2026-11-18T23:00:00.000+00:00",
+   "revision_history": [
+    {
+     "date": "2026-11-18T23:00:00.000+00:00",
+     "number": "1",
+     "summary": "Initiale Fassung"
+    },
+    {
+     "date": "2026-11-19T23:00:00.000+00:00",
+     "number": "2",
+     "summary": "Ergänzung"
+    }
+   ],
+   "status": "final",
+   "version": "2"
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "branches": [
+     {
+      "category": "product_name",
+      "name": "Debian Linux",
+      "product": {
+       "name": "Debian Linux",
+       "product_id": "2951",
+       "product_identification_helper": {
+        "cpe": "cpe:/o:debian:debian_linux:-"
+       }
+      }
+     }
+    ],
+    "category": "vendor",
+    "name": "Debian"
+   },
+   {
+    "branches": [
+     {
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "<8.2.36",
+        "product": {
+         "name": "Open Source PHP <8.2.36",
+         "product_id": "T063528"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "8.2.36",
+        "product": {
+         "name": "Open Source PHP 8.2.36",
+         "product_id": "T063528-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:php:php:8.2.36"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<8.3.37",
+        "product": {
+         "name": "Open Source PHP <8.3.37",
+         "product_id": "T063529"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "8.3.37",
+        "product": {
+         "name": "Open Source PHP 8.3.37",
+         "product_id": "T063529-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:php:php:8.3.37"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<8.4.28",
+        "product": {
+         "name": "Open Source PHP <8.4.28",
+         "product_id": "T063530"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "8.4.28",
+        "product": {
+         "name": "Open Source PHP 8.4.28",
+         "product_id": "T063530-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:php:php:8.4.28"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<8.5.13",
+        "product": {
+         "name": "Open Source PHP <8.5.13",
+         "product_id": "T063531"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "8.5.13",
+        "product": {
+         "name": "Open Source PHP 8.5.13",
+         "product_id": "T063531-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:php:php:8.5.13"
+         }
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "<8.6.0",
+        "product": {
+         "name": "Open Source PHP <8.6.0",
+         "product_id": "T063576"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "8.6.0",
+        "product": {
+         "name": "Open Source PHP 8.6.0",
+         "product_id": "T063576-fixed",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:php:php:8.6.0"
+         }
+        }
+       }
+      ],
+      "category": "product_name",
+      "name": "PHP"
+     }
+    ],
+    "category": "vendor",
+    "name": "Open Source"
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2026-126714"
+  },
+  {
+   "cve": "CVE-2026-115560"
+  },
+  {
+   "cve": "CVE-2026-127960"
+  },
+  {
+   "cve": "CVE-2026-128064"
+  },
+  {
+   "cve": "CVE-2026-128090"
+  }
+ ]
+}
