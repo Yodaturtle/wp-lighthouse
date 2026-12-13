@@ -21,7 +21,9 @@
   let busy = $state(false);
 
   const OAUTH = ['drive', 'dropbox', 'onedrive'];
-  const kindItems = $derived((data?.kinds || []).map((k) => ({ value: k, label: tr('storages.kind_' + k) })));
+  // A gateway keeps files for central storages only.
+  const kindItems = $derived((data?.kinds || []).filter((k) => k !== 'gateway' || (data?.central && !Number(edit?.group_id))).map((k) => ({ value: k, label: tr('storages.kind_' + k) })));
+  const gatewayItems = $derived((data?.gateways || []).map((g) => ({ value: g.id, label: g.name })));
   const vendorItems = ['nextcloud', 'owncloud', 'sharepoint', 'other'].map((v) => ({ value: v, label: tr('storages.vendor_' + v) }));
   const providerItems = [
     { value: 'AWS', label: 'Amazon S3' },
@@ -32,7 +34,7 @@
     { value: 'Wasabi', label: 'Wasabi' },
     { value: 'Other', label: tr('storages.vendor_other') }
   ];
-  const scopeItems = $derived([...(data?.central ? [{ value: 0, label: tr('storages.central') }] : []), ...(data?.groups || []).map((g) => ({ value: g.id, label: tr('storages.of_group', { group: g.name }) }))]);
+  const scopeItems = $derived([...(data?.central ? [{ value: 0, label: tr('storages.central') }] : []), ...(edit?.kind === 'gateway' ? [] : (data?.groups || []).map((g) => ({ value: g.id, label: tr('storages.of_group', { group: g.name }) })))]);
   const groupName = (id) => (data?.groups || []).find((g) => g.id === id)?.name || '';
   const scopeText = (r) => (r.group_id ? tr('storages.of_group', { group: groupName(r.group_id) || r.group_id }) : tr('storages.central'));
   const useText = (r) => (r.read_only ? '' : [r.used_groups ? tr('storages.used_groups', { count: r.used_groups }) : '', r.used_sites ? tr('storages.used_sites', { count: r.used_sites }) : ''].filter(Boolean).join(' · '));
@@ -68,7 +70,7 @@
     return () => window.removeEventListener('lh-storages', load);
   });
 
-  const blank = () => ({ folder: 'lighthouse', url: 'https://', vendor: 'nextcloud', user: '', host: '', port: 22, provider: 'AWS', endpoint: '', region: '', bucket: '', access_key: '', client_id: '', tenant: '', site: '' });
+  const blank = () => ({ folder: 'lighthouse', url: 'https://', vendor: 'nextcloud', user: '', host: '', port: 22, provider: 'AWS', endpoint: '', region: '', bucket: '', access_key: '', client_id: '', tenant: '', site: '', gateway_id: '' });
   const noSecrets = () => ({ password: '', private_key: '', secret_key: '', client_secret: '' });
   function create() {
     edit = { name: '', kind: 'webdav', group_id: data.central ? 0 : data.groups[0]?.id, config: blank(), secrets: noSecrets(), view: null };
@@ -235,6 +237,8 @@
           <div class="form-row"><label for="st-key">{tr('storages.f_private_key')}</label><textarea id="st-key" class="field mono" rows="4" bind:value={edit.secrets.private_key} placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></div>
         {/if}
         {#if v?.fingerprint}<div class="form-row"><label for="st-fp">{tr('storages.f_host_key')}</label><input id="st-fp" class="field mono" readonly value={v.fingerprint} /></div>{/if}
+      {:else if edit.kind === 'gateway'}
+        <div class="form-row"><label for="st-gateway">{tr('storages.f_gateway')}</label><Combobox id="st-gateway" items={gatewayItems} bind:value={c.gateway_id} /></div>
       {:else if edit.kind === 's3'}
         <div class="form-grid">
           <div class="form-row"><label for="st-provider">{tr('storages.f_provider')}</label><Combobox id="st-provider" items={providerItems} bind:value={c.provider} /></div>

@@ -14,6 +14,7 @@ import (
 
 	"golang.org/x/oauth2"
 
+	"lighthouse/internal/gateway"
 	"lighthouse/internal/lang"
 	"lighthouse/internal/objstore"
 	"lighthouse/internal/storage"
@@ -158,6 +159,9 @@ func (a *App) prepareStorage(ctx context.Context, in StorageInput, before *store
 	c.Folder = strings.Trim(strings.TrimSpace(c.Folder), "/")
 	c.URL, c.Host, c.Endpoint, c.Site = strings.TrimSpace(c.URL), strings.TrimSpace(c.Host), strings.TrimSpace(c.Endpoint), strings.TrimSpace(c.Site)
 	c.HostKey, c.DriveID, c.DriveType = "", "", ""
+	if c.Kind != storage.Gateway {
+		c.GatewayID = ""
+	}
 	s := in.Secrets
 	if before != nil {
 		old := storageConfig(*before)
@@ -168,7 +172,7 @@ func (a *App) prepareStorage(ctx context.Context, in StorageInput, before *store
 		}
 		// Secrets go only where they went before: a new address needs them again.
 		sameTarget := old.URL == c.URL && old.User == c.User && old.Host == c.Host && old.Port == c.Port && old.Endpoint == c.Endpoint &&
-			old.Provider == c.Provider && old.Bucket == c.Bucket && old.AccessKey == c.AccessKey && old.ClientID == c.ClientID && old.Tenant == c.Tenant && old.Site == c.Site
+			old.Provider == c.Provider && old.Bucket == c.Bucket && old.AccessKey == c.AccessKey && old.ClientID == c.ClientID && old.Tenant == c.Tenant && old.Site == c.Site && old.GatewayID == c.GatewayID
 		if sameTarget {
 			if s.Password == "" {
 				s.Password = oldSecrets.Password
@@ -186,9 +190,12 @@ func (a *App) prepareStorage(ctx context.Context, in StorageInput, before *store
 			c.HostKey, c.DriveID, c.DriveType = old.HostKey, old.DriveID, old.DriveType
 		}
 	}
-	if !storage.OAuth(c.Kind) {
+	switch {
+	case c.Kind == storage.Gateway:
+		s = storage.Secrets{}
+	case !storage.OAuth(c.Kind):
 		s.ClientSecret, s.Token = "", ""
-	} else {
+	default:
 		s.Password, s.PrivateKey, s.SecretKey = "", "", ""
 	}
 	if c.Kind != storage.OneDrive {
@@ -200,6 +207,15 @@ func (a *App) prepareStorage(ctx context.Context, in StorageInput, before *store
 	groupID := in.GroupID
 	if before != nil {
 		groupID = before.GroupID
+	}
+	if c.Kind == storage.Gateway {
+		// A gateway reaches the network it stands in: only for central storages.
+		if groupID != 0 {
+			return "", c, s, Invalid("errors.storage_gateway_central")
+		}
+		if _, err := a.Store.Gateway(c.GatewayID); err != nil {
+			return "", c, s, Invalid("errors.gateway_not_found")
+		}
 	}
 	if err := a.storageHostsAllowed(ctx, groupID, c); err != nil {
 		return "", c, s, err
@@ -301,8 +317,15 @@ type storageCache struct {
 	items map[string]storageEntry
 }
 
+// storageBackend is an opened storage.
+type storageBackend interface {
+	objstore.Backend
+	RemoveAll(ctx context.Context, dir string) error
+	Test(ctx context.Context, dir string) error
+}
+
 type storageEntry struct {
-	b      *storage.Backend
+	b      storageBackend
 	secret string
 	at     time.Time
 }
@@ -319,7 +342,7 @@ func (c *storageCache) forget(id string) {
 var ErrStorageGone = errors.New("storage gone")
 
 // openStorage connects a storage; a renewed access token is kept, sealed.
-func (a *App) openStorage(ctx context.Context, id string) (*storage.Backend, error) {
+func (a *App) openStorage(ctx context.Context, id string) (storageBackend, error) {
 	st, err := a.Store.Storage(id)
 	if err != nil {
 		return nil, ErrStorageGone
@@ -331,6 +354,16 @@ func (a *App) openStorage(ctx context.Context, id string) (*storage.Backend, err
 	}
 	a.storages.mu.Unlock()
 	c := storageConfig(st)
+	if c.Kind == storage.Gateway {
+		if st.GroupID != 0 {
+			return nil, Invalid("errors.storage_gateway_central")
+		}
+		client := a.gatewayClient(c.GatewayID)
+		if client == nil {
+			return nil, Invalid("errors.gateway_not_found")
+		}
+		return gateway.Store{C: client, Folder: strings.Trim(c.Folder, "/")}, nil
+	}
 	if err := a.storageHostsAllowed(ctx, st.GroupID, c); err != nil {
 		return nil, err
 	}
@@ -385,6 +418,8 @@ func storageProblem(err error) string {
 		return "@errors.storage_incomplete"
 	case errors.Is(err, ErrStorageGone):
 		return "@errors.storage_not_found"
+	case errors.Is(err, gateway.ErrStoreDisabled):
+		return "@errors.storage_gateway_disabled"
 	}
 	return lang.Ref("errors.storage_unreachable", lang.Params{"error": truncateText(err.Error(), 200)})
 }
@@ -618,5 +653,19 @@ func (a *App) SetGroupBackupStorage(group store.SiteGroup, id, actor, ip string)
 	return nil
 }
 
-// objstoreBackend is the part of a storage that the object store uses.
-var _ objstore.Backend = (*storage.Backend)(nil)
+var (
+	_ storageBackend = (*storage.Backend)(nil)
+	_ storageBackend = gateway.Store{}
+)
+
+// gatewayStorages counts the storages that lie on a gateway.
+func (a *App) gatewayStorages(id string) int {
+	storages, _ := a.Store.Storages()
+	n := 0
+	for _, st := range storages {
+		if c := storageConfig(st); c.Kind == storage.Gateway && c.GatewayID == id {
+			n++
+		}
+	}
+	return n
+}

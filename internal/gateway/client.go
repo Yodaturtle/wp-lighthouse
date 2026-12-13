@@ -59,10 +59,23 @@ func newNonce() string {
 // call posts a signed envelope and returns the verified answer.
 func (c *Client) call(ctx context.Context, path string, envelope []byte) (Response, error) {
 	var out Response
+	raw, _, err := c.callRaw(ctx, path, envelope)
+	if err != nil {
+		return out, err
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return out, &Error{c.Name, "answer unreadable", err}
+	}
+	return out, nil
+}
+
+// callRaw posts a signed envelope and returns the answer once its signature is checked, with
+// the HTTP status of the gateway.
+func (c *Client) callRaw(ctx context.Context, path string, envelope []byte) ([]byte, int, error) {
 	nonce, ts := newNonce(), strconv.FormatInt(time.Now().Unix(), 10)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(c.URL, "/")+path, bytes.NewReader(envelope))
 	if err != nil {
-		return out, &Error{c.Name, "invalid address", err}
+		return nil, 0, &Error{c.Name, "invalid address", err}
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set(HeaderTime, ts)
@@ -70,26 +83,23 @@ func (c *Client) call(ctx context.Context, path string, envelope []byte) (Respon
 	req.Header.Set(HeaderSignature, SignRequest(c.Token, ts, nonce, envelope))
 	resp, err := c.httpClient().Do(req)
 	if err != nil {
-		return out, &Error{c.Name, "not reachable", err}
+		return nil, 0, &Error{c.Name, "not reachable", err}
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, MaxEnvelope))
 	if err != nil {
-		return out, &Error{c.Name, "answer broken off", err}
+		return nil, resp.StatusCode, &Error{c.Name, "answer broken off", err}
 	}
 	if resp.StatusCode == http.StatusForbidden {
-		return out, &Error{c.Name, "token refused", nil}
+		return nil, resp.StatusCode, &Error{c.Name, "token refused", nil}
 	}
 	if resp.StatusCode != http.StatusOK {
-		return out, &Error{c.Name, "HTTP " + strconv.Itoa(resp.StatusCode), nil}
+		return nil, resp.StatusCode, &Error{c.Name, "HTTP " + strconv.Itoa(resp.StatusCode), nil}
 	}
 	if !VerifyAnswer(c.Token, nonce, raw, resp.Header.Get(HeaderSignature)) {
-		return out, &Error{c.Name, "answer not signed", nil}
+		return nil, resp.StatusCode, &Error{c.Name, "answer not signed", nil}
 	}
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return out, &Error{c.Name, "answer unreadable", err}
-	}
-	return out, nil
+	return raw, resp.StatusCode, nil
 }
 
 // Check tests address and token; it returns the version of the gateway.

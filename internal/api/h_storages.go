@@ -84,6 +84,13 @@ func (s *Server) storagesList(c *reqCtx) (any, error) {
 		}
 		res["repository"] = repo
 		res["repository_sync"] = s.app.RepositorySync()
+		gateways := []map[string]string{}
+		if list, err := s.app.Store.Gateways(); err == nil {
+			for _, g := range list {
+				gateways = append(gateways, map[string]string{"id": g.ID, "name": g.Name})
+			}
+		}
+		res["gateways"] = gateways
 	}
 	return res, nil
 }

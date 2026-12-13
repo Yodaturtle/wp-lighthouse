@@ -39,10 +39,12 @@ const (
 	Drive    = "drive"
 	Dropbox  = "dropbox"
 	OneDrive = "onedrive"
+	// Gateway: files kept by a gateway of Lighthouse; it is connected by the application.
+	Gateway = "gateway"
 )
 
 // Kinds lists the kinds of storage in the order they are offered.
-var Kinds = []string{WebDAV, SFTP, S3, Drive, Dropbox, OneDrive}
+var Kinds = []string{WebDAV, SFTP, S3, Drive, Dropbox, OneDrive, Gateway}
 
 // OAuth tells whether a kind of storage is connected through an account of a provider.
 func OAuth(kind string) bool { return kind == Drive || kind == Dropbox || kind == OneDrive }
@@ -75,6 +77,8 @@ type Config struct {
 	Site      string `json:"site,omitempty"`
 	DriveID   string `json:"drive_id,omitempty"`
 	DriveType string `json:"drive_type,omitempty"`
+	// Gateway: the gateway that keeps the files.
+	GatewayID string `json:"gateway_id,omitempty"`
 }
 
 // Secrets are the parts of a storage that are kept sealed.
@@ -132,6 +136,10 @@ func Check(c Config, s Secrets) string {
 	case Drive, Dropbox, OneDrive:
 		if c.ClientID == "" || s.ClientSecret == "" {
 			return "client_id"
+		}
+	case Gateway:
+		if c.GatewayID == "" {
+			return "gateway"
 		}
 	default:
 		return "kind"
@@ -237,6 +245,9 @@ func options(c Config, s Secrets) (configmap.Simple, string, error) {
 		if c.DriveID == "" || c.DriveType == "" {
 			return nil, "", fmt.Errorf("%w: drive", ErrConfig)
 		}
+	}
+	if c.Kind == Gateway {
+		return nil, "", fmt.Errorf("%w: gateway", ErrConfig)
 	}
 	if OAuth(c.Kind) && s.Token == "" {
 		return nil, "", fmt.Errorf("%w: token", ErrConfig)

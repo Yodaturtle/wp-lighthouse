@@ -23,6 +23,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -109,7 +110,9 @@ type Handler struct {
 	Version string
 	Log     *slog.Logger
 	Client  *http.Client
-	now     func() time.Time
+	// Store is the folder in which the gateway keeps files for Lighthouse; nil: it keeps none.
+	Store *os.Root
+	now   func() time.Time
 
 	mu     sync.Mutex
 	nonces map[string]time.Time
@@ -169,7 +172,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/robots.txt":
 		head.Set("Content-Type", "text/plain; charset=utf-8")
 		w.Write([]byte("User-agent: *\nDisallow: /\n"))
-	case "/relay", "/check":
+	case "/relay", "/check", "/store":
 		h.relay(w, r)
 	default:
 		// Anything else gets an empty answer: nothing tells a visitor what runs here.
@@ -222,6 +225,15 @@ func (h *Handler) relay(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "forbidden", http.StatusForbidden)
 		return
 	}
+	if r.URL.Path == "/store" {
+		answer := h.serveStore(raw)
+		answer.Version = h.Version
+		if answer.Error != "" && answer.Error != StoreMissing {
+			h.Log.Warn("gateway store refused", "error", answer.Error, "detail", answer.Detail)
+		}
+		h.answer(w, nonce, answer)
+		return
+	}
 	var out Response
 	out.Version = h.Version
 	if r.URL.Path == "/relay" {
@@ -233,6 +245,11 @@ func (h *Handler) relay(w http.ResponseWriter, r *http.Request) {
 		out = h.forward(r.Context(), req)
 		out.Version = h.Version
 	}
+	h.answer(w, nonce, out)
+}
+
+// answer sends a signed answer.
+func (h *Handler) answer(w http.ResponseWriter, nonce string, out any) {
 	body, _ := json.Marshal(out)
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set(HeaderSignature, SignAnswer(h.Token, nonce, body))

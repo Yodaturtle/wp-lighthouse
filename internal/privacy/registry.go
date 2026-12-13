@@ -98,6 +98,8 @@ func storageRecipient(st StorageUse) rp.Transfer {
 	switch st.Kind {
 	case "drive", "dropbox", "onedrive":
 		t.Kind, t.Location, t.Country = "external_api", "third_country", "USA"
+	case "gateway":
+		t.Kind, t.Location = "own_application", "operator"
 	}
 	return t
 }

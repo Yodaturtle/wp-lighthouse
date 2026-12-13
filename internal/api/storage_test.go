@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"io/fs"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -18,6 +21,7 @@ import (
 
 	"lighthouse/internal/app"
 	"lighthouse/internal/auth"
+	"lighthouse/internal/gateway"
 	"lighthouse/internal/storage"
 	"lighthouse/internal/store"
 )
@@ -333,4 +337,81 @@ func viewOf(t *testing.T, h *harness, id string) app.StorageView {
 		t.Fatal(err)
 	}
 	return h.app.ViewStorage(st)
+}
+
+func TestBackupsOnAGateway(t *testing.T) {
+	h := newHarness(t)
+	h.setupAndLogin()
+	var gwHandler http.Handler = http.NotFoundHandler()
+	gw := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { gwHandler.ServeHTTP(w, r) }))
+	defer gw.Close()
+	g, token, err := h.app.CreateGateway("Zuhause", gw.URL, "admin", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	root, _ := os.OpenRoot(dir)
+	defer root.Close()
+	handler := gateway.NewHandlerLocal(token, nil, "t", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
+	gwHandler = handler
+
+	// A gateway serves central storages only.
+	if _, err := h.app.CreateStorage(context.Background(), app.StorageInput{Name: "x", Kind: "gateway", GroupID: 1, Config: storage.Config{GatewayID: g.ID}}, "admin", ""); err == nil {
+		t.Fatal("gateway storage of a group")
+	}
+	var made struct {
+		Storage app.StorageView `json:"storage"`
+	}
+	h.must("POST", "/api/storages", map[string]any{"name": "NAS daheim", "kind": "gateway", "group_id": 0, "config": map[string]any{"gateway_id": g.ID, "folder": "lighthouse"}}, &made)
+	st := made.Storage
+	// Without a folder the gateway keeps nothing, and says so.
+	var checked struct {
+		Storage app.StorageView `json:"storage"`
+	}
+	h.must("POST", "/api/storages/"+st.ID+"/check", nil, &checked)
+	if !strings.Contains(checked.Storage.CheckError, "LIGHTHOUSE_GATEWAY_STORAGE") {
+		t.Fatalf("check without folder: %q", checked.Storage.CheckError)
+	}
+	handler.Store = root
+	h.must("POST", "/api/storages/"+st.ID+"/check", nil, &checked)
+	if checked.Storage.CheckError != "" {
+		t.Fatalf("check: %q", checked.Storage.CheckError)
+	}
+
+	f := newFakeSite(t)
+	f.connector = "1.2.0"
+	f.caps = append(f.caps, "backup")
+	f.inc = &fakeIncremental{
+		tables: []fakeTable{{"#head", "-- head\n\n", ""}, {"wp_options", "-- wp_options\nDROP TABLE IF EXISTS `wp_options`;\nCREATE TABLE `wp_options` (a int);\n\n", "c1"}, {"#tail", "SET FOREIGN_KEY_CHECKS=1;\n", ""}},
+		files:  []fakeFile{{"index.php", "<?php // index\n", 100, 0o644}},
+	}
+	id := h.addSite(f, "Alpha", 1, "stable")
+	h.must("PUT", "/api/backup-settings", map[string]any{"site_ids": []string{id}, "storage": st.ID}, nil)
+	var job struct {
+		ID int64 `json:"id"`
+	}
+	h.must("POST", "/api/jobs", map[string]any{"action": "backup.create", "site_ids": []string{id}}, &job)
+	if done := h.waitJob(job.ID); done.Items[0].Status != "ok" {
+		t.Fatalf("backup: %+v", done.Items[0])
+	}
+	list, _ := h.app.Store.Backups(id)
+	if list[0].Place != "remote" {
+		t.Fatalf("place: %+v", list[0])
+	}
+	var files int
+	filepath.WalkDir(filepath.Join(dir, "lighthouse"), func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.Contains(p, "/objects/") {
+			files++
+		}
+		return nil
+	})
+	if files == 0 {
+		t.Fatal("no objects on the gateway")
+	}
+	if sql := string(archiveOf(t, h, list[0], "database.zip")); !strings.Contains(sql, "database.sql") {
+		t.Fatal("archive from the gateway")
+	}
+	if status, _ := h.call("DELETE", "/api/gateways/"+g.ID, nil, nil); status != http.StatusConflict {
+		t.Fatalf("delete gateway with a storage: %d", status)
+	}
 }

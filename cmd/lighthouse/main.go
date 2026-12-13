@@ -25,7 +25,7 @@ import (
 )
 
 // version is the version of this build; the plugins carry their own in their headers.
-var version = "1.4.0"
+var version = "1.5.0"
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
@@ -141,9 +141,20 @@ func runGateway() error {
 		log.Warn("LIGHTHOUSE_GATEWAY_ALLOW is empty: the gateway relays to every host outside its own machine")
 	}
 	local := os.Getenv("LIGHTHOUSE_ALLOW_INSECURE") == "1"
+	h := gateway.NewHandlerLocal(token, allow, version, log, local)
+	if dir := strings.TrimSpace(os.Getenv("LIGHTHOUSE_GATEWAY_STORAGE")); dir != "" {
+		// Files for Lighthouse stay inside this folder; names cannot leave it, links neither.
+		root, err := os.OpenRoot(dir)
+		if err != nil {
+			return fmt.Errorf("LIGHTHOUSE_GATEWAY_STORAGE: %w", err)
+		}
+		defer root.Close()
+		h.Store = root
+		log.Info("gateway keeps files", "folder", dir)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return gateway.Serve(ctx, listen, gateway.NewHandlerLocal(token, allow, version, log, local))
+	return gateway.Serve(ctx, listen, h)
 }
 
 func healthcheck() int {

@@ -294,6 +294,9 @@ func (a *App) DeleteGateway(id, actor, ip string) error {
 	if err != nil {
 		return Fail(http.StatusNotFound, "NOT_FOUND", "errors.gateway_not_found")
 	}
+	if a.gatewayStorages(id) > 0 {
+		return Fail(http.StatusConflict, "IN_USE", "errors.gateway_has_storages")
+	}
 	if err := a.Store.DeleteGateway(id); err != nil {
 		return err
 	}
