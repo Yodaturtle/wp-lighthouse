@@ -94,17 +94,19 @@
   // The charts: the state of the sites from the list, the rest as the server counted it.
   const charts = $derived(dash?.charts || null);
   const stateParts = $derived.by(() => {
-    let fine = 0, updates = 0, disturbed = 0, pending = 0;
+    let fine = 0, updates = 0, notice = 0, disturbed = 0, pending = 0;
     for (const s of sites) {
       const kind = siteStatus(s).kind;
       if (s.status !== 'paired') pending++;
       else if (kind === 'error') disturbed++;
-      else if (s.update_count > 0 || kind === 'warn') updates++;
+      else if (s.update_count > 0) updates++;
+      else if (kind === 'warn') notice++;
       else fine++;
     }
     return [
       { label: tr('charts.state_fine'), value: fine, kind: 'ok', href: '#/sites' },
       { label: tr('charts.state_updates'), value: updates, kind: 'warn', href: '#/sites?filter=updates' },
+      { label: tr('charts.state_notice'), value: notice, kind: 'info', href: '#/sites?filter=problems' },
       { label: tr('charts.state_disturbed'), value: disturbed, kind: 'error', href: '#/sites?filter=problems' },
       { label: tr('charts.state_pending'), value: pending, kind: 'muted', href: '#/sites?filter=problems' }
     ];

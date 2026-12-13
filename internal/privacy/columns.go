@@ -136,7 +136,7 @@ var columns = map[string]map[string]string{
 	},
 	"site_groups": {
 		"id": NotPersonal, "name": NotPersonal, "created_at": NotPersonal, "auto_scope": NotPersonal, "backup_on": NotPersonal, "backup_weekday": NotPersonal, "backup_hour": NotPersonal, "backup_last_run": NotPersonal, "backup_keep": NotPersonal, "auto_weekday": NotPersonal,
-		"auto_hour": NotPersonal, "auto_last_run": NotPersonal, "notify_to": Configuration,
+		"auto_hour": NotPersonal, "auto_last_run": NotPersonal, "notify_to": Configuration, "backup_storage": NotPersonal,
 	},
 	"site_plugins": {
 		"site_id": NotPersonal, "file": NotPersonal, "slug": NotPersonal, "name": NotPersonal, "version": NotPersonal, "active": NotPersonal,
@@ -173,14 +173,21 @@ var columns = map[string]map[string]string{
 		"site_prefix": NotPersonal, "site_home": NotPersonal, "site_root": NotPersonal, "site_wp": NotPersonal, "origin": NotPersonal,
 		"encrypted": NotPersonal, "secret": NotPersonal, "bundle_size": NotPersonal, "bundle_sha256": NotPersonal,
 		"format": NotPersonal, "pool": NotPersonal, "new_bytes": NotPersonal, "sent_bytes": NotPersonal, "damaged": NotPersonal, "checked_at": NotPersonal,
+		"place": NotPersonal, "place_error": NotPersonal,
 	},
 	"backup_objects": {
 		"pool": NotPersonal, "sealed": NotPersonal, "hash": NotPersonal, "size": NotPersonal, "stored": NotPersonal, "created_at": NotPersonal,
+		"remote": NotPersonal,
+	},
+	"backup_pools": {"pool": NotPersonal, "storage_id": NotPersonal, "remote": NotPersonal},
+	"storages": {
+		"id": NotPersonal, "name": NotPersonal, "kind": NotPersonal, "group_id": NotPersonal, "config": Configuration, "secret": Configuration,
+		"repository": NotPersonal, "checked_at": NotPersonal, "check_error": NotPersonal, "created_by": Configuration, "created_at": Configuration,
 	},
 	"backup_keys": {"pool": NotPersonal, "secret": NotPersonal, "created_at": NotPersonal},
 	"site_backup_settings": {
 		"site_id": NotPersonal, "schedule": NotPersonal, "weekday": NotPersonal, "hour": NotPersonal, "keep": NotPersonal, "encrypt": NotPersonal,
-		"secret": NotPersonal, "last_run": NotPersonal,
+		"secret": NotPersonal, "last_run": NotPersonal, "storage": NotPersonal,
 	},
 	"fetched_files": {
 		"item_id": NotPersonal, "job_id": NotPersonal, "site_id": NotPersonal, "site_name": NotPersonal, "name": Fetched, "size": NotPersonal, "sha256": NotPersonal,

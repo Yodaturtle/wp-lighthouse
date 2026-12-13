@@ -155,6 +155,7 @@ function openLive() {
     if (topics.includes('sites')) siteChanged();
     if (topics.includes('privacy')) window.dispatchEvent(new CustomEvent('lh-privacy'));
     if (topics.includes('backups')) window.dispatchEvent(new CustomEvent('lh-backups'));
+    if (topics.includes('storages')) window.dispatchEvent(new CustomEvent('lh-storages'));
     if (topics.includes('notifications')) refreshNotes();
     if (!topics.length || topics.includes('jobs')) refreshRunning();
   });

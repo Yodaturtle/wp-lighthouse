@@ -47,10 +47,6 @@ func poolOf(siteID, folder string) string {
 	return "u-" + folder
 }
 
-func (a *App) poolStore(pool string) objstore.Store {
-	return objstore.Store{B: objstore.Local{Root: a.poolsDir()}, Prefix: pool}
-}
-
 // poolLock lets one backup, removal or check work on a pool at a time.
 func (a *App) poolLock(pool string) *sync.Mutex {
 	m, _ := a.poolLocks.LoadOrStore(pool, &sync.Mutex{})
@@ -105,10 +101,12 @@ type ingest struct {
 	sealed bool
 	added  int64
 	known  map[string]int64
+	// remote: the pool lies on a storage; the objects handed over there are taken as present.
+	remote bool
 }
 
 func (a *App) newIngest(ctx context.Context, pool string, sealed bool) (*ingest, error) {
-	in := &ingest{a: a, ctx: ctx, pool: pool, st: a.poolStore(pool), sealed: sealed, known: map[string]int64{}}
+	in := &ingest{a: a, ctx: ctx, pool: pool, st: a.poolStore(pool), sealed: sealed, known: map[string]int64{}, remote: a.remotePool(pool)}
 	if sealed {
 		key, err := a.poolKey(pool, true)
 		if err != nil {
@@ -300,7 +298,8 @@ func (in *ingest) putDump(r io.Reader) ([]objstore.Entry, error) {
 }
 
 // confirm checks that every object a manifest names lies in the pool; the ones that are missing
-// are forgotten, so the next backup brings them again.
+// are forgotten, so the next backup brings them again. On a storage the objects that were handed
+// over are taken as present: the regular check looks at them.
 func (in *ingest) confirm(entries []objstore.Entry) []string {
 	var missing []string
 	checked := map[string]bool{}
@@ -309,6 +308,11 @@ func (in *ingest) confirm(entries []objstore.Entry) []string {
 			continue
 		}
 		checked[e.Hash] = true
+		if in.remote {
+			if o, ok := in.a.Store.BackupObjectOf(in.pool, e.Hash, in.sealed); ok && o.Remote {
+				continue
+			}
+		}
 		if _, ok := in.st.StoredSize(in.ctx, e.Hash, in.sealed); !ok {
 			missing = append(missing, e.Hash)
 			in.a.Store.RemoveBackupObject(in.pool, e.Hash, in.sealed)
@@ -466,7 +470,10 @@ func (a *App) collectPool(pool string) {
 	}
 	st := a.poolStore(pool)
 	if points == 0 {
-		os.RemoveAll(filepath.Join(a.poolsDir(), pool))
+		if !a.dropRemotePool(ctx, pool) {
+			return
+		}
+		a.removeLocalPool(pool)
 		a.Store.DropPool(pool)
 		return
 	}
@@ -496,6 +503,20 @@ func (a *App) collectPool(pool string) {
 			st.RemoveObject(ctx, h, sealed)
 		}
 	}
+	if pb, ok := st.B.(*poolBackend); ok {
+		// Manifests on the storage whose backup is gone.
+		known := map[string]bool{}
+		for _, b := range backups {
+			known[pool+"/points/"+filepath.Base(b.Folder)+".lhm"] = true
+		}
+		if listed, err := pb.listRemote(ctx, pool+"/points"); err == nil {
+			for name := range listed {
+				if !known[name] {
+					pb.Remove(ctx, name)
+				}
+			}
+		}
+	}
 	objstore.Local{Root: a.poolsDir()}.RemoveStale(pool)
 }
 
@@ -519,8 +540,9 @@ func (a *App) dropBackup(b store.Backup) {
 }
 
 // CheckBackup reads every object of a backup and compares it with its hash. Objects that are
-// missing or damaged are forgotten, so the next backup that brings them repairs the pool.
-func (a *App) CheckBackup(ctx context.Context, b store.Backup) (bool, error) {
+// missing or damaged are forgotten, so the next backup that brings them repairs the pool. On a
+// storage, without full, the objects are only looked for, with their size, not read.
+func (a *App) CheckBackup(ctx context.Context, b store.Backup, full bool) (bool, error) {
 	if b.Format != 2 || b.Status != "ok" {
 		return false, nil
 	}
@@ -545,6 +567,16 @@ func (a *App) CheckBackup(ctx context.Context, b store.Backup) (bool, error) {
 	}
 	st := a.poolStore(b.Pool)
 	damaged := false
+	_, remote := st.B.(*poolBackend)
+	if remote && !full {
+		damaged, err = a.checkRemoteBackup(ctx, b, db, files)
+		if err != nil {
+			// The storage cannot be reached: that says nothing about the backup.
+			return false, err
+		}
+		a.finishCheck(b, damaged)
+		return damaged, nil
+	}
 	seen := map[string]bool{}
 	for _, list := range [][]objstore.Entry{db, files} {
 		for _, e := range list {
@@ -561,6 +593,10 @@ func (a *App) CheckBackup(ctx context.Context, b store.Backup) (bool, error) {
 				return false, ctx.Err()
 			}
 			if err != nil {
+				if remote && !objstore.Missing(err) && !errors.Is(err, objstore.ErrDamaged) {
+					// The storage did not answer: that says nothing about the backup.
+					return false, err
+				}
 				damaged = true
 				if errors.Is(err, objstore.ErrDamaged) {
 					st.RemoveObject(ctx, e.Hash, b.Encrypted)
@@ -569,12 +605,17 @@ func (a *App) CheckBackup(ctx context.Context, b store.Backup) (bool, error) {
 			}
 		}
 	}
+	a.finishCheck(b, damaged)
+	return damaged, nil
+}
+
+// finishCheck notes the result of checking a backup.
+func (a *App) finishCheck(b store.Backup, damaged bool) {
 	a.Store.MarkBackupChecked(b.ID, damaged, a.Clock().Unix())
 	if damaged {
 		a.forgetBuilt(b.ID)
 		a.Store.Audit(systemActor, "", "backup.damaged", b.SiteName, lang.DateTime(time.Unix(b.CreatedAt, 0)))
 	}
-	return damaged, nil
 }
 
 // StartBackupCheck checks one backup in the background; false while a check runs.
@@ -597,7 +638,7 @@ func (a *App) StartBackupCheck(b store.Backup) bool {
 			case <-ctx.Done():
 			}
 		}()
-		a.CheckBackup(ctx, b)
+		a.CheckBackup(ctx, b, true)
 	}()
 	return true
 }
@@ -642,7 +683,7 @@ func (a *App) checkBackupsTick() {
 			case <-ctx.Done():
 			}
 		}()
-		a.CheckBackup(ctx, b)
+		a.CheckBackup(ctx, b, false)
 	}(*next)
 }
 

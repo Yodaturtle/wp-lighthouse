@@ -237,6 +237,7 @@ func (a *App) ProcessReport(site store.Site, raw json.RawMessage) error {
 // RecomputeRepoUpdates refreshes the update flags of repository plugins on all sites.
 // It runs after uploads, releases and deletions.
 func (a *App) RecomputeRepoUpdates() {
+	a.startRepositorySync()
 	a.touchCatalog()
 	sites, err := a.Store.Sites()
 	if err != nil {

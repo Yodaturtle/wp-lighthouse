@@ -52,7 +52,11 @@ func (a *App) sendPackage(ctx context.Context, ri store.RemoteInstance, v store.
 		// Nothing is passed on: a package from the repository of another instance stays between that instance and this one.
 		return 0, Fail(http.StatusConflict, "FOREIGN", "errors.package_foreign_repo")
 	}
-	data, err := os.ReadFile(a.PackagePath(v))
+	path, err := a.PackageFile(ctx, v)
+	if err != nil {
+		return 0, err
+	}
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return 0, Fail(http.StatusInternalServerError, "PACKAGE", "errors.package_unreadable")
 	}

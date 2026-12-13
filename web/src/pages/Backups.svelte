@@ -4,7 +4,7 @@
   import { tr } from '../lib/i18n.js';
   import { onMount } from 'svelte';
   import { get } from '../lib/api.js';
-  import { app, fail, go, isAdmin } from '../lib/app.svelte.js';
+  import { app, fail, go, isAdmin, canManageAny } from '../lib/app.svelte.js';
   import { fmtDate, fmtAgo, fmtSize } from '../lib/format.js';
   import DataTable from '../components/DataTable.svelte';
   import Tiles from '../components/Tiles.svelte';
@@ -13,6 +13,7 @@
   import BackupUpload from '../components/BackupUpload.svelte';
   import BackupSettingsDialog from '../components/BackupSettingsDialog.svelte';
   import RestorePluginInfo from '../components/RestorePluginInfo.svelte';
+  import Storages from '../components/Storages.svelte';
   import { scheduleText, keepText } from '../lib/backups.js';
 
   let data = $state(null);
@@ -21,7 +22,8 @@
   let restoreInfo = $state(false);
   let editing = $state(null); // settings rows being edited
   let picked = $state([]);
-  const tab = $derived(app.route.params[0] === 'settings' ? 'settings' : 'list');
+  let storages = $state([]); // storages the backups of the sites may go to
+  const tab = $derived(app.route.params[0] === 'settings' ? 'settings' : app.route.params[0] === 'storages' && canManageAny() ? 'storages' : 'list');
 
   async function load() {
     try {
@@ -32,7 +34,9 @@
   }
   async function loadSettings() {
     try {
-      settings = (await get('/api/backup-settings')).sites;
+      const res = await get('/api/backup-settings');
+      settings = res.sites;
+      storages = res.storages || [];
     } catch (err) {
       settings = [];
       fail(err);
@@ -46,8 +50,16 @@
     { key: 'group_name', label: tr('common.site_group'), filter: tr('backups.all_groups') },
     { key: 'schedule', label: tr('backups.schedule'), text: scheduleText },
     { key: 'keep', label: tr('backup_settings.keep_short'), text: keepText, sort: (r) => r.keep },
-    { key: 'encrypt', label: tr('backup_settings.encryption'), custom: true, text: (r) => (r.encrypt ? tr('backup_settings.encrypted') : tr('backup_settings.plain')), filter: tr('backup_settings.all_encryption') }
+    { key: 'encrypt', label: tr('backup_settings.encryption'), custom: true, text: (r) => (r.encrypt ? tr('backup_settings.encrypted') : tr('backup_settings.plain')), filter: tr('backup_settings.all_encryption') },
+    { key: 'storage', label: tr('storages.place'), text: placeText, filter: tr('storages.all_places') }
   ];
+  // Where the backups of a site go: its own choice, or that of its group.
+  function placeText(r) {
+    const name = (id) => storages.find((s) => s.id === id)?.name || tr('storages.unknown');
+    if (r.storage === 'local') return tr('storages.local');
+    if (r.storage && r.storage !== 'group') return name(r.storage);
+    return tr('storages.as_group', { place: r.group_storage ? name(r.group_storage) : tr('storages.local') });
+  }
   onMount(() => {
     load();
     window.addEventListener('lh-backups', load);
@@ -118,9 +130,14 @@
 <div class="tabs page-tabs" role="tablist" id="backups-tabs">
   <button class="tab" class:active={tab === 'list'} role="tab" aria-selected={tab === 'list'} type="button" data-tab="list" onclick={() => go('backups')}>{tr('site_backups.title')}</button>
   <button class="tab" class:active={tab === 'settings'} role="tab" aria-selected={tab === 'settings'} type="button" data-tab="settings" onclick={() => go('backups/settings')}>{tr('common.settings')}</button>
+  {#if canManageAny()}<button class="tab" class:active={tab === 'storages'} role="tab" aria-selected={tab === 'storages'} type="button" data-tab="storages" onclick={() => go('backups/storages')}>{tr('storages.title')}</button>{/if}
 </div>
 
-{#if tab === 'settings'}
+{#if tab === 'storages'}
+  <div class="card" id="backup-storages">
+    <Storages back="backups/storages" />
+  </div>
+{:else if tab === 'settings'}
   <div class="card" id="backup-settings">
     <DataTable rows={settings || []} columns={settingColumns} rowKey={(r) => r.site_id} sortKey="name" persist="backup-settings" loading={settings === null} searchPlaceholder={tr('common.search_site')} empty={tr('backups.no_sites')} bind:selected={picked} onrow={(r) => (editing = [r])}>
       {#snippet tools()}
@@ -175,5 +192,5 @@
 {/if}
 
 {#if editing}
-  <BackupSettingsDialog rows={editing} onclose={() => (editing = null)} onsaved={() => { picked = []; loadSettings(); load(); }} />
+  <BackupSettingsDialog rows={editing} {storages} onclose={() => (editing = null)} onsaved={() => { picked = []; loadSettings(); load(); }} />
 {/if}

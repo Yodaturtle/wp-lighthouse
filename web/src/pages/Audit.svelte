@@ -21,7 +21,7 @@
   let debounce;
 
   // The part of an action before the dot names its area.
-  const AREAS = { account: tr('audit.area_account'), auto: tr('audit.area_auto'), coupling: tr('audit.area_coupling'), export: tr('audit.area_export'), group: tr('audit.area_groups'), job: tr('audit.area_jobs'), keys: tr('common.key'), login: tr('audit.area_login'), logout: tr('audit.area_logout'), mail: 'E-Mail', mapping: tr('audit.area_mapping'), repo: tr('common.repository'), security: tr('common.security'), settings: tr('common.settings'), site: tr('common.sites'), stepup: tr('audit.area_stepup'), user: tr('audit.area_user') };
+  const AREAS = { storage: tr('storages.title'), account: tr('audit.area_account'), auto: tr('audit.area_auto'), coupling: tr('audit.area_coupling'), export: tr('audit.area_export'), group: tr('audit.area_groups'), job: tr('audit.area_jobs'), keys: tr('common.key'), login: tr('audit.area_login'), logout: tr('audit.area_logout'), mail: 'E-Mail', mapping: tr('audit.area_mapping'), repo: tr('common.repository'), security: tr('common.security'), settings: tr('common.settings'), site: tr('common.sites'), stepup: tr('audit.area_stepup'), user: tr('audit.area_user') };
   const actorItems = $derived(actors.map((a) => ({ value: a, label: a })));
   const areaItems = $derived(areas.map((a) => ({ value: a, label: AREAS[a] || a, hint: AREAS[a] ? a : '' })).sort((a, b) => a.label.localeCompare(b.label, locale)));
   const dayItems = [

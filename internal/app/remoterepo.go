@@ -254,7 +254,7 @@ func (a *App) PackageFile(ctx context.Context, v store.PluginVersion) (string, e
 		return path, nil
 	}
 	if v.RemoteID == 0 {
-		return "", Fail(http.StatusNotFound, "PACKAGE", "errors.package_missing")
+		return a.packageFromStorage(ctx, v)
 	}
 	a.fetchMu.Lock()
 	defer a.fetchMu.Unlock()

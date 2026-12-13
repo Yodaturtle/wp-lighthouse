@@ -73,6 +73,33 @@ type Values struct {
 	Coupled bool
 	// MailMicrosoft is whether mail goes through Microsoft instead of an SMTP server.
 	MailMicrosoft bool
+	// Storages are the storages outside this instance that hold backups or the copy of the repository.
+	Storages []StorageUse
+}
+
+// StorageUse is a storage outside this instance and what lies on it.
+type StorageUse struct {
+	Name string
+	// Kind: webdav, sftp, s3, drive, dropbox or onedrive; Host the server it connects to, if known.
+	Kind       string
+	Host       string
+	Backups    bool
+	Repository bool
+}
+
+// storageRecipient names a storage in a transfer, and where it lies.
+func storageRecipient(st StorageUse) rp.Transfer {
+	name := st.Name + " (" + lang.T("storages.kind_"+st.Kind, nil)
+	if st.Host != "" {
+		name += ", " + st.Host
+	}
+	name += ")"
+	t := rp.Transfer{Recipient: name, Kind: "other", Location: "unknown", State: "active"}
+	switch st.Kind {
+	case "drive", "dropbox", "onedrive":
+		t.Kind, t.Location, t.Country = "external_api", "third_country", "USA"
+	}
+	return t
 }
 
 // Labels names the fixed terms of the report structure from the language pack: the key
@@ -258,6 +285,20 @@ func Categories(v Values) []rp.Category {
 	backups.Storage = terms("database", "", "files", lang.T("privacy.storage_data_dir", nil))
 	backups.Retention = days(v.BackupDays, "created", tx(Backups, "retention", lang.Params{"days": v.BackupDays, "where": where["where"]}), lang.T("privacy.retention_forever", where))
 	backups.Deletion = deletionFor(v.BackupDays, lang.T("privacy.deletion_daily", nil))
+	for _, st := range v.Storages {
+		t := storageRecipient(st)
+		if st.Backups {
+			t.Data, t.Purpose = tx(Backups, "transfer_storage_data"), tx(Backups, "transfer_storage_purpose")
+			backups.Transfer = append(backups.Transfer, t)
+		}
+		if st.Repository {
+			t.Data, t.Purpose = tx(Repository, "transfer_storage_data"), tx(Repository, "transfer_storage_purpose")
+			repository.Transfer = append(repository.Transfer, t)
+		}
+	}
+	if len(backups.Transfer) > 0 {
+		backups.Storage = append(backups.Storage, terms("external", tx(Backups, "storage_external"))...)
+	}
 
 	coupling := base(Coupling, "technical")
 	coupling.Origin = terms("admin", "", "system", "")

@@ -41,15 +41,18 @@ type Backup struct {
 	SentBytes int64  `json:"sent_bytes"`
 	Damaged   bool   `json:"damaged"`
 	CheckedAt int64  `json:"checked_at"`
+	// Place: '' here, 'pending' waiting for the transfer to its storage, 'remote' on its storage.
+	Place      string `json:"place"`
+	PlaceError string `json:"place_error"`
 }
 
-const backupCols = `id,site_id,site_name,site_url,status,folder,db_size,db_sha256,tables,row_count,files_size,files_sha256,files,left_out,notes,site_prefix,site_home,site_root,site_wp,origin,encrypted,secret,bundle_size,bundle_sha256,created_by,created_at,finished_at,format,pool,new_bytes,sent_bytes,damaged,checked_at`
+const backupCols = `id,site_id,site_name,site_url,status,folder,db_size,db_sha256,tables,row_count,files_size,files_sha256,files,left_out,notes,site_prefix,site_home,site_root,site_wp,origin,encrypted,secret,bundle_size,bundle_sha256,created_by,created_at,finished_at,format,pool,new_bytes,sent_bytes,damaged,checked_at,place,place_error`
 
 func scanBackup(r interface{ Scan(...any) error }) (Backup, error) {
 	var b Backup
 	err := r.Scan(&b.ID, &b.SiteID, &b.SiteName, &b.SiteURL, &b.Status, &b.Folder, &b.DBSize, &b.DBSHA256, &b.Tables, &b.Rows, &b.FilesSize, &b.FilesSHA256,
 		&b.Files, &b.LeftOut, &b.Notes, &b.SitePrefix, &b.SiteHome, &b.SiteRoot, &b.SiteWP, &b.Origin, &b.Encrypted, &b.Secret, &b.BundleSize, &b.BundleSHA256, &b.CreatedBy, &b.CreatedAt, &b.FinishedAt,
-		&b.Format, &b.Pool, &b.NewBytes, &b.SentBytes, &b.Damaged, &b.CheckedAt)
+		&b.Format, &b.Pool, &b.NewBytes, &b.SentBytes, &b.Damaged, &b.CheckedAt, &b.Place, &b.PlaceError)
 	return b, err
 }
 
@@ -146,12 +149,14 @@ type BackupObject struct {
 	Sealed bool
 	Size   int64
 	Stored int64
+	// Remote: the object lies on the storage of its pool.
+	Remote bool
 }
 
 // BackupObjectOf tells whether a pool holds an object.
 func (s *Store) BackupObjectOf(pool, hash string, sealed bool) (BackupObject, bool) {
 	o := BackupObject{Hash: hash, Sealed: sealed}
-	err := s.db.QueryRow(`SELECT size, stored FROM backup_objects WHERE pool=? AND sealed=? AND hash=?`, pool, sealed, hash).Scan(&o.Size, &o.Stored)
+	err := s.db.QueryRow(`SELECT size, stored, remote FROM backup_objects WHERE pool=? AND sealed=? AND hash=?`, pool, sealed, hash).Scan(&o.Size, &o.Stored, &o.Remote)
 	return o, err == nil
 }
 
@@ -170,7 +175,7 @@ func (s *Store) RemoveBackupObject(pool, hash string, sealed bool) error {
 
 // BackupObjects calls fn for every object of a pool.
 func (s *Store) BackupObjects(pool string, fn func(BackupObject)) error {
-	rows, err := s.db.Query(`SELECT hash, sealed, size, stored FROM backup_objects WHERE pool=?`, pool)
+	rows, err := s.db.Query(`SELECT hash, sealed, size, stored, remote FROM backup_objects WHERE pool=?`, pool)
 	if err != nil {
 		return err
 	}
@@ -178,7 +183,7 @@ func (s *Store) BackupObjects(pool string, fn func(BackupObject)) error {
 	var all []BackupObject
 	for rows.Next() {
 		var o BackupObject
-		if err := rows.Scan(&o.Hash, &o.Sealed, &o.Size, &o.Stored); err != nil {
+		if err := rows.Scan(&o.Hash, &o.Sealed, &o.Size, &o.Stored, &o.Remote); err != nil {
 			return err
 		}
 		all = append(all, o)
@@ -242,10 +247,93 @@ func (s *Store) SetBackupKey(pool, secret string) (string, error) {
 	return s.BackupKey(pool), nil
 }
 
-// DropPool forgets the objects and the key of a pool that holds no backup any more.
+// DropPool forgets the objects, the key and the storage of a pool that holds no backup any more.
 func (s *Store) DropPool(pool string) {
 	s.db.Exec(`DELETE FROM backup_objects WHERE pool=?`, pool)
 	s.db.Exec(`DELETE FROM backup_keys WHERE pool=?`, pool)
+	s.db.Exec(`DELETE FROM backup_pools WHERE pool=?`, pool)
+}
+
+// MarkBackupObjectRemote notes that an object was handed over to the storage of its pool.
+func (s *Store) MarkBackupObjectRemote(pool, hash string, sealed bool) error {
+	_, err := s.db.Exec(`UPDATE backup_objects SET remote=1 WHERE pool=? AND sealed=? AND hash=?`, pool, sealed, hash)
+	return err
+}
+
+// PendingBackupObjects lists the objects of a pool that are not on its storage yet.
+func (s *Store) PendingBackupObjects(pool string) ([]BackupObject, error) {
+	rows, err := s.db.Query(`SELECT hash, sealed, size, stored FROM backup_objects WHERE pool=? AND remote=0`, pool)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []BackupObject
+	for rows.Next() {
+		var o BackupObject
+		if err := rows.Scan(&o.Hash, &o.Sealed, &o.Size, &o.Stored); err != nil {
+			return nil, err
+		}
+		out = append(out, o)
+	}
+	return out, rows.Err()
+}
+
+// PoolPlace is a pool whose objects lie on a storage.
+type PoolPlace struct {
+	Pool      string
+	StorageID string
+	Remote    string
+}
+
+// PoolPlaceOf gives the storage of a pool; ok is false for a pool of this instance.
+func (s *Store) PoolPlaceOf(pool string) (PoolPlace, bool) {
+	p := PoolPlace{Pool: pool}
+	err := s.db.QueryRow(`SELECT storage_id, remote FROM backup_pools WHERE pool=?`, pool).Scan(&p.StorageID, &p.Remote)
+	return p, err == nil
+}
+
+// SetPoolPlace notes the storage of a pool unless it has one; it returns the one in force.
+func (s *Store) SetPoolPlace(p PoolPlace) (PoolPlace, error) {
+	if _, err := s.db.Exec(`INSERT INTO backup_pools(pool,storage_id,remote) VALUES(?,?,?) ON CONFLICT(pool) DO NOTHING`, p.Pool, p.StorageID, p.Remote); err != nil {
+		return p, err
+	}
+	got, _ := s.PoolPlaceOf(p.Pool)
+	return got, nil
+}
+
+// PoolsOfStorage lists the pools that lie on a storage.
+func (s *Store) PoolsOfStorage(storageID string) []string {
+	rows, err := s.db.Query(`SELECT pool FROM backup_pools WHERE storage_id=? ORDER BY pool`, storageID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var p string
+		if rows.Scan(&p) == nil {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// SetBackupPlace notes where a backup lies.
+func (s *Store) SetBackupPlace(id int64, place, problem string) error {
+	_, err := s.db.Exec(`UPDATE backups SET place=?, place_error=? WHERE id=?`, place, problem, id)
+	if err == nil {
+		s.changed("backups")
+	}
+	return err
+}
+
+// SetPoolBackupsPlace notes where the complete backups of a pool lie that wait for their transfer.
+func (s *Store) SetPoolBackupsPlace(pool, place, problem string) error {
+	_, err := s.db.Exec(`UPDATE backups SET place=?, place_error=? WHERE pool=? AND status='ok' AND place='pending'`, place, problem, pool)
+	if err == nil {
+		s.changed("backups")
+	}
+	return err
 }
 
 // SealBackup notes that a backup now lies as one encrypted file.
@@ -290,7 +378,8 @@ type BackupSettings struct {
 	Hour     int    `json:"hour"`
 	Keep     int    `json:"keep"` // 0: as the group says
 	Encrypt  bool   `json:"encrypt"`
-	Secret   string `json:"-"` // password, sealed
+	Storage  string `json:"storage"` // group, local or the id of a storage
+	Secret   string `json:"-"`       // password, sealed
 	LastRun  int64  `json:"-"`
 	Stored   bool   `json:"-"`
 }
@@ -298,9 +387,9 @@ type BackupSettings struct {
 // SiteBackupSettings gives the backup settings of a site; a site without any follows its group,
 // unencrypted.
 func (s *Store) SiteBackupSettings(siteID string) BackupSettings {
-	b := BackupSettings{SiteID: siteID, Schedule: "group", Weekday: -1, Hour: 3}
-	err := s.db.QueryRow(`SELECT schedule,weekday,hour,keep,encrypt,secret,last_run FROM site_backup_settings WHERE site_id=?`, siteID).
-		Scan(&b.Schedule, &b.Weekday, &b.Hour, &b.Keep, &b.Encrypt, &b.Secret, &b.LastRun)
+	b := BackupSettings{SiteID: siteID, Schedule: "group", Weekday: -1, Hour: 3, Storage: "group"}
+	err := s.db.QueryRow(`SELECT schedule,weekday,hour,keep,encrypt,storage,secret,last_run FROM site_backup_settings WHERE site_id=?`, siteID).
+		Scan(&b.Schedule, &b.Weekday, &b.Hour, &b.Keep, &b.Encrypt, &b.Storage, &b.Secret, &b.LastRun)
 	b.Stored = err == nil
 	return b
 }
@@ -308,14 +397,14 @@ func (s *Store) SiteBackupSettings(siteID string) BackupSettings {
 // AllBackupSettings gives the stored backup settings of all sites by site.
 func (s *Store) AllBackupSettings() map[string]BackupSettings {
 	out := map[string]BackupSettings{}
-	rows, err := s.db.Query(`SELECT site_id,schedule,weekday,hour,keep,encrypt,secret,last_run FROM site_backup_settings`)
+	rows, err := s.db.Query(`SELECT site_id,schedule,weekday,hour,keep,encrypt,storage,secret,last_run FROM site_backup_settings`)
 	if err != nil {
 		return out
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var b BackupSettings
-		if rows.Scan(&b.SiteID, &b.Schedule, &b.Weekday, &b.Hour, &b.Keep, &b.Encrypt, &b.Secret, &b.LastRun) == nil {
+		if rows.Scan(&b.SiteID, &b.Schedule, &b.Weekday, &b.Hour, &b.Keep, &b.Encrypt, &b.Storage, &b.Secret, &b.LastRun) == nil {
 			b.Stored = true
 			out[b.SiteID] = b
 		}
@@ -325,9 +414,12 @@ func (s *Store) AllBackupSettings() map[string]BackupSettings {
 
 // SetSiteBackupSettings stores the backup settings of a site.
 func (s *Store) SetSiteBackupSettings(b BackupSettings) error {
-	_, err := s.db.Exec(`INSERT INTO site_backup_settings(site_id,schedule,weekday,hour,keep,encrypt,secret) VALUES(?,?,?,?,?,?,?)
-		ON CONFLICT(site_id) DO UPDATE SET schedule=excluded.schedule, weekday=excluded.weekday, hour=excluded.hour, keep=excluded.keep, encrypt=excluded.encrypt, secret=excluded.secret`,
-		b.SiteID, b.Schedule, b.Weekday, b.Hour, b.Keep, b.Encrypt, b.Secret)
+	if b.Storage == "" {
+		b.Storage = "group"
+	}
+	_, err := s.db.Exec(`INSERT INTO site_backup_settings(site_id,schedule,weekday,hour,keep,encrypt,storage,secret) VALUES(?,?,?,?,?,?,?,?)
+		ON CONFLICT(site_id) DO UPDATE SET schedule=excluded.schedule, weekday=excluded.weekday, hour=excluded.hour, keep=excluded.keep, encrypt=excluded.encrypt, storage=excluded.storage, secret=excluded.secret`,
+		b.SiteID, b.Schedule, b.Weekday, b.Hour, b.Keep, b.Encrypt, b.Storage, b.Secret)
 	if err == nil {
 		s.changed("sites")
 	}

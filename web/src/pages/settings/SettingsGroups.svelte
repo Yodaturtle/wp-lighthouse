@@ -1,7 +1,7 @@
 <script>
   // The groups of sites.
   import { tr } from '../../lib/i18n.js';
-  import { post, patch, del } from '../../lib/api.js';
+  import { get, post, patch, del } from '../../lib/api.js';
   import { app, fail, toast, confirmAction } from '../../lib/app.svelte.js';
   import DataTable from '../../components/DataTable.svelte';
   import Combobox from '../../components/Combobox.svelte';
@@ -10,6 +10,13 @@
   let { settings, groups, save } = $props();
 
   let groupDialog = $state(null);
+  // Storages the backups of the group may go to: the central ones and the group's own.
+  let storages = $state([]);
+  const dialogOpen = $derived(!!groupDialog);
+  $effect(() => {
+    if (dialogOpen) get('/api/storages', { quiet: true }).then((r) => (storages = r.storages || [])).catch(() => (storages = []));
+  });
+  const storageItems = $derived([{ value: '', label: tr('storages.local') }, ...storages.filter((s) => !s.group_id || s.group_id === groupDialog?.id).map((s) => ({ value: s.id, label: s.name, hint: tr('storages.kind_' + s.kind) }))]);
   const scopes = [
     { value: 'off', label: tr('common.off') },
     { value: 'repo', label: tr('settings.auto_repo_plugins') },
@@ -38,15 +45,15 @@
     { value: false, label: tr('common.off') },
     { value: true, label: tr('settings.backup_scheduled') }
   ];
-  const editGroup = (g) => (groupDialog = { id: g.id, name: g.name, notify_to: g.notify_to || '', scope: g.auto_scope || 'off', weekday: g.auto_weekday, hour: g.auto_hour, saved: g.auto_scope, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: g.backup_keep ?? 0 });
+  const editGroup = (g) => (groupDialog = { id: g.id, name: g.name, notify_to: g.notify_to || '', scope: g.auto_scope || 'off', weekday: g.auto_weekday, hour: g.auto_hour, saved: g.auto_scope, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: g.backup_keep ?? 0, backup_storage: g.backup_storage || '' });
   async function saveGroup(e) {
     e.preventDefault();
     const g = groupDialog;
-    const body = { name: g.name, notify_to: g.notify_to || '', auto_scope: g.scope === 'off' ? '' : g.scope, auto_weekday: g.weekday, auto_hour: g.hour, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: Number(g.backup_keep) || 0 };
+    const body = { name: g.name, notify_to: g.notify_to || '', auto_scope: g.scope === 'off' ? '' : g.scope, auto_weekday: g.weekday, auto_hour: g.hour, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: Number(g.backup_keep) || 0, backup_storage: g.backup_storage || '' };
     await save(async () => {
       if (g.id) return patch(`/api/groups/${g.id}`, body);
       const created = await post('/api/groups', { name: g.name });
-      if (body.auto_scope || body.backup_on || body.notify_to) await patch(`/api/groups/${created.id}`, body);
+      if (body.auto_scope || body.backup_on || body.notify_to || body.backup_storage) await patch(`/api/groups/${created.id}`, body);
     });
     groupDialog = null;
   }
@@ -84,7 +91,7 @@
 <DataTable rows={groups} columns={groupColumns} sortKey="name" search={false} empty={tr('settings.no_groups')} onrow={editGroup}>
   {#snippet tools()}
     <span class="spacer"></span>
-    <button class="btn primary" type="button" onclick={() => (groupDialog = { id: 0, name: '', notify_to: '', scope: 'off', weekday: -1, hour: 3, saved: '', backup_on: false, backup_weekday: -1, backup_hour: 2, backup_keep: 0 })}>{tr('settings.add_group')}</button>
+    <button class="btn primary" type="button" onclick={() => (groupDialog = { id: 0, name: '', notify_to: '', scope: 'off', weekday: -1, hour: 3, saved: '', backup_on: false, backup_weekday: -1, backup_hour: 2, backup_keep: 0, backup_storage: '' })}>{tr('settings.add_group')}</button>
   {/snippet}
   {#snippet actions(row)}
     <button class="btn small" type="button" onclick={() => hideGroup(row)}>{tr('hidden.hide')}</button>
@@ -141,6 +148,10 @@
           </div>
         </div>
       {/if}
+      <div class="form-row">
+        <label for="gr-backup-storage">{tr('storages.place')}</label>
+        <Combobox id="gr-backup-storage" items={storageItems} bind:value={groupDialog.backup_storage} />
+      </div>
     </form>
     {#snippet footer()}
       {#if groupDialog.id && groupDialog.saved}

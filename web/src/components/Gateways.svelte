@@ -58,7 +58,7 @@
     busy = true;
     try {
       const res = await post(`/api/gateways/${g.id}/check`);
-      res.gateway.check_error ? fail(res.gateway.check_error) : toast(tr('gateways.check_ok', { version: res.gateway.version || '?' }));
+      res.gateway.check_error ? toast(res.gateway.check_error, 'error') : toast(tr('gateways.check_ok', { version: res.gateway.version || '?' }));
       await load();
     } catch (err) {
       fail(err);

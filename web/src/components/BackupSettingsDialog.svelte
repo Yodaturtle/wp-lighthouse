@@ -9,10 +9,11 @@
   import Dialog from './Dialog.svelte';
   import Combobox from './Combobox.svelte';
 
-  let { rows: given, onclose, onsaved = null } = $props();
+  let { rows: given, storages: givenStorages = [], onclose, onsaved = null } = $props();
 
   // The dialog edits the sites it was opened for.
   const rows = untrack(() => given);
+  const storages = untrack(() => givenStorages);
   const one = rows.length === 1;
   const first = rows[0];
   const KEEP = '_keep';
@@ -25,6 +26,7 @@
   let hour = $state(start('hour'));
   let keep = $state(one || same('keep') ? String(first.keep) : '');
   let encrypt = $state(start('encrypt'));
+  let storage = $state(start('storage'));
   let busy = $state(false);
 
   const keepItem = one ? [] : [{ value: KEEP, label: tr('settings_panel.keep_unchanged') }];
@@ -35,6 +37,15 @@
     { value: 'off', label: tr('common.off') }
   ];
   const crypts = [...keepItem, { value: true, label: tr('backup_settings.encrypted') }, { value: false, label: tr('backup_settings.plain') }];
+  // A storage of a group can take the backups of its sites only; a central one those of all.
+  const storageName = (id) => storages.find((s) => s.id === id)?.name || tr('storages.local');
+  const groupPlaces = [...new Set(rows.map((r) => r.group_storage || ''))];
+  const places = [
+    ...keepItem,
+    { value: 'group', label: tr('storages.as_group', { place: groupPlaces.length === 1 ? storageName(groupPlaces[0]) : tr('storages.per_group') }) },
+    { value: 'local', label: tr('storages.local') },
+    ...storages.filter((s) => !s.group_id || rows.every((r) => r.group_id === s.group_id)).map((s) => ({ value: s.id, label: s.name, hint: tr('storages.kind_' + s.kind) }))
+  ];
 
   // Password of the site: hidden until shown, changed to an own one or a new one.
   let password = $state('');
@@ -82,6 +93,7 @@
     }
     if (String(keep).trim() !== '') body.keep = Number(keep) || 0;
     if (encrypt !== KEEP) body.encrypt = !!encrypt;
+    if (storage !== KEEP) body.storage = storage;
     busy = true;
     try {
       await put('/api/backup-settings', body);
@@ -121,6 +133,10 @@
     <div class="form-row">
       <label for="bs-encrypt">{tr('backup_settings.encryption')}</label>
       <Combobox id="bs-encrypt" items={crypts} bind:value={encrypt} />
+    </div>
+    <div class="form-row">
+      <label for="bs-storage">{tr('storages.place')}</label>
+      <Combobox id="bs-storage" items={places} bind:value={storage} />
     </div>
     {#if one}
       <div class="form-row">

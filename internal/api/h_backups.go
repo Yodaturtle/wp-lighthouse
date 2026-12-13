@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -58,17 +59,20 @@ func (s *Server) siteBackups(c *reqCtx) (any, error) {
 		return nil, err
 	}
 	checking := s.app.CheckingBackup()
+	names := s.app.PoolStorageNames()
 	out := make([]siteBackupView, 0, len(list))
 	for _, b := range list {
-		out = append(out, siteBackupView{Backup: b, Checking: b.ID == checking})
+		out = append(out, siteBackupView{Backup: b, Checking: b.ID == checking, Storage: names[b.Pool]})
 	}
 	return out, nil
 }
 
 // siteBackupView is a backup in the list of a site; Checking: its contents are being checked.
+// Storage names the storage it lies on; empty: this instance.
 type siteBackupView struct {
 	store.Backup
-	Checking bool `json:"checking"`
+	Checking bool   `json:"checking"`
+	Storage  string `json:"storage"`
 }
 
 // backupView is a backup in the list of all backups, with what the list needs of its site.
@@ -77,6 +81,7 @@ type backupView struct {
 	// SiteGone: the site was removed from Lighthouse; the backup stays until it is deleted.
 	SiteGone  bool   `json:"site_gone"`
 	GroupName string `json:"group_name"`
+	Storage   string `json:"storage"`
 }
 
 // backupSiteView is a site in the list of all backups: what it has and whether it may be backed up.
@@ -118,6 +123,7 @@ func (s *Server) allBackups(c *reqCtx) (any, error) {
 		return nil, err
 	}
 	out := []backupView{}
+	names := s.app.PoolStorageNames()
 	perSite := map[string]*backupSiteView{}
 	siteList := []*backupSiteView{}
 	for _, site := range sites {
@@ -132,7 +138,7 @@ func (s *Server) allBackups(c *reqCtx) (any, error) {
 		site, ok := byID[b.SiteID]
 		if !ok {
 			if c.grants.Sysadmin {
-				out = append(out, backupView{Backup: b, SiteGone: true})
+				out = append(out, backupView{Backup: b, SiteGone: true, Storage: names[b.Pool]})
 			}
 			continue
 		}
@@ -140,7 +146,7 @@ func (s *Server) allBackups(c *reqCtx) (any, error) {
 		if v == nil {
 			continue
 		}
-		out = append(out, backupView{Backup: b, GroupName: site.GroupName})
+		out = append(out, backupView{Backup: b, GroupName: site.GroupName, Storage: names[b.Pool]})
 		if b.Status == "ok" {
 			v.Count++
 			v.Size += b.DBSize + b.FilesSize
@@ -151,9 +157,16 @@ func (s *Server) allBackups(c *reqCtx) (any, error) {
 		}
 	}
 	room := s.app.Store.PoolRoom()
+	// A site has one pool here and one per storage its backups went to.
+	for pool, n := range room {
+		if v := perSite[pool]; v != nil {
+			v.Stored += n
+		} else if i := strings.LastIndex(pool, "-"); i > 0 && perSite[pool[:i]] != nil {
+			perSite[pool[:i]].Stored += n
+		}
+	}
 	var stored int64
 	for _, v := range siteList {
-		v.Stored += room[v.ID]
 		stored += v.Stored
 	}
 	// Backups of sites that are gone take room as well; system administrators see them.

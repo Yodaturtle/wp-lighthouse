@@ -47,6 +47,14 @@ func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any
 	sealed := settings.Encrypt
 	backup := store.Backup{SiteID: site.ID, SiteName: site.Name, SiteURL: site.URL, Folder: keys.RandomToken(16), CreatedBy: actor, CreatedAt: a.Clock().Unix()}
 	pool := poolOf(site.ID, backup.Folder)
+	storageID, targetOK := a.backupTarget(site)
+	if storageID != "" {
+		var remote string
+		pool, remote = a.remotePoolOf(site.ID, storageID)
+		if _, err := a.Store.SetPoolPlace(store.PoolPlace{Pool: pool, StorageID: storageID, Remote: remote}); err != nil {
+			pool, storageID = poolOf(site.ID, backup.Folder), ""
+		}
+	}
 	backup.Pool = pool
 	audit := func(status, message string) (string, string) {
 		action := "job.item_ok"
@@ -147,6 +155,9 @@ func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any
 		if len(notes) < backupNotesMax {
 			notes = append(notes, reportText(line, 300))
 		}
+	}
+	if !targetOK {
+		note(lang.Render("@jobs.backup_storage_unusable"))
 	}
 	// The dump of a table arrives in parts; they are put together in a file of the work folder.
 	var seg *os.File
@@ -536,10 +547,22 @@ func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any
 		in.st.RemoveManifest(ctx, backup.Folder)
 		return fail("@jobs.backup_not_stored")
 	}
+	done := lang.Ref("jobs.backup_done_incremental", lang.Params{"tables": backup.Tables, "files": backup.Files,
+		"size": formatBytes(backup.DBSize + backup.FilesSize), "sent": formatBytes(sent), "new": formatBytes(in.added)})
+	if storageID != "" {
+		// The backup is complete here; now it goes to its storage.
+		a.Store.SetBackupPlace(backup.ID, "pending", "")
+		name := a.storageName(pool)
+		err := a.syncPool(ctx, pool, func(n, total int) {
+			a.Store.SetItemProgress(item.ID, lang.Render(lang.Ref("jobs.backup_progress_transfer", lang.Params{"storage": name, "done": n, "total": total})))
+		})
+		if err != nil {
+			done = lang.Pair(done, a.transferText(pool, err))
+		}
+	}
 	unlock()
 	a.trimBackups(site)
-	return audit("ok", lang.Ref("jobs.backup_done_incremental", lang.Params{"tables": backup.Tables, "files": backup.Files,
-		"size": formatBytes(backup.DBSize + backup.FilesSize), "sent": formatBytes(sent), "new": formatBytes(in.added)}))
+	return audit("ok", done)
 }
 
 // listEntry reads one entry of the file list: path, size, modification time and mode.

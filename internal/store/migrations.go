@@ -885,4 +885,35 @@ CREATE TABLE backup_keys (
 	secret TEXT NOT NULL,
 	created_at INTEGER NOT NULL
 );
+`, `
+-- Storages outside this instance for backups: central ones (group_id 0) and ones of a site group.
+-- config holds the settings without secrets, secret the secrets, sealed with the key of the instance.
+-- repository: the central storage that keeps a copy of the plugin repository.
+CREATE TABLE storages (
+	id TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	kind TEXT NOT NULL,
+	group_id INTEGER NOT NULL DEFAULT 0,
+	config TEXT NOT NULL,
+	secret TEXT NOT NULL DEFAULT '',
+	repository INTEGER NOT NULL DEFAULT 0,
+	checked_at INTEGER NOT NULL DEFAULT 0,
+	check_error TEXT NOT NULL DEFAULT '',
+	created_by TEXT NOT NULL DEFAULT '',
+	created_at INTEGER NOT NULL
+);
+-- A pool whose objects lie on a storage, and the folder there.
+CREATE TABLE backup_pools (
+	pool TEXT PRIMARY KEY,
+	storage_id TEXT NOT NULL,
+	remote TEXT NOT NULL
+);
+-- remote: the object was handed over to the storage of its pool.
+ALTER TABLE backup_objects ADD COLUMN remote INTEGER NOT NULL DEFAULT 0;
+-- Where a backup lies: here (''), waiting for its transfer ('pending') or on its storage ('remote').
+ALTER TABLE backups ADD COLUMN place TEXT NOT NULL DEFAULT '';
+ALTER TABLE backups ADD COLUMN place_error TEXT NOT NULL DEFAULT '';
+-- The storage the backups of a group go to ('': this instance), and of a site ('group': as its group, 'local').
+ALTER TABLE site_groups ADD COLUMN backup_storage TEXT NOT NULL DEFAULT '';
+ALTER TABLE site_backup_settings ADD COLUMN storage TEXT NOT NULL DEFAULT 'group';
 `}

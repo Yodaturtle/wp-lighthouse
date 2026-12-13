@@ -19,6 +19,8 @@ type backupSettingsView struct {
 	GroupDay    int    `json:"group_weekday"`
 	GroupHour   int    `json:"group_hour"`
 	GroupKeep   int    `json:"group_keep"`
+	GroupID     int64  `json:"group_id"`
+	GroupStore  string `json:"group_storage"`
 	Allowed     bool   `json:"allowed"`
 	HasPassword bool   `json:"has_password"`
 }
@@ -62,9 +64,26 @@ func (s *Server) backupSettingsList(c *reqCtx) (any, error) {
 		g := byGroup[site.GroupID]
 		out = append(out, backupSettingsView{BackupSettings: b, Name: site.Name, URL: site.URL, GroupName: site.GroupName,
 			GroupOn: g.BackupOn, GroupDay: g.BackupWeekday, GroupHour: g.BackupHour, GroupKeep: g.BackupKeep,
-			Allowed: backupCapable(site), HasPassword: b.Secret != ""})
+			GroupID: site.GroupID, GroupStore: g.BackupStorage, Allowed: backupCapable(site), HasPassword: b.Secret != ""})
 	}
-	return map[string]any{"sites": out, "encrypt_new": s.app.BackupEncryptNew()}, nil
+	return map[string]any{"sites": out, "encrypt_new": s.app.BackupEncryptNew(), "storages": s.usableStorages(c, sites)}, nil
+}
+
+// usableStorages are the storages the backups of the sites may go to: the central ones and the
+// ones of their groups.
+func (s *Server) usableStorages(c *reqCtx, sites []store.Site) []storageListItem {
+	groups := map[int64]bool{}
+	for _, site := range sites {
+		groups[site.GroupID] = true
+	}
+	all, _ := s.app.Store.Storages()
+	out := []storageListItem{}
+	for _, st := range all {
+		if st.GroupID == 0 || groups[st.GroupID] {
+			out = append(out, storageListItem{ID: st.ID, Name: st.Name, Kind: st.Kind, GroupID: st.GroupID, ReadOnly: !s.mayManageStorage(c, st.GroupID)})
+		}
+	}
+	return out
 }
 
 func backupCapable(site store.Site) bool {

@@ -282,7 +282,7 @@ func TestIncrementalBackups(t *testing.T) {
 	data[len(data)-3] ^= 0xff
 	os.WriteFile(target, data, 0o640)
 	third, _ = h.app.Store.Backup(third.ID)
-	damaged, err := h.app.CheckBackup(context.Background(), third)
+	damaged, err := h.app.CheckBackup(context.Background(), third, true)
 	if err != nil || !damaged {
 		t.Fatalf("check: %v %v", damaged, err)
 	}
@@ -307,7 +307,7 @@ func TestIncrementalBackups(t *testing.T) {
 	if sql, got := content(fourth); sql != dump() || !same(got, files()) {
 		t.Fatalf("content after the repair: %q %v", sql, got)
 	}
-	if damaged, _ := h.app.CheckBackup(context.Background(), fourth); damaged {
+	if damaged, _ := h.app.CheckBackup(context.Background(), fourth, true); damaged {
 		t.Fatal("the new backup is damaged")
 	}
 }

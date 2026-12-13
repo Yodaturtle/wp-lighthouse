@@ -74,8 +74,9 @@ func (s *Server) groupRename(c *reqCtx) (any, error) {
 		BackupWeekday int    `json:"backup_weekday"`
 		BackupHour    int    `json:"backup_hour"`
 		BackupKeep    int    `json:"backup_keep"`
+		BackupStorage string `json:"backup_storage"`
 		NotifyTo      string `json:"notify_to"`
-	}{group.Name, group.AutoScope, group.AutoWeekday, group.AutoHour, group.BackupOn, group.BackupWeekday, group.BackupHour, group.BackupKeep, group.NotifyTo}
+	}{group.Name, group.AutoScope, group.AutoWeekday, group.AutoHour, group.BackupOn, group.BackupWeekday, group.BackupHour, group.BackupKeep, group.BackupStorage, group.NotifyTo}
 	if err := c.bind(&in); err != nil {
 		return nil, err
 	}
@@ -106,6 +107,9 @@ func (s *Server) groupRename(c *reqCtx) (any, error) {
 	if err := s.app.SetGroupBackup(group, in.BackupOn, in.BackupWeekday, in.BackupHour, in.BackupKeep, c.actor(), c.ip); err != nil {
 		return nil, err
 	}
+	if err := s.app.SetGroupBackupStorage(group, in.BackupStorage, c.actor(), c.ip); err != nil {
+		return nil, err
+	}
 	return nil, nil
 }
 
@@ -113,6 +117,9 @@ func (s *Server) groupDelete(c *reqCtx) (any, error) {
 	id, err := c.pathInt("id")
 	if err != nil {
 		return nil, err
+	}
+	if s.app.Store.GroupStorages(id) > 0 {
+		return nil, app.Fail(http.StatusConflict, "IN_USE", "errors.group_has_storages")
 	}
 	if err := s.app.Store.DeleteGroup(id); err != nil {
 		return nil, app.Fail(http.StatusConflict, "IN_USE", "errors.group_not_empty")

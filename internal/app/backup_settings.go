@@ -90,6 +90,7 @@ type BackupSettingsChange struct {
 	Hour     *int    `json:"hour"`
 	Keep     *int    `json:"keep"`
 	Encrypt  *bool   `json:"encrypt"`
+	Storage  *string `json:"storage"`
 }
 
 // ChangeBackupSettings applies a change to the backup settings of sites.
@@ -99,6 +100,13 @@ func (a *App) ChangeBackupSettings(sites []store.Site, ch BackupSettingsChange, 
 	}
 	if (ch.Weekday != nil && (*ch.Weekday < -1 || *ch.Weekday > 6)) || (ch.Hour != nil && (*ch.Hour < 0 || *ch.Hour > 23)) || (ch.Keep != nil && (*ch.Keep < 0 || *ch.Keep > 365)) {
 		return Invalid("errors.backup_schedule_invalid")
+	}
+	if ch.Storage != nil && *ch.Storage != "group" && *ch.Storage != "local" {
+		for _, site := range sites {
+			if _, ok := a.storageFor(*ch.Storage, site.GroupID); !ok {
+				return Invalid("errors.storage_not_for_site")
+			}
+		}
 	}
 	for _, site := range sites {
 		b := a.Store.SiteBackupSettings(site.ID)
@@ -118,6 +126,9 @@ func (a *App) ChangeBackupSettings(sites []store.Site, ch BackupSettingsChange, 
 		if ch.Encrypt != nil {
 			b.Encrypt = *ch.Encrypt
 		}
+		if ch.Storage != nil {
+			b.Storage = *ch.Storage
+		}
 		if b.Encrypt && b.Secret == "" {
 			secret, err := a.Keys.Encrypt(NewBackupPassword())
 			if err != nil {
@@ -125,18 +136,18 @@ func (a *App) ChangeBackupSettings(sites []store.Site, ch BackupSettingsChange, 
 			}
 			b.Secret = secret
 		}
-		if b.Stored && b.Schedule == before.Schedule && b.Weekday == before.Weekday && b.Hour == before.Hour && b.Keep == before.Keep && b.Encrypt == before.Encrypt {
+		if b.Stored && b.Schedule == before.Schedule && b.Weekday == before.Weekday && b.Hour == before.Hour && b.Keep == before.Keep && b.Encrypt == before.Encrypt && b.Storage == before.Storage {
 			continue
 		}
 		if err := a.Store.SetSiteBackupSettings(b); err != nil {
 			return err
 		}
-		a.Store.Audit(actor, ip, "backup.settings", site.Name, backupSettingsDetail(b))
+		a.Store.Audit(actor, ip, "backup.settings", site.Name, a.backupSettingsDetail(b))
 	}
 	return nil
 }
 
-func backupSettingsDetail(b store.BackupSettings) string {
+func (a *App) backupSettingsDetail(b store.BackupSettings) string {
 	plan := "@auditlog.backup_follow_group"
 	switch b.Schedule {
 	case "off":
@@ -152,7 +163,21 @@ func backupSettingsDetail(b store.BackupSettings) string {
 	if b.Encrypt {
 		crypt = "@auditlog.backup_encrypted"
 	}
-	return lang.Pair(plan, crypt)
+	return lang.Ref("auditlog.backup_settings_detail", lang.Params{"plan": plan, "crypt": crypt, "storage": a.backupStorageDetail(b.Storage)})
+}
+
+// backupStorageDetail names where the backups of a site go, for the audit log.
+func (a *App) backupStorageDetail(storage string) string {
+	switch storage {
+	case "group", "":
+		return "@auditlog.backup_storage_group"
+	case "local":
+		return "@storages.local"
+	}
+	if st, err := a.Store.Storage(storage); err == nil {
+		return lang.Ref("auditlog.backup_storage", lang.Params{"name": st.Name})
+	}
+	return ""
 }
 
 // backupPasswordOf is the password that opens a backup for the user: the one its site has now,

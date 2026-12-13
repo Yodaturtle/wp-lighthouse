@@ -20,6 +20,8 @@ type SiteGroup struct {
 	BackupHour    int   `json:"backup_hour"`
 	BackupLastRun int64 `json:"backup_last_run"`
 	BackupKeep    int   `json:"backup_keep"`
+	// BackupStorage: the storage the backups of the group go to; empty: this instance.
+	BackupStorage string `json:"backup_storage"`
 	// NotifyTo: further recipients of the notifications about the sites of the group.
 	NotifyTo    string `json:"notify_to"`
 	AutoWeekday int    `json:"auto_weekday"` // -1 = every day, 0 = Sunday … 6 = Saturday
@@ -28,12 +30,12 @@ type SiteGroup struct {
 }
 
 const groupCols = `g.id, g.name, (SELECT COUNT(*) FROM sites WHERE group_id=g.id), g.auto_scope, g.auto_weekday, g.auto_hour, g.auto_last_run,
- g.backup_on, g.backup_weekday, g.backup_hour, g.backup_last_run, g.backup_keep, g.notify_to`
+ g.backup_on, g.backup_weekday, g.backup_hour, g.backup_last_run, g.backup_keep, g.notify_to, g.backup_storage`
 
 func scanGroup(r *sql.Rows) (SiteGroup, error) {
 	var g SiteGroup
 	err := r.Scan(&g.ID, &g.Name, &g.SiteCount, &g.AutoScope, &g.AutoWeekday, &g.AutoHour, &g.AutoLastRun,
-		&g.BackupOn, &g.BackupWeekday, &g.BackupHour, &g.BackupLastRun, &g.BackupKeep, &g.NotifyTo)
+		&g.BackupOn, &g.BackupWeekday, &g.BackupHour, &g.BackupLastRun, &g.BackupKeep, &g.NotifyTo, &g.BackupStorage)
 	return g, err
 }
 

@@ -17,6 +17,7 @@ var dynamicPrefixes = []string{
 	"mail_settings.status_", "mail_settings.mode_", "mail_settings.method_", "mail_settings.connect_",
 	"mail_log.status_", "mail_log.trigger_",
 	"privacy.term_", "privacy.c_", "signin_mappings.status_", "signin_orphans.reason_", "signin_provider.step_", "signin_provision.status_", "signin_test.action_", "plugin_history.ended_", "languages.",
+	"storages.kind_", "storages.vendor_", "storages.f_",
 }
 
 // Namespaces of the pack that hold texts of the server. Other namespaces share names with

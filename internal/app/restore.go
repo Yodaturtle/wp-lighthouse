@@ -225,7 +225,7 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 		if !ok {
 			// Contents that cannot be read are found out before the site is touched.
 			if b.Format == 2 {
-				if damaged, _ := a.CheckBackup(ctx, b); damaged {
+				if damaged, _ := a.CheckBackup(ctx, b, true); damaged {
 					return audit("failed", "@errors.backup_damaged")
 				}
 			}

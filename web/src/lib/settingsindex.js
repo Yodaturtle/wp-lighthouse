@@ -11,6 +11,7 @@ export function settingsTabs() {
     { key: 'mail', label: tr('settings.tab_mail') },
     { key: 'coupling', label: tr('settings.tab_instances') },
     { key: 'gateways', label: tr('settings.tab_gateways') },
+    { key: 'storages', label: tr('storages.title') },
     { key: 'users', label: tr('common.users') },
     { key: 'instance', label: tr('common.instance') },
     { key: 'system', label: tr('settings.tab_system') },

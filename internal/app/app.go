@@ -150,6 +150,11 @@ type App struct {
 	// poolLocks: one lock per pool of backup objects; built keeps archives put together from them.
 	poolLocks sync.Map
 	built     builtCache
+	// storages keeps opened storages for a while; storageAuth the sign-ins at providers under
+	// way; poolSync the pools whose transfer to their storage runs.
+	storages    storageCache
+	storageAuth sync.Map
+	poolSync    sync.Map
 }
 
 // New creates the application services.
@@ -256,11 +261,16 @@ func (a *App) housekeeping() {
 	a.EnforceRetention()
 	ticker := time.NewTicker(10 * time.Minute)
 	defer ticker.Stop()
+	ticks := 0
 	for {
 		select {
 		case <-a.stop:
 			return
 		case <-ticker.C:
+			ticks++
+			if ticks%36 == 0 {
+				a.startRepositorySync()
+			}
 			a.Store.PurgeExpired()
 			a.CleanTransfers(false)
 			a.EnforceRetention()
@@ -268,6 +278,7 @@ func (a *App) housekeeping() {
 			a.checkSources()
 			a.pruneBuilt(false)
 			a.checkBackupsTick()
+			a.syncPendingPools()
 		}
 	}
 }

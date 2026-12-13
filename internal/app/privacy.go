@@ -1,6 +1,7 @@
 package app
 
 import (
+	"lighthouse/internal/storage"
 	"net/url"
 	"strconv"
 	"time"
@@ -60,6 +61,19 @@ func (a *App) PrivacyReport() (privacyreport.Report, error) {
 	}
 	if tokens, err := a.Store.AccessTokens(); err == nil && len(tokens) > 0 {
 		v.Coupled = true
+	}
+	if storages, err := a.Store.Storages(); err == nil {
+		repo, _ := a.Store.RepositoryStorage()
+		for _, st := range storages {
+			groups, sites := a.Store.StorageUse(st.ID)
+			use := privacy.StorageUse{Name: st.Name, Kind: st.Kind, Backups: st.Pools > 0 || groups > 0 || sites > 0, Repository: st.ID == repo.ID}
+			if hosts := storage.Hosts(storageConfig(st)); len(hosts) > 0 {
+				use.Host = hosts[0]
+			}
+			if use.Backups || use.Repository {
+				v.Storages = append(v.Storages, use)
+			}
+		}
 	}
 	// The product with the name of this instance, so reports of several instances stay apart.
 	return privacy.Build("WP Lighthouse ("+a.AppName()+")", a.Version, a.BaseURL(), a.Clock().In(time.Local), v, schema), nil

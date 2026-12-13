@@ -10,6 +10,7 @@
   import InventoryPeriods from '../components/InventoryPeriods.svelte';
   import PrivacyReport from '../components/PrivacyReport.svelte';
   import Gateways from '../components/Gateways.svelte';
+  import Storages from '../components/Storages.svelte';
   import SettingsGeneral from './settings/SettingsGeneral.svelte';
   import SettingsGroups from './settings/SettingsGroups.svelte';
   import SettingsCoupling from './settings/SettingsCoupling.svelte';
@@ -163,6 +164,8 @@
     <MailSettings view={settings.mail} />
   {:else if tab === 'coupling'}
     <SettingsCoupling {groups} {coupling} {ownPlugins} {load} {save} />
+  {:else if tab === 'storages'}
+    <Storages repository={true} back="settings/storages" />
   {:else if tab === 'gateways'}
     <Gateways />
   {:else if tab === 'system'}
