@@ -128,6 +128,11 @@ func (a *App) FinishUpload(b store.Backup, password, actor, ip string) (BackupUp
 		if err != nil {
 			return BackupUploadResult{Backup: b}, err
 		}
+		if said != nil && said.DBContent != "" {
+			if same, ok := a.sameBackup(b, said.URL, said.Site.Home, said.DBContent, said.FilesContent); ok {
+				return a.dropDuplicate(b, same, actor, ip), nil
+			}
+		}
 		if said != nil && said.DBSHA256 != "" {
 			if same, ok := a.sameBackup(b, said.URL, said.Site.Home, said.DBSHA256, said.FilesSHA256); ok {
 				return a.dropDuplicate(b, same, actor, ip), nil
@@ -248,14 +253,27 @@ func (a *App) finishArchives(b store.Backup, cameEncrypted, actor, ip string) (B
 			sealWith = p
 		}
 	}
-	if sealWith != "" {
-		sealed, err := a.sealBackup(b, sealWith)
-		if err != nil {
-			a.Store.DeleteBackup(b.ID)
-			os.RemoveAll(filepath.Dir(a.BackupPath(b, backupNames.Database)))
-			return res, Fail(http.StatusInternalServerError, "INTERNAL", "jobs.backup_not_encrypted")
+	secret, err := a.sealedPassword(sealWith)
+	if err != nil {
+		a.Store.DeleteBackup(b.ID)
+		os.RemoveAll(filepath.Dir(a.BackupPath(b, backupNames.Database)))
+		return res, Fail(http.StatusInternalServerError, "INTERNAL", "jobs.backup_not_encrypted")
+	}
+	if current, err := a.Store.Backup(b.ID); err == nil {
+		b = current
+	}
+	converted, err := a.convertBackup(b, sealWith != "", secret)
+	if err != nil {
+		a.Store.DeleteBackup(b.ID)
+		os.RemoveAll(filepath.Dir(a.BackupPath(b, backupNames.Database)))
+		return res, Fail(http.StatusInternalServerError, "INTERNAL", "jobs.backup_not_stored")
+	}
+	b = converted
+	// The same content is kept once, however it arrived.
+	for _, same := range a.Store.BackupsBySums(b.DBSHA256, b.FilesSHA256, b.ID) {
+		if same.SiteID == b.SiteID || b.SiteID == "" {
+			return a.dropDuplicate(b, same, actor, ip), nil
 		}
-		b = sealed
 	}
 	res.Backup = b
 	return res, nil
@@ -430,6 +448,9 @@ type bundleFacts struct {
 	backupManifest
 	DBSHA256    string `json:"db_sha256"`
 	FilesSHA256 string `json:"files_sha256"`
+	// What the archives hold, as Lighthouse names the content of a backup.
+	DBContent    string `json:"db_content"`
+	FilesContent string `json:"files_content"`
 }
 
 // inspectBundle reads what an uploaded one-file backup says it is and whether its archives are
@@ -522,8 +543,10 @@ func (a *App) sameBackup(b store.Backup, address, home, dbSum, filesSum string) 
 
 // dropDuplicate removes an upload that is there already and gives the backup that stays.
 func (a *App) dropDuplicate(b, same store.Backup, actor, ip string) BackupUploadResult {
-	os.RemoveAll(filepath.Join(a.backupDir(), filepath.Base(b.Folder)))
-	a.Store.DeleteBackup(b.ID)
+	a.dropBackup(b)
+	if b.Format == 2 {
+		a.collectPool(b.Pool)
+	}
 	a.Store.Audit(actor, ip, "backup.upload_duplicate", same.SiteName, lang.DateTime(time.Unix(same.CreatedAt, 0)))
 	return BackupUploadResult{Backup: same, Duplicate: true}
 }

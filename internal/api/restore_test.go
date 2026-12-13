@@ -2,11 +2,12 @@ package api_test
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 
@@ -117,12 +118,13 @@ func TestRestoreOntoAnotherSite(t *testing.T) {
 		t.Fatalf("restore.start: %v", start)
 	}
 	for name, archive := range map[string]string{"database": "database.zip", "files": "files.zip"} {
-		want, _ := os.ReadFile(h.app.BackupPath(kept[0], archive))
+		want := archiveOf(t, h, kept[0], archive)
 		if string(got[name]) != string(want) {
 			t.Fatalf("archive %s arrived changed: %d of %d bytes", name, len(got[name]), len(want))
 		}
 		facts, _ := start[name].(map[string]any)
-		if int(facts["size"].(float64)) != len(want) || facts["sha256"] != map[string]string{"database": kept[0].DBSHA256, "files": kept[0].FilesSHA256}[name] {
+		sum := sha256.Sum256(want)
+		if int(facts["size"].(float64)) != len(want) || facts["sha256"] != hex.EncodeToString(sum[:]) {
 			t.Fatalf("facts of %s: %v", name, facts)
 		}
 	}

@@ -287,6 +287,7 @@ type fakeSite struct {
 	backupAt     int               // the part that waits to be fetched
 	backupLie    bool              // names a wrong hash for the parts
 	backupGone   int               // how often the site was told to clear the backup
+	inc          *fakeIncremental  // a site that backs up incrementally
 	restoreGot   map[string][]byte // the archives of a restore as they arrived, by name
 	restoreStart map[string]any    // the arguments restore.start came with
 	restoreSteps int               // how often restore.apply was asked
@@ -702,7 +703,11 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 			f.plugins[cmd.Args["slug"].(string)] = version
 		}
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "Installiert.", "report": f.report()})
-	case "backup.start", "backup.step", "backup.done", "backup.cancel":
+	case "backup.start", "backup.step", "backup.done", "backup.cancel", "backup.list", "backup.want":
+		if f.inc != nil && cmd.Cmd != "backup.cancel" {
+			f.answer(w, cmd, true, "", "", f.inc.command(f, cmd.Cmd, cmd.Args))
+			return
+		}
 		switch cmd.Cmd {
 		case "backup.start":
 			f.backupAt = 0
@@ -749,6 +754,13 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 		f.restoreGone++
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "Restore cancelled."})
 	case "backup.read":
+		if f.inc != nil {
+			part := f.inc.part
+			offset := int(cmd.Args["offset"].(float64))
+			end := min(offset+1000, len(part))
+			f.answer(w, cmd, true, "", "", map[string]any{"offset": offset, "data": base64.StdEncoding.EncodeToString(part[offset:end]), "eof": end >= len(part)})
+			return
+		}
 		part := f.backupParts[int(cmd.Args["n"].(float64))]
 		offset := int(cmd.Args["offset"].(float64))
 		end := min(offset+1000, len(part))

@@ -1,10 +1,9 @@
 package app
 
 import (
+	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -118,11 +117,17 @@ func (a *App) folderSource(b store.Backup) bundleSource {
 
 // manifestOf describes a backup for the one-file download: what it is of, and the checksums of
 // its archives, so another instance can place it without opening it.
-func manifestOf(b store.Backup) io.ReadCloser {
+func manifestOf(b store.Backup) io.ReadCloser { return manifestWith(b, nil) }
+
+// manifestWith is the manifest of a backup with further fields.
+func manifestWith(b store.Backup, extra map[string]any) io.ReadCloser {
 	m := map[string]any{
 		"format": 1, "name": b.SiteName, "url": b.SiteURL, "created_at": b.CreatedAt, "tables": b.Tables, "files": b.Files,
 		"site":      map[string]any{"prefix": b.SitePrefix, "home": b.SiteHome, "root": b.SiteRoot, "wp": b.SiteWP},
 		"encrypted": b.Encrypted, "db_sha256": b.DBSHA256, "files_sha256": b.FilesSHA256, "db_size": b.DBSize, "files_size": b.FilesSize,
+	}
+	for k, v := range extra {
+		m[k] = v
 	}
 	data, _ := json.MarshalIndent(m, "", "  ")
 	return io.NopCloser(strings.NewReader(string(data)))
@@ -152,43 +157,6 @@ func (a *App) bundleSourceOf(b store.Backup, password string) (bundleSource, fun
 	return open, func() { zr.Close() }, nil
 }
 
-// sealBackup turns a backup into one encrypted file under the password and removes the separate
-// archives. The checksum of the file lies next to it.
-func (a *App) sealBackup(b store.Backup, password string) (store.Backup, error) {
-	names := a.BackupNames(b)
-	path := a.BackupPath(b, names.Bundle)
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o640)
-	if err != nil {
-		return b, err
-	}
-	hash := sha256.New()
-	counter := &countWriter{w: io.MultiWriter(f, hash)}
-	b.Encrypted = true
-	err = writeBundle(counter, names, a.folderSource(b), password, time.Unix(b.CreatedAt, 0))
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		os.Remove(path)
-		return b, err
-	}
-	secret, err := a.Keys.Encrypt(password)
-	if err != nil {
-		os.Remove(path)
-		return b, err
-	}
-	b.Secret, b.BundleSize, b.BundleSHA256 = secret, counter.n, hex.EncodeToString(hash.Sum(nil))
-	if err := a.Store.SealBackup(b.ID, b.Secret, b.BundleSize, b.BundleSHA256); err != nil {
-		os.Remove(path)
-		return b, err
-	}
-	dir := filepath.Dir(path)
-	os.Remove(filepath.Join(dir, names.Database))
-	os.Remove(filepath.Join(dir, names.Files))
-	os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(b.BundleSHA256+"  "+names.Bundle+"\n"), 0o640)
-	return b, nil
-}
-
 type countWriter struct {
 	w io.Writer
 	n int64
@@ -211,6 +179,29 @@ func (a *App) CheckBackupPassword(b store.Backup, password string) bool {
 // asked; a backup that lies unencrypted is put together as it is sent.
 func (a *App) SendBundle(w io.Writer, b store.Backup, decrypted bool) error {
 	names := a.BackupNames(b)
+	if b.Format == 2 {
+		built, err := a.builtArchives(b)
+		if err != nil {
+			return err
+		}
+		defer a.releaseBuilt(b.ID)
+		password := ""
+		if b.Encrypted && !decrypted {
+			if password, err = a.backupPasswordOf(b); err != nil {
+				return err
+			}
+		}
+		// The manifest names the archives as they are in this file, and what they hold.
+		facts := b
+		facts.Encrypted = password != ""
+		facts.DBSHA256, facts.FilesSHA256, facts.DBSize, facts.FilesSize = built.dbSum, built.filesSum, built.dbSize, built.filesSize
+		return writeBundle(w, backupNames, func(name string) (io.ReadCloser, error) {
+			if name == BackupManifest {
+				return manifestWith(facts, map[string]any{"db_content": b.DBSHA256, "files_content": b.FilesSHA256}), nil
+			}
+			return os.Open(filepath.Join(built.dir, filepath.Base(name)))
+		}, password, time.Unix(b.CreatedAt, 0))
+	}
 	if !b.Encrypted {
 		return writeBundle(w, names, a.folderSource(b), "", time.Unix(b.CreatedAt, 0))
 	}
@@ -251,6 +242,9 @@ func (a *App) SendBundle(w io.Writer, b store.Backup, decrypted bool) error {
 // OpenArchive opens one archive of a backup for reading from the start, decrypted if the backup
 // is encrypted, with its size.
 func (a *App) OpenArchive(b store.Backup, archive string) (io.ReadCloser, int64, error) {
+	if b.Format == 2 {
+		return a.builtFile(b, archive)
+	}
 	size := b.DBSize
 	if archive == a.BackupNames(b).Files {
 		size = b.FilesSize
@@ -296,6 +290,9 @@ func (c *closeBoth) Close() error {
 
 // archivePresent tells whether the archives of a backup are here.
 func (a *App) archivePresent(b store.Backup, archive string) bool {
+	if b.Format == 2 {
+		return !b.Damaged && a.poolStore(b.Pool).HasManifest(context.Background(), filepath.Base(b.Folder))
+	}
 	name := archive
 	if b.Encrypted {
 		name = a.BackupNames(b).Bundle

@@ -223,6 +223,12 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 	for name, archive := range map[string]string{"database": names.Database, "files": names.Files} {
 		size, hash, ok := a.archiveFacts(b, archive)
 		if !ok {
+			// Contents that cannot be read are found out before the site is touched.
+			if b.Format == 2 {
+				if damaged, _ := a.CheckBackup(ctx, b); damaged {
+					return audit("failed", "@errors.backup_damaged")
+				}
+			}
 			return audit("failed", "@errors.restore_archive_missing")
 		}
 		start[name] = map[string]any{"size": size, "sha256": hash}
@@ -318,6 +324,17 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 func (a *App) archiveFacts(b store.Backup, archive string) (int64, string, bool) {
 	if !a.archivePresent(b, archive) {
 		return 0, "", false
+	}
+	if b.Format == 2 {
+		built, err := a.builtArchives(b)
+		if err != nil {
+			return 0, "", false
+		}
+		defer a.releaseBuilt(b.ID)
+		if archive == backupNames.Files {
+			return built.filesSize, built.filesSum, true
+		}
+		return built.dbSize, built.dbSum, true
 	}
 	size, hash := b.DBSize, b.DBSHA256
 	if archive == a.BackupNames(b).Files {

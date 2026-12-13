@@ -24,7 +24,7 @@ Lighthouse delivers both plugins itself in the matching version; they do not hav
 - **Own repository:** upload plugins and themes as ZIP, version, release and distribute them; bundles, search in WordPress.org, external sources by address
 - **Remote management:** content, media, menus, users, roles, settings of WordPress and of prepared plugins, files of the site, sign-in to the backend with the own account
 - **Security:** hardening checks, protection switches, security headers, file check, vulnerability advisories (CERT-Bund, WPVulnerability)
-- **Backups:** database and files as ordinary ZIP archives, per site with schedule and AES-256 encryption; restore, staging copy, move to another address
+- **Backups:** incremental – only changed files and tables travel, every content is stored once, every backup is complete on its own; downloaded as ordinary ZIP archives; per site with schedule, encryption and regular checks; restore, staging copy, move to another address
 - **Monitoring:** availability, certificates, notifications in the interface and by email (SMTP, Microsoft 365)
 - **Sign-in:** local accounts with passkeys and second factor, OpenID Connect (generic, Keycloak, Microsoft Entra ID)
 - **Several instances:** instances can be coupled in one direction (use the sites and the repository of another instance); a site can belong to several instances

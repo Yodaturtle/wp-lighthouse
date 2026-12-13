@@ -763,6 +763,7 @@ class LHC_Headers {
 				'label'   => 'X-Content-Type-Options: nosniff',
 				'type'    => 'bool',
 				'section' => $section,
+				'help'    => __( 'Browsers keep to the declared file type and do not guess one themselves, so an uploaded file is not run as a script.', 'lighthouse-connector' ),
 			),
 			array(
 				'key'     => 'headers_frame',
@@ -790,6 +791,7 @@ class LHC_Headers {
 				'label'   => 'Referrer-Policy: strict-origin-when-cross-origin',
 				'type'    => 'bool',
 				'section' => $section,
+				'help'    => __( 'Other sites reached through a link learn only the domain, not the full address with path and parameters.', 'lighthouse-connector' ),
 			),
 			array(
 				'key'     => 'headers_permissions',

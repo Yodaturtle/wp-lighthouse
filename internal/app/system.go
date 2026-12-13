@@ -58,7 +58,7 @@ func (a *App) System() SystemStatus {
 	}
 	st.PackagesSize = dirSize(filepath.Join(a.Cfg.DataDir, "packages"))
 	st.DocsSize = dirSize(filepath.Join(a.Cfg.DataDir, "docs"))
-	st.BackupsSize = dirSize(a.backupDir())
+	st.BackupsSize = dirSize(a.backupDir()) + dirSize(a.poolsDir())
 	if backups, err := a.Store.Backups(""); err == nil {
 		for _, b := range backups {
 			if b.Status == "ok" {

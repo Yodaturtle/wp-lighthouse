@@ -3,6 +3,8 @@ package api_test
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"io"
 	"lighthouse/internal/app"
 	"net/http"
@@ -13,7 +15,32 @@ import (
 	"time"
 
 	"lighthouse/internal/auth"
+	"lighthouse/internal/store"
 )
+
+// poolFiles lists the files of one kind ("points" or "objects") in the pool of a site.
+func poolFiles(h *harness, pool, kind string) []string {
+	var out []string
+	filepath.WalkDir(filepath.Join(h.app.Cfg.DataDir, "backup-pools", pool, kind), func(path string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			out = append(out, path)
+		}
+		return nil
+	})
+	return out
+}
+
+// archiveOf reads an archive of a backup as Lighthouse hands it out.
+func archiveOf(t *testing.T, h *harness, b store.Backup, name string) []byte {
+	t.Helper()
+	rc, _, err := h.app.OpenArchive(b, name)
+	if err != nil {
+		t.Fatalf("archive %s: %v", name, err)
+	}
+	defer rc.Close()
+	data, _ := io.ReadAll(rc)
+	return data
+}
 
 func zipOf(entries ...string) []byte {
 	var buf bytes.Buffer
@@ -174,6 +201,10 @@ func TestBackupOfASite(t *testing.T) {
 	}
 	// The one-file download holds both archives unchanged, the checksums, the instructions and what it is of.
 	bundle := read(fetch("all"))
+	dbSum := sha256.Sum256([]byte(bundle["database.zip"]))
+	if !strings.Contains(bundle["lighthouse-backup.json"], hex.EncodeToString(dbSum[:])) {
+		t.Fatalf("the manifest of the one-file download does not name its database archive: %s", bundle["lighthouse-backup.json"])
+	}
 	if len(bundle) != 5 || !strings.Contains(bundle["lighthouse-backup.json"], `"db_sha256"`) || bundle["database.zip"] != string(fetch("database")) || bundle["files.zip"] != string(fetch("files")) || !strings.Contains(bundle["SHA256SUMS"], "database.zip") || bundle["WIEDERHERSTELLEN.txt"] == "" {
 		t.Fatalf("one-file download: %d entries", len(bundle))
 	}
@@ -187,13 +218,10 @@ func TestBackupOfASite(t *testing.T) {
 	if files["WIEDERHERSTELLEN.txt"] != readme || strings.Contains(readme, "@backup") {
 		t.Fatal("the files archive carries another readme, or a reference was not rendered")
 	}
-	// The folder of the backup carries the same instructions and the checksums of the archives.
+	// The backup lies as a manifest and one object per content in the pool of the site.
 	kept, _ := h.app.Store.Backups(id)
-	folder := filepath.Join(h.app.Cfg.DataDir, "backups", kept[0].Folder)
-	beside, _ := os.ReadFile(filepath.Join(folder, "WIEDERHERSTELLEN.txt"))
-	sums, _ := os.ReadFile(filepath.Join(folder, "SHA256SUMS"))
-	if string(beside) != readme || string(sums) != kept[0].DBSHA256+"  database.zip\n"+kept[0].FilesSHA256+"  files.zip\n" {
-		t.Fatalf("beside the archives: %q\n%q", sums, beside)
+	if kept[0].Format != 2 || len(poolFiles(h, id, "points")) != 1 || len(poolFiles(h, id, "objects")) != 4 || kept[0].NewBytes == 0 || kept[0].SentBytes == 0 {
+		t.Fatalf("stored as: format %d, %d manifests, %d objects", kept[0].Format, len(poolFiles(h, id, "points")), len(poolFiles(h, id, "objects")))
 	}
 	if f.backupGone == 0 {
 		t.Fatal("the site was not told to clear the backup")
@@ -215,9 +243,8 @@ func TestBackupOfASite(t *testing.T) {
 	if status, _ := run(); status != "failed" {
 		t.Fatalf("a site that cheats was believed: %s", status)
 	}
-	folders, _ := os.ReadDir(filepath.Join(h.app.Cfg.DataDir, "backups"))
-	if len(folders) != 1 {
-		t.Fatalf("folders after a failed backup: %d", len(folders))
+	if len(poolFiles(h, id, "points")) != 1 || len(poolFiles(h, id, "objects")) != 4 {
+		t.Fatalf("after a failed backup: %d manifests, %d objects", len(poolFiles(h, id, "points")), len(poolFiles(h, id, "objects")))
 	}
 	h.must("GET", "/api/sites/"+id+"/backups", nil, &list)
 	if len(list) != 2 || list[0].Status != "failed" || list[1].Status != "ok" {
@@ -230,9 +257,8 @@ func TestBackupOfASite(t *testing.T) {
 	h.app.EnforceRetention()
 	h.app.SetClock(time.Now)
 	h.must("GET", "/api/sites/"+id+"/backups", nil, &list)
-	folders, _ = os.ReadDir(filepath.Join(h.app.Cfg.DataDir, "backups"))
-	if len(list) != 0 || len(folders) != 0 {
-		t.Fatalf("after the period: %d backups, %d folders", len(list), len(folders))
+	if _, err := os.Stat(filepath.Join(h.app.Cfg.DataDir, "backup-pools", id)); len(list) != 0 || err == nil {
+		t.Fatalf("after the period: %d backups, pool left: %v", len(list), err)
 	}
 }
 
@@ -297,9 +323,8 @@ func TestBackupsOnSchedule(t *testing.T) {
 		time.Sleep(25 * time.Millisecond)
 	}
 	time.Sleep(100 * time.Millisecond)
-	folders, _ := os.ReadDir(filepath.Join(h.app.Cfg.DataDir, "backups"))
-	if all, done := count(); all != 1 || done != 1 || len(folders) != 1 {
-		t.Fatalf("after the second slot with one kept: %d backups, %d complete, %d folders", all, done, len(folders))
+	if all, done := count(); all != 1 || done != 1 || len(poolFiles(h, id, "points")) != 1 {
+		t.Fatalf("after the second slot with one kept: %d backups, %d complete, %d manifests", all, done, len(poolFiles(h, id, "points")))
 	}
 	if len(h.auditActions("group.backup")) != 1 {
 		t.Fatal("the schedule is not in the log")

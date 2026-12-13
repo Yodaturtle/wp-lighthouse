@@ -147,6 +147,9 @@ type App struct {
 	loginLog *loginLog
 	// proxy is the reverse proxy seen in front that is not entered as trusted.
 	proxy proxySeen
+	// poolLocks: one lock per pool of backup objects; built keeps archives put together from them.
+	poolLocks sync.Map
+	built     builtCache
 }
 
 // New creates the application services.
@@ -208,6 +211,12 @@ func (a *App) Start() {
 		a.workers.Add(1)
 		go a.jobWorker(i)
 	}
+	a.pruneBuilt(true)
+	a.workers.Add(1)
+	go func() {
+		defer a.workers.Done()
+		a.ConvertBackups()
+	}()
 	a.workers.Add(3)
 	go a.housekeeping()
 	go a.monitor()
@@ -257,6 +266,8 @@ func (a *App) housekeeping() {
 			a.EnforceRetention()
 			a.identityTick()
 			a.checkSources()
+			a.pruneBuilt(false)
+			a.checkBackupsTick()
 		}
 	}
 }

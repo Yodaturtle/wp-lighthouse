@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,12 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.2.0 =
+* Incremental backups: the files are listed first and only the ones Lighthouse asks for are sent; tables that did not change are left out.
+
+= 1.1.1 =
+* Explanations for the switches X-Content-Type-Options, Referrer-Policy and the user list of the REST API.
 
 = 1.1.0 =
 * New protective switch “Switch off the AI functions of WordPress” (WordPress 7.0 and later): no AI providers and no AI requests; stored API keys stay.

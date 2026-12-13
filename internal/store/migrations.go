@@ -859,4 +859,30 @@ ALTER TABLE backups ADD COLUMN bundle_sha256 TEXT NOT NULL DEFAULT '';
 `, `
 -- The language a person chose for the interface; empty: the language of the instance.
 ALTER TABLE users ADD COLUMN language TEXT NOT NULL DEFAULT '';
+`, `
+-- Backups of format 2 lie as objects named by the hash of their content, in a pool shared by the
+-- backups of one site, and as a manifest per backup. new_bytes is the room a backup added when
+-- it was made, sent_bytes what the site handed over for it.
+ALTER TABLE backups ADD COLUMN format INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE backups ADD COLUMN pool TEXT NOT NULL DEFAULT '';
+ALTER TABLE backups ADD COLUMN new_bytes INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE backups ADD COLUMN sent_bytes INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE backups ADD COLUMN damaged INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE backups ADD COLUMN checked_at INTEGER NOT NULL DEFAULT 0;
+-- The objects of a pool: size of the content, room it takes, and whether it is sealed.
+CREATE TABLE backup_objects (
+	pool TEXT NOT NULL,
+	sealed INTEGER NOT NULL,
+	hash TEXT NOT NULL,
+	size INTEGER NOT NULL,
+	stored INTEGER NOT NULL,
+	created_at INTEGER NOT NULL,
+	PRIMARY KEY (pool, sealed, hash)
+) WITHOUT ROWID;
+-- The key that seals the objects of a pool, sealed with the key of the instance.
+CREATE TABLE backup_keys (
+	pool TEXT PRIMARY KEY,
+	secret TEXT NOT NULL,
+	created_at INTEGER NOT NULL
+);
 `}

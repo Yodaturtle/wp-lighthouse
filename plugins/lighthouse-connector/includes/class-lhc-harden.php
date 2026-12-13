@@ -41,7 +41,7 @@ class LHC_Harden {
 			),
 			'rest_users'    => array(
 				'label' => __( 'User list of the REST API only for signed-in users', 'lighthouse-connector' ),
-				'help'  => '',
+				'help'  => __( 'Visitors no longer read user names at /wp-json/wp/v2/users. Author names on posts stay visible.', 'lighthouse-connector' ),
 			),
 			'author_pages'  => array(
 				'label' => __( 'Do not reveal user names through ?author=', 'lighthouse-connector' ),

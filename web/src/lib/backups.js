@@ -41,3 +41,11 @@ export function keepText(row) {
   const keep = row.keep || (row.schedule === 'own' ? 0 : row.group_keep);
   return keep ? tr('settings.backup_keep_n', { n: keep }) : tr('backup_settings.keep_by_age');
 }
+
+// checkBackup lets Lighthouse read every content of a backup and compare it with its checksum.
+export async function checkBackup(backup) {
+  await post('/api/backups/' + backup.id + '/check', {});
+}
+
+// checkable: a backup whose contents can be checked.
+export const checkable = (row) => row.status === 'ok' && row.format === 2 && !row.checking;

@@ -67,15 +67,15 @@ msgstr ""
 msgid "%s sent by PHP is missing on cached pages."
 msgstr ""
 
-#: includes/class-lhc-headers.php:832
+#: includes/class-lhc-headers.php:834
 msgid "1 day"
 msgstr ""
 
-#: includes/class-lhc-headers.php:834
+#: includes/class-lhc-headers.php:836
 msgid "1 year"
 msgstr ""
 
-#: includes/class-lhc-headers.php:833
+#: includes/class-lhc-headers.php:835
 msgid "6 months"
 msgstr ""
 
@@ -358,7 +358,7 @@ msgstr ""
 msgid "Author pages stay reachable at their address."
 msgstr ""
 
-#: includes/class-lhc-admin.php:1222 includes/class-lhc-headers.php:845
+#: includes/class-lhc-admin.php:1222 includes/class-lhc-headers.php:847
 msgid "Automatic"
 msgstr ""
 
@@ -445,6 +445,10 @@ msgstr ""
 msgid "Browser storage"
 msgstr ""
 
+#: includes/class-lhc-headers.php:766
+msgid "Browsers keep to the declared file type and do not guess one themselves, so an uploaded file is not run as a script."
+msgstr ""
+
 #: includes/class-lhc-headers.php:737
 msgid "Browsers then reach the site only over HTTPS. Only for sites that are served over HTTPS for good."
 msgstr ""
@@ -506,7 +510,7 @@ msgstr ""
 msgid "Changes to the permissions"
 msgstr ""
 
-#: includes/class-lhc-admin.php:1740 includes/class-lhc-headers.php:816 includes/class-lhc-headers.php:819
+#: includes/class-lhc-admin.php:1740 includes/class-lhc-headers.php:818 includes/class-lhc-headers.php:821
 msgid "Check again"
 msgstr ""
 
@@ -979,7 +983,7 @@ msgstr ""
 msgid "For good, at most %1$d entries per connection (setting: %2$s)."
 msgstr ""
 
-#: includes/class-lhc-headers.php:776
+#: includes/class-lhc-headers.php:777
 msgid "Frames allowed"
 msgstr ""
 
@@ -1424,7 +1428,7 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-#: includes/class-lhc-headers.php:803
+#: includes/class-lhc-headers.php:805
 msgid "Method"
 msgstr ""
 
@@ -1481,7 +1485,7 @@ msgstr ""
 msgid "Navigation moved to the trash."
 msgstr ""
 
-#: includes/class-lhc-headers.php:781
+#: includes/class-lhc-headers.php:782
 msgid "Never (DENY)"
 msgstr ""
 
@@ -1771,7 +1775,7 @@ msgstr ""
 msgid "Only accounts with these roles"
 msgstr ""
 
-#: includes/class-lhc-headers.php:780
+#: includes/class-lhc-headers.php:781
 msgid "Only by the site itself (SAMEORIGIN)"
 msgstr ""
 
@@ -1863,8 +1867,12 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: includes/class-lhc-headers.php:772
+#: includes/class-lhc-headers.php:773
 msgid "Other sites may no longer show the site in a frame."
+msgstr ""
+
+#: includes/class-lhc-headers.php:794
+msgid "Other sites reached through a link learn only the domain, not the full address with path and parameters."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:415
@@ -2563,7 +2571,7 @@ msgstr ""
 msgid "Standard output (container log)"
 msgstr ""
 
-#: includes/class-lhc-admin.php:1292 includes/class-lhc-admin.php:1330 includes/class-lhc-headers.php:810
+#: includes/class-lhc-admin.php:1292 includes/class-lhc-admin.php:1330 includes/class-lhc-headers.php:812
 msgid "State"
 msgstr ""
 
@@ -2615,7 +2623,7 @@ msgstr ""
 msgid "Switches of the connector and results of the security check"
 msgstr ""
 
-#: includes/class-lhc-headers.php:799
+#: includes/class-lhc-headers.php:801
 msgid "Switches off camera, microphone, location, payment and USB for the site and everything it embeds. Not with maps that show the own location or with payment buttons."
 msgstr ""
 
@@ -3836,6 +3844,10 @@ msgstr ""
 
 #: includes/class-lhc-privacy.php:408
 msgid "Visitors and users of the site"
+msgstr ""
+
+#: includes/class-lhc-harden.php:44
+msgid "Visitors no longer read user names at /wp-json/wp/v2/users. Author names on posts stay visible."
 msgstr ""
 
 #: includes/class-lhc-installer.php:968

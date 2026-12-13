@@ -276,6 +276,7 @@ func (s *Server) routes() {
 	m.HandleFunc("POST /api/backups/{id}/ticket", s.authed(s.backupTicketCreate))
 	m.HandleFunc("GET /api/backups/download", s.authed(s.backupDownload))
 	m.HandleFunc("DELETE /api/backups/{id}", s.authed(s.backupDelete))
+	m.HandleFunc("POST /api/backups/{id}/check", s.authed(s.backupCheck))
 	m.HandleFunc("POST /api/backups/{id}/restore", s.authed(s.backupRestore))
 	m.HandleFunc("POST /api/sites/{id}/backups/upload", s.authed(s.backupUploadStart))
 	m.HandleFunc("PUT /api/backups/{id}/upload/{archive}", s.authed(s.backupUploadPiece))

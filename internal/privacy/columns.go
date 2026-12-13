@@ -172,7 +172,12 @@ var columns = map[string]map[string]string{
 		"files": NotPersonal, "left_out": NotPersonal, "notes": Backups, "created_by": Backups, "created_at": Backups, "finished_at": NotPersonal,
 		"site_prefix": NotPersonal, "site_home": NotPersonal, "site_root": NotPersonal, "site_wp": NotPersonal, "origin": NotPersonal,
 		"encrypted": NotPersonal, "secret": NotPersonal, "bundle_size": NotPersonal, "bundle_sha256": NotPersonal,
+		"format": NotPersonal, "pool": NotPersonal, "new_bytes": NotPersonal, "sent_bytes": NotPersonal, "damaged": NotPersonal, "checked_at": NotPersonal,
 	},
+	"backup_objects": {
+		"pool": NotPersonal, "sealed": NotPersonal, "hash": NotPersonal, "size": NotPersonal, "stored": NotPersonal, "created_at": NotPersonal,
+	},
+	"backup_keys": {"pool": NotPersonal, "secret": NotPersonal, "created_at": NotPersonal},
 	"site_backup_settings": {
 		"site_id": NotPersonal, "schedule": NotPersonal, "weekday": NotPersonal, "hour": NotPersonal, "keep": NotPersonal, "encrypt": NotPersonal,
 		"secret": NotPersonal, "last_run": NotPersonal,

@@ -84,6 +84,8 @@ class LHC_Commands {
 			case 'backup.read':
 			case 'backup.done':
 			case 'backup.cancel':
+			case 'backup.list':
+			case 'backup.want':
 				return 'backup';
 			case 'restore.start':
 			case 'restore.put':
@@ -279,6 +281,10 @@ class LHC_Commands {
 				return LHC_Backup::done( $args );
 			case 'backup.cancel':
 				return LHC_Backup::cancel();
+			case 'backup.list':
+				return LHC_Backup::listing( $args );
+			case 'backup.want':
+				return LHC_Backup::want( $args );
 
 			case 'restore.start':
 				return LHC_Restore::start( $args );

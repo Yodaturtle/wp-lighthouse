@@ -58,15 +58,19 @@ func TestEncryptedBackups(t *testing.T) {
 	}
 	made, _ := h.app.Store.Backups(sourceID)
 	b := made[0]
-	if !b.Encrypted || b.Secret == "" || b.BundleSHA256 == "" {
+	if !b.Encrypted || b.Secret == "" || b.Format != 2 {
 		t.Fatalf("stored backup: %+v", b)
 	}
-	if _, err := os.Stat(h.app.BackupPath(b, "database.zip")); err == nil {
-		t.Fatal("the plain database archive stayed")
+	// Every object and the manifest lie sealed; nothing of the content is readable.
+	stored := poolFiles(h, b.Pool, "objects")
+	if len(stored) != 3 {
+		t.Fatalf("objects: %v", stored)
 	}
-	raw, _ := os.ReadFile(h.app.BackupPath(b, "backup.zip"))
-	if bytes.Contains(raw, []byte("CREATE TABLE a")) {
-		t.Fatal("the database lies readable")
+	for _, path := range append(stored, poolFiles(h, b.Pool, "points")...) {
+		raw, _ := os.ReadFile(path)
+		if !strings.Contains(path, "/objects/sealed/") && !strings.Contains(path, "/points/") || bytes.Contains(raw, []byte("CREATE TABLE a")) || bytes.Contains(raw, []byte("wp-config.php")) {
+			t.Fatalf("readable in the pool: %s", path)
+		}
 	}
 
 	ticket := func(archive string, plain bool, password string) (int, string, []byte) {
@@ -111,7 +115,7 @@ func TestEncryptedBackups(t *testing.T) {
 
 	// Encrypted as it lies: the archives open only with the password, what it is of is readable.
 	status, disp, enc := ticket("all", false, "")
-	if status != 200 || !strings.Contains(disp, "verschluesselt") || !bytes.Equal(enc, raw) {
+	if status != 200 || !strings.Contains(disp, "verschluesselt") {
 		t.Fatalf("encrypted download: %d %s", status, disp)
 	}
 	if _, err := entries(enc, "falsch-falsch-falsch"); err == nil {

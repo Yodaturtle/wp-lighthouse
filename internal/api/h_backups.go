@@ -53,7 +53,22 @@ func (s *Server) siteBackups(c *reqCtx) (any, error) {
 	if c.remote || s.viewSite(c, site).Level < auth.LevelManage {
 		return nil, forbidden()
 	}
-	return s.app.Store.Backups(site.ID)
+	list, err := s.app.Store.Backups(site.ID)
+	if err != nil {
+		return nil, err
+	}
+	checking := s.app.CheckingBackup()
+	out := make([]siteBackupView, 0, len(list))
+	for _, b := range list {
+		out = append(out, siteBackupView{Backup: b, Checking: b.ID == checking})
+	}
+	return out, nil
+}
+
+// siteBackupView is a backup in the list of a site; Checking: its contents are being checked.
+type siteBackupView struct {
+	store.Backup
+	Checking bool `json:"checking"`
 }
 
 // backupView is a backup in the list of all backups, with what the list needs of its site.
@@ -73,8 +88,10 @@ type backupSiteView struct {
 	Allowed   bool   `json:"allowed"`
 	Count     int    `json:"count"`
 	Size      int64  `json:"size"`
-	LastAt    int64  `json:"last_at"`
-	Scheduled bool   `json:"scheduled"`
+	// Stored: the room the backups of the site take; content shared by several lies once.
+	Stored    int64 `json:"stored"`
+	LastAt    int64 `json:"last_at"`
+	Scheduled bool  `json:"scheduled"`
 }
 
 // allBackups lists the backups of every site the account manages, and those sites with what they
@@ -128,9 +145,33 @@ func (s *Server) allBackups(c *reqCtx) (any, error) {
 			v.Count++
 			v.Size += b.DBSize + b.FilesSize
 			v.LastAt = max(v.LastAt, b.CreatedAt)
+			if b.Format != 2 {
+				v.Stored += max(b.BundleSize, b.DBSize+b.FilesSize)
+			}
 		}
 	}
-	return map[string]any{"backups": out, "sites": siteList}, nil
+	room := s.app.Store.PoolRoom()
+	var stored int64
+	for _, v := range siteList {
+		v.Stored += room[v.ID]
+		stored += v.Stored
+	}
+	// Backups of sites that are gone take room as well; system administrators see them.
+	if c.grants.Sysadmin {
+		pools := map[string]bool{}
+		for _, b := range out {
+			if !b.SiteGone || b.Status != "ok" {
+				continue
+			}
+			if b.Format != 2 {
+				stored += max(b.BundleSize, b.DBSize+b.FilesSize)
+			} else if !pools[b.Pool] {
+				pools[b.Pool] = true
+				stored += room[b.Pool]
+			}
+		}
+	}
+	return map[string]any{"backups": out, "sites": siteList, "stored": stored, "checking": s.app.CheckingBackup()}, nil
 }
 
 func (s *Server) loadBackup(c *reqCtx) (store.Backup, error) {
@@ -220,7 +261,7 @@ func (s *Server) backupDownload(c *reqCtx) (any, error) {
 	if ticket.archive == s.app.BackupNames(b).Files {
 		archiveFileKey = "backup.file_files"
 	}
-	if b.Encrypted {
+	if b.Encrypted || b.Format == 2 {
 		rc, size, err := s.app.OpenArchive(b, ticket.archive)
 		if err != nil {
 			return nil, notFound()
@@ -245,6 +286,23 @@ func (s *Server) backupDownload(c *reqCtx) (any, error) {
 	c.w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
 	http.ServeContent(c.w, c.r, "", stamp, file)
 	return nil, errHandled
+}
+
+// backupCheck reads every content of a backup in the background and compares it with its hash;
+// the list shows the result when it is done.
+func (s *Server) backupCheck(c *reqCtx) (any, error) {
+	b, err := s.loadBackup(c)
+	if err != nil {
+		return nil, err
+	}
+	if b.Format != 2 || b.Status != "ok" {
+		return nil, app.Fail(http.StatusConflict, "STATE", "errors.backup_not_checkable")
+	}
+	if !s.app.StartBackupCheck(b) {
+		return nil, app.Fail(http.StatusConflict, "BUSY", "errors.backup_check_running")
+	}
+	s.app.Store.Audit(c.actor(), c.ip, "backup.check", b.SiteName, lang.DateTime(time.Unix(b.CreatedAt, 0)))
+	return map[string]bool{"started": true}, nil
 }
 
 func (s *Server) backupDelete(c *reqCtx) (any, error) {

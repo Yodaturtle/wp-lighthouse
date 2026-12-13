@@ -7,6 +7,7 @@
   import DataTable from './DataTable.svelte';
   import BackupDownload from './BackupDownload.svelte';
   import BackupRestore from './BackupRestore.svelte';
+  import BackupBadges from './BackupBadges.svelte';
 
   let { site, backups = [], onchanged = null } = $props();
 
@@ -16,12 +17,12 @@
   let restoring = $state(null);
 
   const STATE = { ok: tr('site_backups.state_ok'), running: tr('site_backups.state_running'), failed: tr('site_backups.state_failed') };
-  const STATE_KIND = { ok: 'ok', running: 'info', failed: 'error' };
   const columns = [
     { key: 'created_at', label: tr('backups.created'), strong: true, text: (r) => fmtDate(r.created_at), sort: (r) => r.created_at },
     { key: 'size', label: tr('backups.size'), num: true, text: (r) => fmtSize(r.db_size + r.files_size), sort: (r) => r.db_size + r.files_size },
     { key: 'db_size', label: tr('site_backups.database'), num: true, text: (r) => fmtSize(r.db_size), sort: (r) => r.db_size },
     { key: 'files_size', label: tr('site_backups.files'), num: true, text: (r) => fmtSize(r.files_size), sort: (r) => r.files_size },
+    { key: 'new_bytes', label: tr('site_backups.new'), num: true, text: (r) => (r.format === 2 && r.status === 'ok' ? fmtSize(r.new_bytes) : '–'), sort: (r) => r.new_bytes },
     { key: 'origin', label: tr('backups.origin'), text: (r) => (r.origin === 'upload' ? tr('site_backups.uploaded') : tr('shell.product')) },
     { key: 'status', label: tr('common.status'), custom: true, text: (r) => STATE[r.status] || r.status },
     { key: 'created_by', label: tr('common.by') }
@@ -50,10 +51,10 @@
     {#if !site.gone}<button class="btn" type="button" data-backups-site onclick={() => go(`sites/${encodeURIComponent(site.id)}/backups`)}>{tr('backups.to_site')}</button>{/if}
   {/snippet}
   {#snippet cell(row, col)}
-    <span class="badge {STATE_KIND[row.status] || ''}">{STATE[row.status] || row.status}</span>{#if row.encrypted} <span class="badge" data-encrypted>{tr('backup_settings.encrypted')}</span>{/if}
+    <BackupBadges {row} />
   {/snippet}
   {#snippet actions(row)}
-    {#if row.status === 'ok' && row.db_size && row.files_size}
+    {#if row.status === 'ok' && row.db_size && row.files_size && !row.damaged}
       <button class="btn small" type="button" data-list-download={row.id} onclick={() => (downloading = row)}>{tr('site_backups.download_choose')}</button>
       {#if row.site_prefix}<button class="btn small" type="button" data-list-restore={row.id} onclick={() => (restoring = row)}>{tr('site_backups.restore')}</button>{/if}
     {/if}

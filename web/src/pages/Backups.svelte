@@ -59,7 +59,7 @@
   const backups = $derived(data?.backups || []);
   const sites = $derived(data?.sites || []);
   const complete = $derived(backups.filter((b) => b.status === 'ok'));
-  const total = $derived(complete.reduce((n, b) => n + b.db_size + b.files_size, 0));
+  const total = $derived(data?.stored || 0);
   const allowed = $derived(sites.filter((s) => s.allowed));
   const stale = $derived(allowed.filter((s) => !s.last_at || now() - s.last_at > STALE_DAYS * 86400));
   const failed = $derived(backups.filter((b) => b.status === 'failed').length);
@@ -72,7 +72,7 @@
 
   // One row per site with its backups below it; sites that are gone keep their backups under their old name.
   const groups = $derived.by(() => {
-    const out = sites.map((s) => ({ key: s.id, id: s.id, name: s.name, group_name: s.group_name, allowed: s.allowed, scheduled: s.scheduled, gone: false, backups: [] }));
+    const out = sites.map((s) => ({ key: s.id, id: s.id, name: s.name, group_name: s.group_name, allowed: s.allowed, scheduled: s.scheduled, stored: s.stored, gone: false, backups: [] }));
     const byID = new Map(out.map((g) => [g.id, g]));
     for (const b of backups) {
       let g = byID.get(b.site_id);
@@ -81,7 +81,7 @@
         byID.set(b.site_id, g);
         out.push(g);
       }
-      g.backups.push(b);
+      g.backups.push({ ...b, checking: b.id === data?.checking });
     }
     // Only sites that have backups; the tiles above still count the sites without one.
     return out.filter((g) => g.backups.length).map((g) => {
@@ -89,7 +89,7 @@
       return {
         ...g,
         count: done.length,
-        size: done.reduce((n, b) => n + b.db_size + b.files_size, 0),
+        size: g.gone ? done.reduce((n, b) => n + (b.format === 2 ? b.new_bytes : b.db_size + b.files_size), 0) : g.stored || 0,
         last_at: done.reduce((t, b) => Math.max(t, b.created_at), 0),
         running: g.backups.filter((b) => b.status === 'running').length,
         failed: g.backups.filter((b) => b.status === 'failed').length
@@ -103,7 +103,7 @@
     { key: 'name', label: tr('common.site'), strong: true, custom: true },
     { key: 'group_name', label: tr('common.site_group'), filter: tr('backups.all_groups') },
     { key: 'count', label: tr('site_backups.many'), num: true, sort: (r) => r.count },
-    { key: 'size', label: tr('backups.size'), num: true, text: (r) => (r.size ? fmtSize(r.size) : '–'), sort: (r) => r.size },
+    { key: 'size', label: tr('backups.stored'), num: true, text: (r) => (r.size ? fmtSize(r.size) : '–'), sort: (r) => r.size },
     { key: 'last_at', label: tr('backups.newest'), custom: true, text: (r) => (r.last_at ? fmtAgo(r.last_at) : '–'), sort: (r) => r.last_at },
     { key: 'scheduled', label: tr('backups.schedule'), text: (r) => (r.gone ? '–' : r.scheduled ? tr('common.on') : tr('common.off')) },
     { key: 'allowed', label: tr('backups.right'), custom: true, text: (r) => (r.allowed ? tr('common.yes') : tr('common.no')), filter: tr('backups.all_rights') },

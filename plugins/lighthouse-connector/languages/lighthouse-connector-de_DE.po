@@ -68,15 +68,15 @@ msgstr "%s per PHP kommt nicht an; etwas Vorgelagertes entfernt ihn."
 msgid "%s sent by PHP is missing on cached pages."
 msgstr "%s per PHP fehlt auf zwischengespeicherten Seiten."
 
-#: includes/class-lhc-headers.php:832
+#: includes/class-lhc-headers.php:834
 msgid "1 day"
 msgstr "1 Tag"
 
-#: includes/class-lhc-headers.php:834
+#: includes/class-lhc-headers.php:836
 msgid "1 year"
 msgstr "1 Jahr"
 
-#: includes/class-lhc-headers.php:833
+#: includes/class-lhc-headers.php:835
 msgid "6 months"
 msgstr "6 Monate"
 
@@ -359,7 +359,7 @@ msgstr "Autor braucht einen bereits freigegebenen Kommentar"
 msgid "Author pages stay reachable at their address."
 msgstr "Autorenseiten bleiben über ihre Adresse erreichbar."
 
-#: includes/class-lhc-admin.php:1222 includes/class-lhc-headers.php:845
+#: includes/class-lhc-admin.php:1222 includes/class-lhc-headers.php:847
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -446,6 +446,10 @@ msgstr "Kommentare auf mehrere Seiten verteilen"
 msgid "Browser storage"
 msgstr "Browser-Speicher"
 
+#: includes/class-lhc-headers.php:766
+msgid "Browsers keep to the declared file type and do not guess one themselves, so an uploaded file is not run as a script."
+msgstr "Browser halten sich an den angegebenen Dateityp und raten ihn nicht selbst – so wird eine hochgeladene Datei nicht als Skript ausgeführt."
+
 #: includes/class-lhc-headers.php:737
 msgid "Browsers then reach the site only over HTTPS. Only for sites that are served over HTTPS for good."
 msgstr "Browser rufen die Seite dann nur noch über HTTPS auf. Nur für Seiten, die dauerhaft über HTTPS laufen."
@@ -507,7 +511,7 @@ msgstr "Änderungen direkt auf der Seite"
 msgid "Changes to the permissions"
 msgstr "Änderung der Rechte"
 
-#: includes/class-lhc-admin.php:1740 includes/class-lhc-headers.php:816 includes/class-lhc-headers.php:819
+#: includes/class-lhc-admin.php:1740 includes/class-lhc-headers.php:818 includes/class-lhc-headers.php:821
 msgid "Check again"
 msgstr "Erneut prüfen"
 
@@ -980,7 +984,7 @@ msgstr "Dauerhaft, höchstens %1$d Einträge (Einstellung: %2$s)."
 msgid "For good, at most %1$d entries per connection (setting: %2$s)."
 msgstr "Dauerhaft, höchstens %1$d Einträge je Verbindung (Einstellung: %2$s)."
 
-#: includes/class-lhc-headers.php:776
+#: includes/class-lhc-headers.php:777
 msgid "Frames allowed"
 msgstr "Frames erlaubt"
 
@@ -1425,7 +1429,7 @@ msgstr "Menüs haben höchstens acht Ebenen."
 msgid "Message"
 msgstr "Meldung"
 
-#: includes/class-lhc-headers.php:803
+#: includes/class-lhc-headers.php:805
 msgid "Method"
 msgstr "Methode"
 
@@ -1482,7 +1486,7 @@ msgstr "Namespaces"
 msgid "Navigation moved to the trash."
 msgstr "Navigation in den Papierkorb verschoben."
 
-#: includes/class-lhc-headers.php:781
+#: includes/class-lhc-headers.php:782
 msgid "Never (DENY)"
 msgstr "Nie (DENY)"
 
@@ -1772,7 +1776,7 @@ msgstr "Nur eine verbundene Instanz kann Hauptinstanz sein."
 msgid "Only accounts with these roles"
 msgstr "Nur Konten mit diesen Rollen"
 
-#: includes/class-lhc-headers.php:780
+#: includes/class-lhc-headers.php:781
 msgid "Only by the site itself (SAMEORIGIN)"
 msgstr "Nur durch die Seite selbst (SAMEORIGIN)"
 
@@ -1864,9 +1868,13 @@ msgstr "Herkunft"
 msgid "Other"
 msgstr "Sonstiges"
 
-#: includes/class-lhc-headers.php:772
+#: includes/class-lhc-headers.php:773
 msgid "Other sites may no longer show the site in a frame."
 msgstr "Fremde Seiten dürfen die Seite nicht mehr in einem Frame zeigen."
+
+#: includes/class-lhc-headers.php:794
+msgid "Other sites reached through a link learn only the domain, not the full address with path and parameters."
+msgstr "Andere Seiten, die über einen Link aufgerufen werden, erfahren nur die Domain, nicht die vollständige Adresse mit Pfad und Parametern."
 
 #: includes/class-lhc-privacy.php:415
 msgid "Outside the connector"
@@ -2564,7 +2572,7 @@ msgstr "Eigenständige Anwendung"
 msgid "Standard output (container log)"
 msgstr "Standardausgabe (Container-Log)"
 
-#: includes/class-lhc-admin.php:1292 includes/class-lhc-admin.php:1330 includes/class-lhc-headers.php:810
+#: includes/class-lhc-admin.php:1292 includes/class-lhc-admin.php:1330 includes/class-lhc-headers.php:812
 msgid "State"
 msgstr "Stand"
 
@@ -2616,7 +2624,7 @@ msgstr "Ausgeschaltet"
 msgid "Switches of the connector and results of the security check"
 msgstr "Schalter des Connectors und Ergebnisse der Sicherheitsprüfung"
 
-#: includes/class-lhc-headers.php:799
+#: includes/class-lhc-headers.php:801
 msgid "Switches off camera, microphone, location, payment and USB for the site and everything it embeds. Not with maps that show the own location or with payment buttons."
 msgstr "Sperrt Kamera, Mikrofon, Standort, Zahlung und USB für die Seite und alles Eingebettete. Nicht bei Karten mit eigenem Standort oder Bezahl-Schaltflächen."
 
@@ -3838,6 +3846,10 @@ msgstr "Besucheradresse"
 #: includes/class-lhc-privacy.php:408
 msgid "Visitors and users of the site"
 msgstr "Besucher und Benutzer der Seite"
+
+#: includes/class-lhc-harden.php:44
+msgid "Visitors no longer read user names at /wp-json/wp/v2/users. Author names on posts stay visible."
+msgstr "Besucher lesen unter /wp-json/wp/v2/users keine Benutzernamen mehr aus. Autorennamen an Beiträgen bleiben sichtbar."
 
 #: includes/class-lhc-installer.php:968
 msgid "WARNING: The previous version could not be restored. The site must be checked."

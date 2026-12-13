@@ -12,6 +12,8 @@
   import BackupDownload from '../../components/BackupDownload.svelte';
   import BackupSettingsDialog from '../../components/BackupSettingsDialog.svelte';
   import RestorePluginInfo from '../../components/RestorePluginInfo.svelte';
+  import BackupBadges from '../../components/BackupBadges.svelte';
+  import { checkBackup, checkable } from '../../lib/backups.js';
 
   let { site } = $props();
   let backups = $state(null);
@@ -35,16 +37,20 @@
     backups = null;
     load();
     window.addEventListener('lh-jobs', load);
-    return () => window.removeEventListener('lh-jobs', load);
+    window.addEventListener('lh-backups', load);
+    return () => {
+      window.removeEventListener('lh-jobs', load);
+      window.removeEventListener('lh-backups', load);
+    };
   });
 
   const states = { ok: tr('site_backups.state_ok'), running: tr('site_backups.state_running'), failed: tr('site_backups.state_failed') };
-  const kinds = { ok: 'ok', running: 'busy', failed: 'error' };
   const columns = [
     { key: 'created_at', label: tr('common.time'), text: (r) => fmtDate(r.created_at), sort: (r) => r.created_at, strong: true },
     { key: 'status', label: tr('common.status'), custom: true, text: (r) => states[r.status] || r.status },
     { key: 'db_size', label: tr('site_backups.database'), text: (r) => (r.db_size ? tr('site_backups.database_info', { size: fmtSize(r.db_size), tables: r.tables }) : ''), sort: (r) => r.db_size },
     { key: 'files_size', label: tr('site_backups.files'), text: (r) => (r.files_size ? tr('site_backups.files_info', { size: fmtSize(r.files_size), files: r.files }) : ''), sort: (r) => r.files_size },
+    { key: 'new_bytes', label: tr('site_backups.new'), num: true, text: (r) => (r.format === 2 && r.status === 'ok' ? fmtSize(r.new_bytes) : '–'), sort: (r) => r.new_bytes },
     { key: 'site_name', label: tr('site_backups.source'), text: (r) => (r.origin === 'upload' ? r.site_name + ' · ' + tr('site_backups.uploaded') : r.site_name) },
     { key: 'created_by', label: tr('common.by') }
   ];
@@ -53,6 +59,17 @@
     try {
       const all = await get('/api/backup-settings');
       settingsRow = all.sites.find((r) => r.site_id === site.id) || null;
+    } catch (err) {
+      fail(err);
+    }
+  }
+
+  async function check(row) {
+    try {
+      await checkBackup(row);
+      toast(tr('site_backups.check_started'));
+      notes = null;
+      load();
     } catch (err) {
       fail(err);
     }
@@ -80,10 +97,10 @@
       <button class="btn primary" type="button" id="sb-start" disabled={(backups || []).some((b) => b.status === 'running')} onclick={() => startJob({ action: 'backup.create', site_ids: [site.id] })}>{tr('site_backups.start')}</button>
     {/snippet}
     {#snippet cell(row)}
-      <span class="badge {kinds[row.status] || ''}">{states[row.status] || row.status}</span>{#if row.encrypted} <span class="badge" data-encrypted>{tr('backup_settings.encrypted')}</span>{/if}
+      <BackupBadges {row} />
     {/snippet}
     {#snippet actions(row)}
-      {#if row.status === 'ok'}
+      {#if row.status === 'ok' && !row.damaged}
         {#if row.db_size || row.files_size}<button class="btn small" type="button" data-backup-download={row.id} onclick={() => (downloading = row)}>{tr('site_backups.download_choose')}</button>{/if}
         {#if row.db_size && row.files_size && row.site_prefix}<button class="btn small" type="button" data-backup-restore={row.id} onclick={() => (restoring = row)}>{tr('site_backups.restore')}</button>{/if}
       {/if}
@@ -117,14 +134,24 @@
     <div class="form" id="sb-detail">
       <dl class="facts">
         <dt>{tr('common.status')}</dt>
-        <dd><span class="badge {kinds[notes.status] || ''}">{states[notes.status] || notes.status}</span></dd>
+        <dd><BackupBadges row={notes} /></dd>
         {#if notes.db_size}
           <dt>{tr('site_backups.database')}</dt>
-          <dd>{tr('site_backups.database_info', { size: fmtSize(notes.db_size), tables: notes.tables })}<br /><span class="mono muted">SHA-256 {notes.db_sha256}</span></dd>
+          <dd>{tr('site_backups.database_info', { size: fmtSize(notes.db_size), tables: notes.tables })}<br /><span class="mono muted" title={notes.format === 2 ? tr('site_backups.digest') : ''}>SHA-256 {notes.db_sha256}</span></dd>
         {/if}
         {#if notes.files_size}
           <dt>{tr('site_backups.files')}</dt>
-          <dd>{tr('site_backups.files_info', { size: fmtSize(notes.files_size), files: notes.files })}<br /><span class="mono muted">SHA-256 {notes.files_sha256}</span></dd>
+          <dd>{tr('site_backups.files_info', { size: fmtSize(notes.files_size), files: notes.files })}<br /><span class="mono muted" title={notes.format === 2 ? tr('site_backups.digest') : ''}>SHA-256 {notes.files_sha256}</span></dd>
+        {/if}
+        {#if notes.format === 2 && notes.status === 'ok'}
+          {#if notes.origin !== 'upload'}
+            <dt>{tr('site_backups.sent')}</dt>
+            <dd id="sb-detail-sent">{fmtSize(notes.sent_bytes)}</dd>
+          {/if}
+          <dt>{tr('site_backups.new')}</dt>
+          <dd id="sb-detail-new">{fmtSize(notes.new_bytes)}</dd>
+          <dt>{tr('site_backups.checked')}</dt>
+          <dd id="sb-detail-checked">{notes.checked_at ? fmtDate(notes.checked_at) : tr('site_backups.never_checked')}</dd>
         {/if}
         {#if notes.left_out}
           <dt>{tr('site_backups.left_out')}</dt>
@@ -134,6 +161,7 @@
       {#if notes.notes}<pre class="note-body">{notes.notes}</pre>{/if}
     </div>
     {#snippet footer()}
+      {#if notes.status === 'ok' && notes.format === 2}<button class="btn" type="button" id="sb-detail-check" disabled={!checkable(notes)} onclick={() => check(notes)}>{tr('site_backups.check')}</button>{/if}
       <button class="btn primary" type="button" onclick={() => (notes = null)}>{tr('common.close')}</button>
     {/snippet}
   </Dialog>

@@ -306,12 +306,21 @@
       {#if 'protected' in report}
         <dt>{tr('site_page.connector_protection')}</dt>
         <dd>
-          {report.protected ? (report.unlocked_until ? tr('site_page.deactivation_allowed_until', { fmtDate: fmtDate(report.unlocked_until) }) : tr('site_page.deactivation_locked')) : tr('common.off')}
+          {report.protected ? (report.unlocked_until ? tr('site_page.deactivation_allowed_until', { fmtDate: fmtDate(report.unlocked_until) }) : tr('site_page.locked')) : tr('site_page.allowed')}
           {#if isAdmin() && !site.remote_id && site.status === 'paired' && !secondary}
             <div class="dd-actions">
               <button class="btn small" type="button" id="site-protection-toggle" disabled={busy} onclick={() => setProtection(!report.protected)}>{report.protected ? tr('site_page.protection_switch_off') : tr('site_page.protect_from_deactivation')}</button>
               {#if report.protected}<button class="btn small" type="button" id="site-unlock-code" onclick={makeUnlockCode}>{tr('site_page.create_release_code')}</button>{/if}
             </div>
+          {/if}
+        </dd>
+      {/if}
+      {#if 'settings_locked' in report}
+        <dt>{tr('site_page.settings_in_wp')}</dt>
+        <dd id="site-settings-lock">
+          {report.settings_locked ? tr('site_page.locked') : tr('site_page.changeable')}
+          {#if isAdmin() && !site.remote_id && site.status === 'paired' && !secondary}
+            <div class="dd-actions"><button class="btn small" type="button" id="site-settings-lock-edit" onclick={() => go(`sites/${encodeURIComponent(site.id)}/settings?plugin=lighthouse-connector&tab=access&field=settings_locked&n=${Date.now()}`)}>{tr('common.change')}</button></div>
           {/if}
         </dd>
       {/if}

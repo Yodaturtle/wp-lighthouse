@@ -26,6 +26,7 @@ class LHC_Backup {
 	const PART_BYTES = 33554432;
 	const PART_FILES = 2000;
 	const CHUNK      = 786432;
+	const LIST_PAGE  = 2000;
 
 	/**
 	 * Files that are compressed already; they are stored as they are.
@@ -66,6 +67,17 @@ class LHC_Backup {
 		// Should the folder lie under the web address, nothing in it is handed out.
 		file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		file_put_contents( $dir . '/.htaccess', "Require all denied\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		// An incremental backup leaves out the tables whose check Lighthouse names, lists its files
+		// first and sends only the ones Lighthouse asks for.
+		$incremental = ! empty( $args['incremental'] );
+		$known       = array();
+		if ( $incremental && isset( $args['known'] ) && is_array( $args['known'] ) ) {
+			foreach ( $args['known'] as $table => $check ) {
+				if ( is_string( $table ) && is_string( $check ) && '' !== $check && strlen( $table ) <= 200 && strlen( $check ) <= 200 ) {
+					$known[ $table ] = $check;
+				}
+			}
+		}
 		$state = array(
 			'id'       => strtolower( wp_generate_password( 16, false, false ) ),
 			'slot'     => LHC_State::slot(),
@@ -90,6 +102,16 @@ class LHC_Backup {
 			'taken'    => 0,
 			'left_out' => 0,
 			'log'      => array(),
+			'inc'      => $incremental,
+			'known'    => $known,
+			'order'    => array(),
+			'head'     => false,
+			'tail'     => false,
+			'check'    => '',
+			'listed'   => false,
+			'page'     => array( 0, 0 ),
+			'line'     => 0,
+			'range'    => 0,
 		);
 		self::save( $state );
 		$out = self::status( $state );
@@ -111,8 +133,16 @@ class LHC_Backup {
 		if ( $state['part'] || 'done' === $state['phase'] ) {
 			return self::status( $state );
 		}
+		if ( ! empty( $state['inc'] ) && 'files' === $state['phase'] && $state['list_pos'] >= 0 && ! $state['listed'] ) {
+			// The list waits to be read and answered.
+			return self::status( $state );
+		}
 		$state['expires'] = time() + self::TTL;
-		$state            = 'db' === $state['phase'] ? self::step_database( $state ) : self::step_files( $state );
+		if ( 'db' === $state['phase'] ) {
+			$state = empty( $state['inc'] ) ? self::step_database( $state ) : self::step_tables( $state );
+		} else {
+			$state = self::step_files( $state );
+		}
 		if ( is_wp_error( $state ) ) {
 			self::clear();
 			return $state;
@@ -169,6 +199,103 @@ class LHC_Backup {
 		wp_delete_file( $state['part']['path'] );
 		$state['part'] = null;
 		++$state['n'];
+		self::save( $state );
+		return self::told( $state );
+	}
+
+	/**
+	 * One page of the list of files of an incremental backup: path, size, modification time and
+	 * mode of each file, from a line on.
+	 *
+	 * @param array $args from.
+	 * @return array|WP_Error
+	 */
+	public static function listing( array $args ) {
+		$state = self::load();
+		if ( is_wp_error( $state ) ) {
+			return $state;
+		}
+		$from = isset( $args['from'] ) ? (int) $args['from'] : -1;
+		if ( empty( $state['inc'] ) || $state['list_pos'] < 0 || $state['listed'] || $from < 0 || $from > $state['total'] ) {
+			return new WP_Error( 'lhc_args', __( 'The command is incomplete.', 'lighthouse-connector' ) );
+		}
+		// phpcs:disable WordPress.WP.AlternativeFunctions -- the list is read line by line.
+		$in = fopen( $state['dir'] . '/files.list', 'rb' );
+		if ( ! $in ) {
+			return new WP_Error( 'lhc_tmp', __( 'No temporary file could be created.', 'lighthouse-connector' ) );
+		}
+		// The page after the one before goes on where that one ended; any other line is counted to.
+		$line = 0;
+		if ( (int) $state['page'][0] === $from ) {
+			fseek( $in, (int) $state['page'][1] );
+			$line = $from;
+		}
+		while ( $line < $from && false !== fgets( $in ) ) {
+			++$line;
+		}
+		$entries = array();
+		$taken   = 0;
+		while ( $taken < self::LIST_PAGE ) {
+			$raw = fgets( $in );
+			if ( false === $raw ) {
+				break;
+			}
+			$parts = explode( "\t", rtrim( $raw, "\n" ), 4 );
+			if ( 4 !== count( $parts ) ) {
+				$parts = array( 0, 0, 0, '' );
+			}
+			$entries[] = array( $parts[3], (int) $parts[0], (int) $parts[1], (int) $parts[2] );
+			++$taken;
+		}
+		$state['page'] = array( $from + count( $entries ), ftell( $in ) );
+		fclose( $in );
+		// phpcs:enable
+		self::save( $state );
+		$next = $from + count( $entries );
+		return array(
+			'entries' => $entries,
+			'next'    => $next >= $state['total'] ? -1 : $next,
+			'quiet'   => true,
+		);
+	}
+
+	/**
+	 * The files of the list an incremental backup sends, as ranges of lines; the others are
+	 * left out because Lighthouse holds them already.
+	 *
+	 * @param array $args ranges.
+	 * @return array|WP_Error
+	 */
+	public static function want( array $args ) {
+		$state = self::load();
+		if ( is_wp_error( $state ) ) {
+			return $state;
+		}
+		if ( empty( $state['inc'] ) || $state['list_pos'] < 0 || $state['listed'] || ! isset( $args['ranges'] ) || ! is_array( $args['ranges'] ) ) {
+			return new WP_Error( 'lhc_args', __( 'The command is incomplete.', 'lighthouse-connector' ) );
+		}
+		$ranges = array();
+		$last   = 0;
+		foreach ( $args['ranges'] as $range ) {
+			if ( ! is_array( $range ) || 2 !== count( $range ) ) {
+				return new WP_Error( 'lhc_args', __( 'The command is incomplete.', 'lighthouse-connector' ) );
+			}
+			$from = (int) $range[0];
+			$to   = (int) $range[1];
+			if ( $from < $last || $to <= $from || $to > $state['total'] ) {
+				return new WP_Error( 'lhc_args', __( 'The command is incomplete.', 'lighthouse-connector' ) );
+			}
+			$ranges[] = array( $from, $to );
+			$last     = $to;
+		}
+		file_put_contents( $state['dir'] . '/want.json', wp_json_encode( $ranges ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$state['listed']   = true;
+		$state['list_pos'] = 0;
+		$state['line']     = 0;
+		$state['range']    = 0;
+		if ( ! $ranges ) {
+			$state['phase'] = 'done';
+		}
 		self::save( $state );
 		return self::told( $state );
 	}
@@ -345,6 +472,174 @@ class LHC_Backup {
 	}
 
 	/**
+	 * The next part of the database of an incremental backup: the head, one table or a piece of
+	 * one, or the tail. Every part holds SQL of one of them only. A table whose check is the one
+	 * Lighthouse knows is not dumped; the order of all pieces is noted for Lighthouse.
+	 *
+	 * @param array $state Backup.
+	 * @return array|WP_Error
+	 */
+	private static function step_tables( array $state ) {
+		global $wpdb;
+		if ( null === $state['tables'] ) {
+			$live            = LHC_Staging::live_tables();
+			$state['tables'] = $live['tables'];
+			$state['views']  = (int) $live['views'];
+		}
+		$file = $state['dir'] . '/part.sql';
+		$out  = fopen( $file, 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+		if ( ! $out ) {
+			return new WP_Error( 'lhc_tmp', __( 'No temporary file could be created.', 'lighthouse-connector' ) );
+		}
+		$bytes  = 0;
+		$write  = function ( $text ) use ( $out, &$bytes ) {
+			$bytes += strlen( $text );
+			fwrite( $out, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+		};
+		$finish = function ( $state, $table, $end, $check ) use ( $out, $file ) {
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			$part = $state['dir'] . '/part-' . $state['n'] . '.zip';
+			$zip  = new ZipArchive();
+			if ( true !== $zip->open( $part, ZipArchive::CREATE | ZipArchive::OVERWRITE ) || ! $zip->addFile( $file, 'part.sql' ) || ! $zip->close() ) {
+				return new WP_Error( 'lhc_tmp', __( 'The archive could not be written.', 'lighthouse-connector' ) );
+			}
+			wp_delete_file( $file );
+			$state['part']          = self::part( $state, $part, 'db', false );
+			$state['part']['table'] = $table;
+			$state['part']['end']   = (bool) $end;
+			$state['part']['check'] = (string) $check;
+			return $state;
+		};
+		if ( ! $state['head'] ) {
+			$write( '-- ' . home_url() . "\n-- " . gmdate( 'Y-m-d H:i:s' ) . " UTC\n-- WordPress " . get_bloginfo( 'version' ) . ', table prefix ' . $wpdb->prefix . ', ' . $wpdb->db_server_info() . "\n\n" );
+			$write( 'SET NAMES ' . ( $wpdb->charset ? preg_replace( '/[^a-z0-9_]/i', '', $wpdb->charset ) : 'utf8mb4' ) . ";\nSET FOREIGN_KEY_CHECKS=0;\nSET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET time_zone='+00:00';\n\n" );
+			$state['head']    = true;
+			$state['order'][] = array(
+				'n'    => '#head',
+				'c'    => '',
+				'same' => false,
+			);
+			return $finish( $state, '#head', true, '' );
+		}
+		$start = microtime( true );
+		$count = count( $state['tables'] );
+		while ( $state['t'] < $count && $bytes < self::SQL_BYTES && microtime( true ) - $start < self::BUDGET ) {
+			$table = $state['tables'][ $state['t'] ];
+			$name  = '`' . str_replace( '`', '``', $table ) . '`';
+			if ( ! $state['opened'] ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the name of a table of this database.
+				$create = $wpdb->get_row( 'SHOW CREATE TABLE ' . $name, ARRAY_N );
+				if ( ! $create || empty( $create[1] ) ) {
+					/* translators: %s: name of a table */
+					$state['log'][] = sprintf( __( 'Table %s could not be read and is missing.', 'lighthouse-connector' ), $table );
+					++$state['t'];
+					continue;
+				}
+				$check = self::table_check( $table, (string) $create[1] );
+				if ( '' !== $check && isset( $state['known'][ $table ] ) && $state['known'][ $table ] === $check ) {
+					$state['order'][] = array(
+						'n'    => $table,
+						'c'    => $check,
+						'same' => true,
+					);
+					++$state['t'];
+					continue;
+				}
+				$write( '-- ' . $table . "\nDROP TABLE IF EXISTS " . $name . ";\n" . $create[1] . ";\n\n" );
+				$state['opened']  = true;
+				$state['last']    = null;
+				$state['offset']  = 0;
+				$state['check']   = $check;
+				$state['order'][] = array(
+					'n'    => $table,
+					'c'    => $check,
+					'same' => false,
+				);
+			}
+			$key   = LHC_Staging::row_key( $table );
+			$limit = LHC_Staging::rows_per_read( $table );
+			$where = '';
+			$order = '';
+			if ( $key ) {
+				$columns = '`' . implode( '`,`', array_map( 'esc_sql', $key ) ) . '`';
+				$order   = ' ORDER BY ' . $columns;
+				if ( is_array( $state['last'] ) ) {
+					$where = ' WHERE (' . $columns . ') > (' . implode( ',', array_map( array( __CLASS__, 'quoted' ), $state['last'] ) ) . ')';
+				}
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- names of this database, values quoted by this class.
+			$rows = $wpdb->get_results( 'SELECT * FROM ' . $name . $where . $order . ' LIMIT ' . ( $key ? '' : (int) $state['offset'] . ',' ) . (int) $limit, ARRAY_A );
+			if ( ! $rows ) {
+				$write( "\n" );
+				++$state['t'];
+				$state['opened'] = false;
+				return $finish( $state, $table, true, $state['check'] );
+			}
+			$types    = self::column_types( $table );
+			$computed = LHC_Staging::computed_columns( $table );
+			$fields   = array_values( array_diff( array_keys( $rows[0] ), $computed ) );
+			$values   = array();
+			foreach ( $rows as $row ) {
+				$cells = array();
+				foreach ( $fields as $field ) {
+					$cells[] = self::value( $row[ $field ], isset( $types[ $field ] ) ? $types[ $field ] : '' );
+				}
+				$values[] = '(' . implode( ',', $cells ) . ')';
+			}
+			$write( 'INSERT INTO ' . $name . ' (`' . implode( '`,`', array_map( 'esc_sql', $fields ) ) . "`) VALUES\n" . implode( ",\n", $values ) . ";\n" );
+			$state['rows']   += count( $rows );
+			$state['offset'] += count( $rows );
+			if ( $key ) {
+				$end           = end( $rows );
+				$state['last'] = array();
+				foreach ( $key as $column ) {
+					$state['last'][] = $end[ $column ];
+				}
+			}
+		}
+		if ( $bytes > 0 ) {
+			// A table that goes on in the next part.
+			return $finish( $state, $state['tables'][ $state['t'] ], false, $state['check'] );
+		}
+		if ( $state['t'] < $count ) {
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			wp_delete_file( $file );
+			return $state;
+		}
+		$write( self::views_and_triggers() . "SET FOREIGN_KEY_CHECKS=1;\n" );
+		$state['tail']    = true;
+		$state['order'][] = array(
+			'n'    => '#tail',
+			'c'    => '',
+			'same' => false,
+		);
+		$state['phase']   = $state['files'] ? 'files' : 'done';
+		return $finish( $state, '#tail', true, '' );
+	}
+
+	/**
+	 * What tells whether a table changed: its checksum, rows and next id as the database names
+	 * them, and its definition. Empty when the database gives no checksum; the table is then
+	 * always dumped.
+	 *
+	 * @param string $table  Table.
+	 * @param string $create Its definition.
+	 * @return string
+	 */
+	private static function table_check( $table, $create ) {
+		global $wpdb;
+		$name = '`' . str_replace( '`', '``', $table ) . '`';
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- the name of a table of this database.
+		$sum = $wpdb->get_row( 'CHECKSUM TABLE ' . $name, ARRAY_N );
+		if ( ! $sum || ! isset( $sum[1] ) || null === $sum[1] || '' === (string) $sum[1] ) {
+			return '';
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- the name of a table of this database.
+		$rows = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $name );
+		return (string) $sum[1] . ':' . $rows . ':' . substr( hash( 'sha256', preg_replace( '/ AUTO_INCREMENT=\d+/', '', $create ) ), 0, 24 );
+	}
+
+	/**
 	 * Lists the files once, then packs the next of them into a part.
 	 *
 	 * @param array $state Backup.
@@ -378,7 +673,11 @@ class LHC_Backup {
 						continue 2;
 					}
 				}
-				fwrite( $out, $rel . "\n" );
+				if ( empty( $state['inc'] ) ) {
+					fwrite( $out, $rel . "\n" );
+				} else {
+					fwrite( $out, (int) $item->getSize() . "\t" . (int) $item->getMTime() . "\t" . ( (int) $item->getPerms() & 0777 ) . "\t" . $rel . "\n" );
+				}
 				++$state['total'];
 			}
 			fclose( $out );
@@ -387,10 +686,16 @@ class LHC_Backup {
 		}
 		$in = fopen( $list, 'rb' );
 		fseek( $in, $state['list_pos'] );
-		$part  = $state['dir'] . '/part-' . $state['n'] . '.zip';
-		$zip   = new ZipArchive();
-		$bytes = 0;
-		$added = 0;
+		$ranges = array();
+		if ( ! empty( $state['inc'] ) ) {
+			$ranges = json_decode( (string) file_get_contents( $state['dir'] . '/want.json' ), true );
+			$ranges = is_array( $ranges ) ? $ranges : array();
+		}
+		$wanted = count( $ranges );
+		$part   = $state['dir'] . '/part-' . $state['n'] . '.zip';
+		$zip    = new ZipArchive();
+		$bytes  = 0;
+		$added  = 0;
 		if ( ! $in || true !== $zip->open( $part, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
 			return new WP_Error( 'lhc_tmp', __( 'The archive could not be written.', 'lighthouse-connector' ) );
 		}
@@ -399,7 +704,23 @@ class LHC_Backup {
 			if ( false === $line ) {
 				break;
 			}
-			$rel  = rtrim( $line, "\n" );
+			$rel = rtrim( $line, "\n" );
+			if ( ! empty( $state['inc'] ) ) {
+				// Only the lines Lighthouse asked for.
+				$number = $state['line'];
+				++$state['line'];
+				while ( $state['range'] < $wanted && $number >= (int) $ranges[ $state['range'] ][1] ) {
+					++$state['range'];
+				}
+				if ( $state['range'] >= $wanted ) {
+					break;
+				}
+				if ( $number < (int) $ranges[ $state['range'] ][0] ) {
+					continue;
+				}
+				$fields = explode( "\t", $rel, 4 );
+				$rel    = 4 === count( $fields ) ? $fields[3] : '';
+			}
 			$full = $root . '/' . $rel;
 			if ( '' === $rel || ! is_file( $full ) || ! is_readable( $full ) || is_link( $full ) ) {
 				// Gone or locked since the list was taken.
@@ -418,7 +739,7 @@ class LHC_Backup {
 			++$added;
 		}
 		$state['list_pos'] = ftell( $in );
-		$finished          = feof( $in ) || false === fgets( $in );
+		$finished          = feof( $in ) || false === fgets( $in ) || ( ! empty( $state['inc'] ) && $state['range'] >= $wanted );
 		fclose( $in );
 		// phpcs:enable
 		if ( 0 === $added ) {
@@ -582,8 +903,14 @@ class LHC_Backup {
 		if ( $part ) {
 			unset( $part['path'] );
 		}
+		$status = $part ? 'part' : ( 'done' === $state['phase'] ? 'done' : 'working' );
+		if ( ! $part && ! empty( $state['inc'] ) && 'files' === $state['phase'] && $state['list_pos'] >= 0 && empty( $state['listed'] ) ) {
+			$status = 'list';
+		}
 		return array(
-			'status'   => $part ? 'part' : ( 'done' === $state['phase'] ? 'done' : 'working' ),
+			'status'   => $status,
+			'count'    => (int) $state['total'],
+			'db_order' => isset( $state['order'] ) ? array_values( $state['order'] ) : array(),
 			'phase'    => $state['phase'],
 			'part'     => $part,
 			'tables'   => is_array( $state['tables'] ) ? count( $state['tables'] ) : 0,

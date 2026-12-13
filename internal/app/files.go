@@ -98,7 +98,7 @@ func SitePath(path string) (string, error) {
 var CodeCommands = map[string]bool{
 	"files.list": true, "files.read": true, "files.write": true, "files.delete": true, "files.mkdir": true,
 	"pack.start": true, "pack.read": true, "pack.end": true,
-	"backup.start": true, "backup.step": true, "backup.read": true, "backup.done": true, "backup.cancel": true,
+	"backup.start": true, "backup.step": true, "backup.read": true, "backup.done": true, "backup.cancel": true, "backup.list": true, "backup.want": true,
 }
 
 // CodeCommandAllowed tells whether such a command may go to a site from here.

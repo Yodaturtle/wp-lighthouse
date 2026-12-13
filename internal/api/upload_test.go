@@ -83,8 +83,8 @@ func TestUploadBackupFromElsewhere(t *testing.T) {
 	h.must("POST", "/api/jobs", map[string]any{"action": "backup.create", "site_ids": []string{sourceID}}, &job)
 	h.waitJob(job.ID)
 	made, _ := h.app.Store.Backups(sourceID)
-	db, _ := os.ReadFile(h.app.BackupPath(made[0], "database.zip"))
-	files, _ := os.ReadFile(h.app.BackupPath(made[0], "files.zip"))
+	db := archiveOf(t, h, made[0], "database.zip")
+	files := archiveOf(t, h, made[0], "files.zip")
 	// Both archives carry the manifest.
 	for _, data := range [][]byte{db, files} {
 		zr, _ := zip.NewReader(bytes.NewReader(data), int64(len(data)))
