@@ -8,11 +8,11 @@
 
   const tabs = $derived([
     { name: 'jobs', label: tr('common.history') },
-    ...(canManageAny() ? [{ name: 'site-activity', label: tr('activity.tab_sites') }] : []),
+    ...(canManageAny() ? [{ name: 'site-activity', label: tr('activity.tab_sites') }, { name: 'activity-rules', label: tr('activity.tab_rules') }] : []),
     { name: 'notifications', label: tr('notifications.title') },
     ...(isAdmin() ? [{ name: 'audit', label: tr('common.log') }] : [])
   ]);
-  const HINTS = { audit: 'activity_tabs.audit_hint', notifications: 'activity_tabs.notifications_hint', 'site-activity': 'activity_tabs.sites_hint' };
+  const HINTS = { audit: 'activity_tabs.audit_hint', notifications: 'activity_tabs.notifications_hint', 'site-activity': 'activity_tabs.sites_hint', 'activity-rules': 'activity_tabs.rules_hint' };
 </script>
 
 <div class="page-head">

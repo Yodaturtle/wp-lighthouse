@@ -393,7 +393,8 @@ class LHC_Navigation {
 			if ( 'custom' === $kind ) {
 				$raw          = isset( $item['url'] ) ? trim( (string) $item['url'] ) : '';
 				$entry['url'] = esc_url_raw( $raw, array( 'http', 'https', 'mailto', 'tel' ) );
-				if ( '' === $raw || ( '' === $entry['url'] && '#' !== $raw ) ) {
+				// An empty address gives an entry that cannot be clicked.
+				if ( '' !== $raw && '' === $entry['url'] && '#' !== $raw ) {
 					return new WP_Error( 'lhc_invalid', __( 'A custom link needs an address starting with http, https, mailto or tel, a path or #.', 'lighthouse-connector' ) );
 				}
 				if ( '#' === $raw ) {
@@ -752,6 +753,9 @@ class LHC_Navigation {
 				$attrs['kind'] = 'custom';
 				$attrs['url']  = $node['url'];
 				unset( $attrs['id'], $attrs['type'] );
+				if ( '' === $node['url'] ) {
+					unset( $attrs['url'] );
+				}
 			} else {
 				$attrs['kind'] = 'post_type' === $node['kind'] ? 'post-type' : 'taxonomy';
 				$attrs['type'] = 'post_tag' === $node['object'] ? 'tag' : $node['object'];

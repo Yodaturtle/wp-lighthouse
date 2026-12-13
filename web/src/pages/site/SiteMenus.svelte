@@ -156,7 +156,7 @@
     found = Object.fromEntries((res.results || []).map((r) => [String(r.id), r]));
     return (res.results || []).map((r) => ({ value: String(r.id), label: r.title, hint: r.url }));
   };
-  const entryValid = $derived(!!entry && (entry.kind === 'custom' ? !!entry.url.trim() && !!entry.title.trim() : !!entry.object_id));
+  const entryValid = $derived(!!entry && (entry.kind === 'custom' ? !!entry.title.trim() : !!entry.object_id));
   function keepEntry(e) {
     e.preventDefault();
     const pick = found[entry.object_id];
@@ -182,7 +182,7 @@
   const columns = [
     { key: 'label', label: tr('site_menus.entry'), wide: true, sortable: false, custom: true, text: (r) => r.node.label || r.node.title || '' },
     { key: 'kind', label: tr('site_menus.kind'), sortable: false, text: (r) => kindLabel(r.node) },
-    { key: 'link', label: tr('site_menus.target'), sortable: false, text: (r) => r.node.link || r.node.block || '' }
+    { key: 'link', label: tr('site_menus.target'), sortable: false, text: (r) => r.node.link || r.node.block || (r.node.kind === 'custom' ? tr('site_menus.no_link') : '') }
   ];
 </script>
 
@@ -294,7 +294,7 @@
       {#if entry.kind === 'custom'}
         <div class="form-row">
           <label for="me-url">{tr('site_menus.address')}</label>
-          <input class="field mono" id="me-url" maxlength="2000" required placeholder="https://" bind:value={entry.url} />
+          <input class="field mono" id="me-url" maxlength="2000" placeholder={tr('site_menus.no_link')} bind:value={entry.url} />
         </div>
       {:else}
         {#key entryKind}

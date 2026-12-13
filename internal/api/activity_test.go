@@ -3,6 +3,7 @@ package api_test
 import (
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -239,10 +240,54 @@ func TestActivityLog(t *testing.T) {
 	if all.Total != 0 || len(all.Sites) != 0 {
 		t.Fatalf("reader sees activity: %+v", all)
 	}
-	manager := h.asOIDCUser("manager", auth.Grants{All: auth.LevelManage})
-	if status, _ := manager.call("GET", "/api/activity/rules", nil, nil); status != http.StatusForbidden {
-		t.Fatalf("rules for a manager: %d", status)
+	if status, _ := reader.call("GET", "/api/activity/rules", nil, nil); status != http.StatusForbidden {
+		t.Fatalf("rules for a reader: %d", status)
 	}
+	// Whoever manages a group maintains the rules of the group, and only those.
+	manager := h.asOIDCUser("manager", auth.Grants{Groups: map[int64]int{1: auth.LevelManage}})
+	var mine struct {
+		Rules []struct {
+			ID      int64 `json:"id"`
+			GroupID int64 `json:"group_id"`
+		} `json:"rules"`
+		Central bool `json:"central"`
+		Groups  []struct {
+			ID int64 `json:"id"`
+		} `json:"groups"`
+		Sites []struct {
+			ID string `json:"id"`
+		} `json:"sites"`
+	}
+	manager.must("GET", "/api/activity/rules", nil, &mine)
+	if len(mine.Rules) != 0 || mine.Central || len(mine.Groups) != 1 || mine.Groups[0].ID != 1 || len(mine.Sites) != 1 || mine.Sites[0].ID != id {
+		t.Fatalf("rules for a group manager: %+v", mine)
+	}
+	if status, _ := manager.call("POST", "/api/activity/rules", map[string]any{"name": "x", "enabled": true, "scope": "all", "delivery": "bell", "group_id": 1}, nil); status != http.StatusBadRequest {
+		t.Fatalf("a group rule for all sites: %d", status)
+	}
+	if status, _ := manager.call("POST", "/api/activity/rules", map[string]any{"name": "x", "enabled": true, "scope": "groups", "groups": []int64{1}, "delivery": "bell"}, nil); status != http.StatusForbidden {
+		t.Fatalf("a central rule by a group manager: %d", status)
+	}
+	if status, _ := manager.call("PUT", "/api/activity/rules/"+itoa(rule.ID), map[string]any{"name": "x", "enabled": true, "scope": "groups", "groups": []int64{1}, "delivery": "bell", "group_id": 1}, nil); status != http.StatusNotFound {
+		t.Fatalf("a group manager changed a central rule: %d", status)
+	}
+	if status, _ := manager.call("DELETE", "/api/activity/rules/"+itoa(rule.ID), nil, nil); status != http.StatusNotFound {
+		t.Fatalf("a group manager removed a central rule: %d", status)
+	}
+	var own struct {
+		ID      int64 `json:"id"`
+		GroupID int64 `json:"group_id"`
+	}
+	manager.must("POST", "/api/activity/rules", map[string]any{"name": "Verein", "enabled": true, "scope": "sites", "sites": []string{id}, "delivery": "bell", "group_id": 1}, &own)
+	manager.must("GET", "/api/activity/rules", nil, &mine)
+	if own.GroupID != 1 || len(mine.Rules) != 1 || mine.Rules[0].ID != own.ID {
+		t.Fatalf("own group rule: %+v %+v", own, mine)
+	}
+	h.must("GET", "/api/activity/rules", nil, &rules)
+	if len(rules.Rules) != 3 {
+		t.Fatalf("the administrator sees all rules: %d", len(rules.Rules))
+	}
+	manager.must("DELETE", "/api/activity/rules/"+itoa(own.ID), nil, nil)
 	manager.must("GET", "/api/sites/"+id+"/activity", nil, &page)
 	if page.Total != 9 {
 		t.Fatalf("manager: %d", page.Total)
@@ -329,6 +374,54 @@ func TestActivityThroughACoupledInstance(t *testing.T) {
 		t.Fatalf("diff through the owner: %+v", diff)
 	}
 	priv.must("POST", base+"/fetch", map[string]any{}, &fetched)
+
+	// A rule of the embedding instance notifies about the copied site: the first look notes where
+	// the log stands, what comes after it turns into notifications.
+	var coupling struct {
+		Remotes []struct {
+			ID int64 `json:"id"`
+		} `json:"remotes"`
+	}
+	priv.must("GET", "/api/coupling", nil, &coupling)
+	remotes := coupling.Remotes
+	priv.must("POST", "/api/activity/rules", map[string]any{"name": "Partner", "enabled": true, "scope": "all", "cats": []string{"content"}, "delivery": "bell"}, nil)
+	sync := func() {
+		priv.must("POST", "/api/coupling/remotes/"+itoa(remotes[len(remotes)-1].ID)+"/sync", map[string]any{}, nil)
+	}
+	notes := func() []string {
+		var list struct {
+			Items []struct {
+				Subject string `json:"subject"`
+			} `json:"items"`
+		}
+		priv.must("GET", "/api/notifications", nil, &list)
+		out := []string{}
+		for _, n := range list.Items {
+			out = append(out, n.Subject)
+		}
+		return out
+	}
+	sync()
+	if got := notes(); slices.ContainsFunc(got, func(s string) bool { return strings.Contains(s, "Start") }) {
+		t.Fatalf("the first look notified about the past: %v", got)
+	}
+	f.mu.Lock()
+	f.activity = append(f.activity, map[string]any{"id": int64(3), "t": now, "kind": "post_updated", "cat": "content", "actor": "max", "via": "web", "object": "Kontakt", "data": map[string]any{"type": "Seite", "fields": []string{"title"}}},
+		map[string]any{"id": int64(4), "t": now, "kind": "login", "cat": "login", "actor": "max", "via": "web", "object": "max", "data": map[string]any{}})
+	f.mu.Unlock()
+	owner.must("POST", "/api/sites/"+ownID+"/activity/fetch", map[string]any{}, &fetched)
+	sync()
+	sync()
+	got := notes()
+	count := 0
+	for _, s := range got {
+		if strings.Contains(s, "Kontakt") {
+			count++
+		}
+	}
+	if count != 1 || slices.ContainsFunc(got, func(s string) bool { return strings.Contains(s, "angemeldet") }) {
+		t.Fatalf("notifications about the copied site: %v", got)
+	}
 	// The own list of all sites holds only the own sites.
 	var all struct {
 		Total int `json:"total"`

@@ -46,6 +46,102 @@ class LHC_Security {
 	const MAX_TIME  = 20;
 
 	/**
+	 * User meta with the time of the last sign-in of an account.
+	 */
+	const LAST_LOGIN = 'lhc_last_login';
+
+	/**
+	 * Option with the time from which sign-ins are noted.
+	 */
+	const LOGIN_SINCE = 'lhc_login_since';
+
+	/**
+	 * Days without a sign-in after which an account that may write counts as unused.
+	 */
+	const STALE_DAYS = 180;
+
+	/**
+	 * Notes sign-ins from now on.
+	 */
+	public static function init() {
+		if ( ! get_option( self::LOGIN_SINCE ) ) {
+			update_option( self::LOGIN_SINCE, time(), true );
+		}
+		add_action( 'wp_login', array( __CLASS__, 'note_login' ), 10, 2 );
+	}
+
+	/**
+	 * Notes when an account signed in.
+	 *
+	 * @param string  $login Login name.
+	 * @param WP_User $user  Account.
+	 */
+	public static function note_login( $login, $user ) {
+		if ( $user instanceof WP_User ) {
+			update_user_meta( $user->ID, self::LAST_LOGIN, time() );
+		}
+	}
+
+	/**
+	 * Accounts that may write content and have not signed in for STALE_DAYS days, counted from
+	 * when sign-ins are noted or from when the account was created. Null while sign-ins have not
+	 * been noted for that long.
+	 *
+	 * @return array{days:int,count:int,list:string[]}|null
+	 */
+	public static function stale_accounts() {
+		$since = (int) get_option( self::LOGIN_SINCE, 0 );
+		$limit = time() - self::STALE_DAYS * DAY_IN_SECONDS;
+		if ( $since <= 0 || $since > $limit ) {
+			return null;
+		}
+		$users = get_users(
+			array(
+				'capability' => 'edit_posts',
+				'exclude'    => LHC_Tech_User::ids(),
+				'number'     => 2000,
+				'fields'     => array( 'ID', 'user_login', 'user_registered' ),
+			)
+		);
+		$list  = array();
+		foreach ( $users as $user ) {
+			$last       = (int) get_user_meta( (int) $user->ID, self::LAST_LOGIN, true );
+			$registered = (int) strtotime( $user->user_registered . ' UTC' );
+			if ( max( $last, $since, $registered ) < $limit ) {
+				$list[] = (string) $user->user_login;
+			}
+		}
+		sort( $list );
+		return array(
+			'days'  => self::STALE_DAYS,
+			'count' => count( $list ),
+			'list'  => array_slice( $list, 0, self::LIST_SIZE ),
+		);
+	}
+
+	/**
+	 * The drop-ins in wp-content: files WordPress loads before any plugin.
+	 *
+	 * @return array<int,array{path:string,owner:string,size:int,modified:int}>
+	 */
+	public static function dropins() {
+		if ( ! function_exists( 'get_dropins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$out = array();
+		foreach ( get_dropins() as $file => $data ) {
+			$path  = WP_CONTENT_DIR . '/' . $file;
+			$out[] = array(
+				'path'     => (string) $file,
+				'owner'    => isset( $data['Name'] ) ? (string) $data['Name'] : '',
+				'size'     => is_file( $path ) ? (int) filesize( $path ) : 0,
+				'modified' => is_file( $path ) ? (int) filemtime( $path ) : 0,
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Yes/no facts. Every value is a boolean, older Lighthouse versions rely on that.
 	 *
 	 * @return array<string,bool>
@@ -81,7 +177,20 @@ class LHC_Security {
 			// What a look from outside would have to ask for like an attacker, seen from inside.
 			'debug_log_public'   => self::debug_log_public(),
 			'dir_listing'        => self::dir_listing(),
-		) + self::ai_fact();
+			'dropins'            => (bool) self::dropins(),
+			'pingbacks'          => 'open' === get_option( 'default_ping_status' ) && ! LHC_Harden::is_on( 'pingbacks' ),
+		) + self::ai_fact() + self::stale_fact();
+	}
+
+	/**
+	 * Whether accounts that may write have not signed in for a long time; known once sign-ins have
+	 * been noted for that long.
+	 *
+	 * @return array<string,bool>
+	 */
+	private static function stale_fact() {
+		$stale = self::stale_accounts();
+		return null === $stale ? array() : array( 'stale_accounts' => $stale['count'] > 0 );
 	}
 
 	/**
@@ -286,6 +395,8 @@ class LHC_Security {
 			'exposed_files' => self::exposed_files(),
 			'uploads_url'   => isset( $uploads['baseurl'] ) ? (string) $uploads['baseurl'] : '',
 			'ai_connectors' => self::ai_connectors(),
+			'dropins'       => self::dropins(),
+			'stale'         => self::stale_accounts(),
 		);
 	}
 

@@ -1,7 +1,6 @@
 package app
 
 import (
-	"fmt"
 	"lighthouse/internal/lang"
 	"strings"
 	"time"
@@ -376,7 +375,39 @@ func evaluateSecurity(in secInput) (findings []Finding, passed []string) {
 		check("cert_expiring", left < CertWarnDays*24*time.Hour, lang.Ref("checks.valid_until", lang.Params{"date": lang.Date(time.Unix(in.site.CertExpiresAt, 0))}))
 	}
 	if info != nil {
-		check("many_admins", info.AdminCount > 3, fmt.Sprintf("%d Administratoren", info.AdminCount))
+		check("many_admins", info.AdminCount > 3, lang.Ref("checks.admin_count", lang.Params{"count": info.AdminCount}))
+	}
+	if v, ok := fact("stale_accounts"); ok {
+		detail := ""
+		if info != nil && info.Stale != nil {
+			names := make([]string, 0, len(info.Stale.List))
+			for _, n := range info.Stale.List {
+				names = append(names, reportText(n, 60))
+			}
+			detail = lang.Ref("checks.stale_accounts_detail", lang.Params{"days": info.Stale.Days, "list": listNames(names, info.Stale.Count)})
+		}
+		check("stale_accounts", v, detail)
+	}
+	if v, ok := fact("dropins"); ok {
+		var names []string
+		var list []FindingFile
+		if v && info != nil {
+			for _, d := range info.Dropins {
+				if len(names) >= 20 {
+					break
+				}
+				path := reportText(d.Path, 80)
+				if path == "" {
+					continue
+				}
+				names = append(names, path)
+				list = append(list, FindingFile{Path: path, Size: d.Size, Modified: d.Modified, Owner: reportText(d.Owner, 120)})
+			}
+		}
+		files("dropins", names, len(names), list, "@checks.method_dropins", "")
+	}
+	if v, ok := fact("pingbacks"); ok {
+		check("pingbacks", v, "")
 	}
 	{
 		var inactive []string

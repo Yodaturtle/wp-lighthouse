@@ -180,6 +180,9 @@ func (a *App) syncRemote(ctx context.Context, ri store.RemoteInstance, onlyRemot
 	}
 	a.Store.SetRemoteSync(ri.ID, info.InstanceID, info.Name, info.Version, "")
 	a.Store.SetRemotePackages(ri.ID, info.Packages)
+	if onlyRemoteSiteID == "" && ri.UseSites && info.grantsSites() {
+		a.remoteActivity(ctx, ri)
+	}
 	return nil
 }
 

@@ -33,6 +33,8 @@ func TestRuleMatches(t *testing.T) {
 		{"failed for the account", store.ActivityRule{Enabled: true, Scope: "all", UsersMode: "only", Users: []string{"erika"}}, failed, true},
 		{"lighthouse", store.ActivityRule{Enabled: true, Scope: "all", SkipLighthouse: true}, store.Activity{Cat: "content", Via: "lighthouse"}, false},
 		{"gap", store.ActivityRule{Enabled: true, Scope: "all"}, store.Activity{Kind: "gap", Cat: "system"}, false},
+		{"own group", store.ActivityRule{Enabled: true, Scope: "sites", Sites: []string{"s1"}, GroupID: 1}, e, true},
+		{"moved to another group", store.ActivityRule{Enabled: true, Scope: "sites", Sites: []string{"s1"}, GroupID: 2}, e, false},
 	}
 	for _, c := range cases {
 		if got := RuleMatches(c.r, c.e, 1); got != c.want {
@@ -145,5 +147,61 @@ func TestActivityDigest(t *testing.T) {
 	a.activityDigestTick()
 	if len(mails()) != 1 {
 		t.Fatalf("empty summary sent: %d", len(mails()))
+	}
+}
+
+// A rule of a group covers only sites of the group; without own recipients its mail goes to the
+// recipients of the group, not to the general ones.
+func TestGroupRule(t *testing.T) {
+	dir := t.TempDir()
+	st, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	cfg := &config.Config{DataDir: dir, KeyDir: dir + "/keys", AllowInsecure: true}
+	ring, err := keys.LoadOrCreate(cfg.KeyDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := New(cfg, st, ring, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lang.SetDefault("de")
+	club, _ := st.CreateGroup("Verein")
+	other, _ := st.CreateGroup("Andere")
+	st.SetGroupNotify(club, "verein@example.org")
+	st.SetSetting("mail_to", "admin@example.org")
+	for _, si := range []store.Site{{ID: "c1", Name: "Vereinsseite", URL: "https://club.example.org", GroupID: club, Channel: "stable"}, {ID: "o1", Name: "Fremde Seite", URL: "https://other.example.org", GroupID: other, Channel: "stable"}} {
+		if err := st.CreateSite(si); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, bad := range []ActivityRuleInput{
+		{Name: "x", Enabled: true, Scope: "all", Delivery: "now", GroupID: club},
+		{Name: "x", Enabled: true, Scope: "groups", Groups: []int64{other}, Delivery: "now", GroupID: club},
+		{Name: "x", Enabled: true, Scope: "sites", Sites: []string{"o1"}, Delivery: "now", GroupID: club},
+	} {
+		if _, err := a.SaveActivityRule(0, bad, "anna", ""); err == nil {
+			t.Fatalf("accepted: %+v", bad)
+		}
+	}
+	day := time.Date(2026, 12, 14, 6, 0, 0, 0, time.Local)
+	now := day
+	a.SetClock(func() time.Time { return now })
+	r, err := a.SaveActivityRule(0, ActivityRuleInput{Name: "Verein täglich", Enabled: true, Scope: "groups", Groups: []int64{club}, Delivery: "daily", Hour: 7, GroupID: club}, "anna", "")
+	if err != nil || r.GroupID != club {
+		t.Fatalf("group rule: %+v %v", r, err)
+	}
+	st.AddActivity([]store.Activity{
+		{SiteID: "c1", SiteName: "Vereinsseite", Seq: 1, TS: day.Unix(), Kind: "login", Cat: "login", Actor: "erika", Data: data(map[string]any{})},
+		{SiteID: "o1", SiteName: "Fremde Seite", Seq: 1, TS: day.Unix(), Kind: "login", Cat: "login", Actor: "max", Data: data(map[string]any{})},
+	})
+	now = day.Add(90 * time.Minute)
+	a.activityDigestTick()
+	list, _ := st.MailLog(0, "", 100)
+	if len(list) != 1 || list[0].To != "verein@example.org" || !strings.Contains(list[0].Subject, "1 Eintrag") {
+		t.Fatalf("summary of the group: %+v", list)
 	}
 }

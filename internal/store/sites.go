@@ -382,6 +382,8 @@ func (s *Store) DeleteSite(id string) error {
 		s.db.Exec(`DELETE FROM update_ignores WHERE site_id=?`, id)
 		s.db.Exec(`DELETE FROM hidden_items WHERE kind='site' AND ref=?`, id)
 		s.db.Exec(`DELETE FROM site_backup_settings WHERE site_id=?`, id)
+		s.db.Exec(`DELETE FROM site_activity_state WHERE site_id=?`, id)
+		s.db.Exec(`DELETE FROM activity_rule_remote WHERE site_id=?`, id)
 	}
 	return err
 }

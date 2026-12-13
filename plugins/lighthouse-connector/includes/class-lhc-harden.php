@@ -22,7 +22,7 @@ class LHC_Harden {
 	/**
 	 * The names of the switches; switches() adds labels and notes.
 	 */
-	const KEYS = array( 'file_editor', 'xmlrpc', 'rest_users', 'author_pages', 'app_passwords', 'uploads_php', 'ai' );
+	const KEYS = array( 'file_editor', 'xmlrpc', 'rest_users', 'author_pages', 'app_passwords', 'uploads_php', 'ai', 'pingbacks' );
 
 	/**
 	 * The switches with their labels and notes.
@@ -58,6 +58,10 @@ class LHC_Harden {
 			'ai'            => array(
 				'label' => __( 'Switch off the AI functions of WordPress', 'lighthouse-connector' ),
 				'help'  => __( 'From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay.', 'lighthouse-connector' ),
+			),
+			'pingbacks'     => array(
+				'label' => __( 'Switch off pingbacks and trackbacks', 'lighthouse-connector' ),
+				'help'  => __( 'Posts no longer take notifications of links from other sites and send none. Stored comments stay.', 'lighthouse-connector' ),
 			),
 		);
 	}
@@ -177,6 +181,12 @@ class LHC_Harden {
 		if ( in_array( 'app_passwords', $on, true ) ) {
 			add_filter( 'wp_is_application_passwords_available', '__return_false' );
 		}
+		if ( in_array( 'pingbacks', $on, true ) ) {
+			add_filter( 'pings_open', '__return_false', PHP_INT_MAX );
+			add_filter( 'xmlrpc_methods', array( __CLASS__, 'drop_pingback_methods' ) );
+			add_filter( 'wp_headers', array( __CLASS__, 'drop_pingback_header' ) );
+			add_action( 'pre_ping', array( __CLASS__, 'drop_pings' ) );
+		}
 		if ( in_array( 'ai', $on, true ) ) {
 			// Last in line, so that no other code can turn the AI support of WordPress on again.
 			add_filter( 'wp_supports_ai', '__return_false', PHP_INT_MAX );
@@ -203,6 +213,26 @@ class LHC_Harden {
 	public static function drop_pingback_header( $headers ) {
 		unset( $headers['X-Pingback'] );
 		return $headers;
+	}
+
+	/**
+	 * Takes the pingback methods out of XML-RPC.
+	 *
+	 * @param array $methods Methods.
+	 * @return array
+	 */
+	public static function drop_pingback_methods( $methods ) {
+		unset( $methods['pingback.ping'], $methods['pingback.extensions.getPingbacks'] );
+		return $methods;
+	}
+
+	/**
+	 * Sends no pingbacks to the sites a post links to.
+	 *
+	 * @param array $links Addresses to notify.
+	 */
+	public static function drop_pings( &$links ) {
+		$links = array();
 	}
 
 	/**

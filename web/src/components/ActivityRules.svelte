@@ -15,17 +15,19 @@
   let cats = $state([]);
   let groups = $state([]);
   let sites = $state([]);
+  let central = $state(false);
   let edit = $state(null);
   let busy = $state(false);
 
   async function load() {
     try {
-      const [res, g, s] = await Promise.all([get('/api/activity/rules'), get('/api/groups'), get('/api/sites')]);
+      const res = await get('/api/activity/rules');
       rules = res.rules || [];
       actors = res.actors || [];
       cats = res.cats || [];
-      groups = g || [];
-      sites = (Array.isArray(s) ? s : s.sites || []).filter((x) => !x.remote_id);
+      groups = res.groups || [];
+      sites = res.sites || [];
+      central = !!res.central;
     } catch (err) {
       rules = rules || [];
       fail(err);
@@ -38,6 +40,12 @@
     { value: 'groups', label: tr('activity.scope_groups') },
     { value: 'sites', label: tr('activity.scope_sites') }
   ];
+  const groupScopes = [
+    { value: 'groups', label: tr('activity.scope_group') },
+    { value: 'sites', label: tr('activity.scope_sites') }
+  ];
+  const groupName = (id) => groups.find((g) => g.id === id)?.name || '#' + id;
+  const owners = $derived([...(central ? [{ value: '0', label: tr('activity.owner_central') }] : []), ...groups.map((g) => ({ value: String(g.id), label: g.name })).sort((a, b) => a.label.localeCompare(b.label, locale))]);
   const userModes = [
     { value: 'only', label: tr('activity.users_only') },
     { value: 'except', label: tr('activity.users_except') }
@@ -49,12 +57,17 @@
   ];
   const hours = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: tr('activity.hour', { hour: String(h).padStart(2, '0') }) }));
   const groupItems = $derived(groups.map((g) => ({ value: String(g.id), label: g.name })).sort((a, b) => a.label.localeCompare(b.label, locale)));
-  const siteItems = $derived(sites.map((s) => ({ value: s.id, label: s.name, hint: s.group_name || '' })).sort((a, b) => a.label.localeCompare(b.label, locale)));
+  const siteItems = $derived(
+    sites
+      .filter((s) => !edit?.group_id || s.group_id === edit.group_id)
+      .map((s) => ({ value: s.id, label: s.name, hint: groupName(s.group_id) }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale))
+  );
   const actorItems = $derived(actors.map((a) => ({ value: a, label: a })));
 
   const catText = (r) => (r.cats.length ? r.cats.map((c) => tr('activity.cat_' + c)).join(', ') : tr('activity.all_cats'));
   const scopeText = (r) => {
-    if (r.scope === 'groups') return r.groups.map((id) => groups.find((g) => g.id === id)?.name || '#' + id).join(', ');
+    if (r.scope === 'groups') return r.groups.map(groupName).join(', ');
     if (r.scope === 'sites') return r.sites.length === 1 ? sites.find((s) => s.id === r.sites[0])?.name || r.sites[0] : tr('activity.n_sites', { count: r.sites.length });
     return tr('activity.scope_all');
   };
@@ -63,6 +76,7 @@
 
   const columns = [
     { key: 'name', label: tr('common.name'), strong: true, text: (r) => r.name || tr('activity.rule_default') },
+    { key: 'owner', label: tr('activity.owner'), text: (r) => (r.group_id ? groupName(r.group_id) : tr('activity.owner_central')) },
     { key: 'scope', label: tr('common.sites'), text: scopeText },
     { key: 'cats', label: tr('activity.col_cat'), text: catText },
     { key: 'users', label: tr('activity.col_actor'), text: userText },
@@ -71,7 +85,12 @@
   ];
 
   function create() {
-    edit = { id: 0, name: '', enabled: true, scope: 'all', groups: [], sites: [], cats: [], users_mode: '', users: [], skip_lighthouse: true, delivery: 'now', hour: 7, recipients: '', byUsers: false, ownRecipients: false };
+    const owner = central ? 0 : Number(owners[0]?.value || 0);
+    edit = { id: 0, name: '', enabled: true, group_id: owner, scope: owner ? 'groups' : 'all', groups: owner ? [owner] : [], sites: [], cats: [], users_mode: '', users: [], skip_lighthouse: true, delivery: 'now', hour: 7, recipients: '', byUsers: false, ownRecipients: false };
+  }
+  function setOwner(v) {
+    const owner = Number(v);
+    edit = { ...edit, group_id: owner, scope: owner ? 'groups' : edit.scope, groups: owner ? [owner] : [], sites: owner ? edit.sites.filter((id) => sites.find((s) => s.id === id)?.group_id === owner) : edit.sites };
   }
   function open(r) {
     edit = { ...r, name: r.name || tr('activity.rule_default'), groups: [...r.groups], sites: [...r.sites], cats: [...r.cats], users: [...r.users], byUsers: !!r.users_mode, ownRecipients: !!r.recipients };
@@ -84,7 +103,7 @@
     e.preventDefault();
     busy = true;
     const body = {
-      name: edit.name, enabled: edit.enabled, scope: edit.scope, groups: edit.groups.map(Number), sites: edit.sites, cats: edit.cats,
+      name: edit.name, enabled: edit.enabled, group_id: edit.group_id, scope: edit.scope, groups: edit.group_id ? [edit.group_id] : edit.groups.map(Number), sites: edit.sites, cats: edit.cats,
       users_mode: edit.byUsers ? edit.users_mode || 'only' : '', users: edit.byUsers ? edit.users : [], skip_lighthouse: edit.skip_lighthouse,
       delivery: edit.delivery, hour: Number(edit.hour), recipients: edit.ownRecipients ? edit.recipients : ''
     };
@@ -134,11 +153,17 @@
         <input class="field" id="ar-name" required maxlength="120" autocomplete="off" bind:value={edit.name} />
       </div>
       <label class="check"><input type="checkbox" id="ar-enabled" bind:checked={edit.enabled} /> {tr('activity.rule_enabled')}</label>
+      {#if owners.length > 1}
+        <div class="form-row">
+          <label for="ar-owner">{tr('activity.owner')}</label>
+          <Combobox id="ar-owner" items={owners} value={String(edit.group_id)} onchange={setOwner} />
+        </div>
+      {/if}
       <div class="form-row">
         <label for="ar-scope">{tr('common.sites')}</label>
-        <Combobox id="ar-scope" items={scopes} bind:value={edit.scope} />
+        <Combobox id="ar-scope" items={edit.group_id ? groupScopes : scopes} bind:value={edit.scope} />
       </div>
-      {#if edit.scope === 'groups'}
+      {#if edit.scope === 'groups' && !edit.group_id}
         <div class="form-row">
           <label for="ar-groups">{tr('activity.scope_groups')}</label>
           <MultiChoice id="ar-groups" value={edit.groups.map(String)} items={groupItems} onchange={(v) => (edit.groups = v)} />

@@ -307,14 +307,16 @@ type ActivityRule struct {
 	DigestAt   int64  `json:"digest_at"`
 	CreatedBy  string `json:"created_by"`
 	CreatedAt  int64  `json:"created_at"`
+	// GroupID is the group the rule belongs to; 0 for a central rule.
+	GroupID int64 `json:"group_id"`
 }
 
-const ruleColumns = `id,name,enabled,scope,groups,sites,cats,users_mode,users,skip_lighthouse,delivery,hour,recipients,digest_from,digest_at,created_by,created_at`
+const ruleColumns = `id,name,enabled,scope,groups,sites,cats,users_mode,users,skip_lighthouse,delivery,hour,recipients,digest_from,digest_at,created_by,created_at,group_id`
 
 func scanRule(sc interface{ Scan(...any) error }) (ActivityRule, error) {
 	var r ActivityRule
 	var groups, sites, cats, users string
-	if err := sc.Scan(&r.ID, &r.Name, &r.Enabled, &r.Scope, &groups, &sites, &cats, &r.UsersMode, &users, &r.SkipLighthouse, &r.Delivery, &r.Hour, &r.Recipients, &r.DigestFrom, &r.DigestAt, &r.CreatedBy, &r.CreatedAt); err != nil {
+	if err := sc.Scan(&r.ID, &r.Name, &r.Enabled, &r.Scope, &groups, &sites, &cats, &r.UsersMode, &users, &r.SkipLighthouse, &r.Delivery, &r.Hour, &r.Recipients, &r.DigestFrom, &r.DigestAt, &r.CreatedBy, &r.CreatedAt, &r.GroupID); err != nil {
 		return r, err
 	}
 	json.Unmarshal([]byte(groups), &r.Groups)
@@ -367,17 +369,17 @@ func jsonText(v any) string {
 // SaveActivityRule creates a rule (id 0) or changes one; it returns the id.
 func (s *Store) SaveActivityRule(r ActivityRule) (int64, error) {
 	if r.ID == 0 {
-		res, err := s.db.Exec(`INSERT INTO activity_rules(name,enabled,scope,groups,sites,cats,users_mode,users,skip_lighthouse,delivery,hour,recipients,digest_from,digest_at,created_by,created_at)
-			VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		res, err := s.db.Exec(`INSERT INTO activity_rules(name,enabled,scope,groups,sites,cats,users_mode,users,skip_lighthouse,delivery,hour,recipients,digest_from,digest_at,created_by,created_at,group_id)
+			VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 			r.Name, r.Enabled, r.Scope, jsonText(r.Groups), jsonText(r.Sites), jsonText(r.Cats), r.UsersMode, jsonText(r.Users), r.SkipLighthouse,
-			r.Delivery, r.Hour, r.Recipients, r.DigestFrom, r.DigestAt, r.CreatedBy, now())
+			r.Delivery, r.Hour, r.Recipients, r.DigestFrom, r.DigestAt, r.CreatedBy, now(), r.GroupID)
 		if err != nil {
 			return 0, err
 		}
 		return res.LastInsertId()
 	}
-	_, err := s.db.Exec(`UPDATE activity_rules SET name=?,enabled=?,scope=?,groups=?,sites=?,cats=?,users_mode=?,users=?,skip_lighthouse=?,delivery=?,hour=?,recipients=? WHERE id=?`,
-		r.Name, r.Enabled, r.Scope, jsonText(r.Groups), jsonText(r.Sites), jsonText(r.Cats), r.UsersMode, jsonText(r.Users), r.SkipLighthouse, r.Delivery, r.Hour, r.Recipients, r.ID)
+	_, err := s.db.Exec(`UPDATE activity_rules SET name=?,enabled=?,scope=?,groups=?,sites=?,cats=?,users_mode=?,users=?,skip_lighthouse=?,delivery=?,hour=?,recipients=?,group_id=? WHERE id=?`,
+		r.Name, r.Enabled, r.Scope, jsonText(r.Groups), jsonText(r.Sites), jsonText(r.Cats), r.UsersMode, jsonText(r.Users), r.SkipLighthouse, r.Delivery, r.Hour, r.Recipients, r.GroupID, r.ID)
 	return r.ID, err
 }
 
@@ -390,5 +392,29 @@ func (s *Store) SetRuleDigest(id, from, at int64) error {
 // DeleteActivityRule removes a rule.
 func (s *Store) DeleteActivityRule(id int64) error {
 	_, err := s.db.Exec(`DELETE FROM activity_rules WHERE id=?`, id)
+	if err == nil {
+		s.db.Exec(`DELETE FROM activity_rule_remote WHERE rule_id=?`, id)
+	}
+	return err
+}
+
+// RuleRemoteSeq tells up to which entry the daily summary of a rule covered a site of a coupled
+// instance; ok is false while it never did.
+func (s *Store) RuleRemoteSeq(ruleID int64, siteID string) (seq int64, ok bool) {
+	err := s.db.QueryRow(`SELECT seq FROM activity_rule_remote WHERE rule_id=? AND site_id=?`, ruleID, siteID).Scan(&seq)
+	return seq, err == nil
+}
+
+// SetRuleRemoteSeq notes up to which entry the daily summary of a rule covered a site of a
+// coupled instance.
+func (s *Store) SetRuleRemoteSeq(ruleID int64, siteID string, seq int64) error {
+	_, err := s.db.Exec(`INSERT INTO activity_rule_remote(rule_id,site_id,seq) VALUES(?,?,?)
+		ON CONFLICT(rule_id,site_id) DO UPDATE SET seq=excluded.seq`, ruleID, siteID, seq)
+	return err
+}
+
+// ResetActivityState forgets how far the activity of a site was fetched.
+func (s *Store) ResetActivityState(siteID string) error {
+	_, err := s.db.Exec(`DELETE FROM site_activity_state WHERE site_id=?`, siteID)
 	return err
 }

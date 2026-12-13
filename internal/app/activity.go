@@ -508,6 +508,10 @@ func RuleMatches(r store.ActivityRule, e store.Activity, groupID int64) bool {
 	if !r.Enabled || e.Kind == "gap" {
 		return false
 	}
+	// A rule of a group covers only the sites in that group, also after a site moved away.
+	if r.GroupID != 0 && groupID != r.GroupID {
+		return false
+	}
 	switch r.Scope {
 	case "groups":
 		if !slices.Contains(r.Groups, groupID) {
@@ -586,7 +590,7 @@ func (a *App) applyActivityRules(site store.Site, fresh []store.Activity) {
 			}
 			n = Note{Event: EventSiteActivity, Level: LevelInfo, Site: &site, At: matched[len(matched)-1].TS,
 				Subject: l.T("activity.note_burst", lang.Params{"count": len(matched), "site": site.Name}),
-				Body:    strings.Join(lines, "\n"), Ref: fmt.Sprintf("actb:%d:%d", r.ID, matched[0].ID)}
+				Body:    strings.Join(lines, "\n"), Ref: fmt.Sprintf("actb:%d:%s", r.ID, activityRef(site, matched[0]))}
 			a.deliverActivity(r, n)
 			continue
 		}
@@ -601,10 +605,19 @@ func (a *App) applyActivityRules(site store.Site, fresh []store.Activity) {
 			}
 			n = Note{Event: EventSiteActivity, Level: level, Site: &site, At: e.TS, Actor: e.Actor,
 				Subject: l.T("activity.note_subject", lang.Params{"site": site.Name, "text": text}),
-				Body:    activityLine(l, e, true), Ref: fmt.Sprintf("act:%d", e.ID)}
+				Body:    activityLine(l, e, true), Ref: "act:" + activityRef(site, e)}
 			a.deliverActivity(r, n)
 		}
 	}
+}
+
+// activityRef names an entry in the reference of a notification: by its number, and for a site
+// of a coupled instance with the site, as the number is the one of the owning instance.
+func activityRef(site store.Site, e store.Activity) string {
+	if site.RemoteID != 0 {
+		return fmt.Sprintf("%s:%d", site.ID, e.ID)
+	}
+	return strconv.FormatInt(e.ID, 10)
 }
 
 // deliverActivity stores a notification of a rule and sends it by mail as the rule says.
@@ -621,10 +634,15 @@ func (a *App) deliverActivity(r store.ActivityRule, n Note) {
 }
 
 // mailRule sends a notification to the recipients of a rule: its own addresses, or the
-// recipients of the notifications with the recipients of the groups.
+// recipients of the notifications with the recipients of the groups; for a rule of a group only
+// the recipients of the groups.
 func (a *App) mailRule(r store.ActivityRule, n Note) {
 	if strings.TrimSpace(r.Recipients) == "" {
-		a.spread(n, a.NotifySettings().To)
+		general := a.NotifySettings().To
+		if r.GroupID != 0 {
+			general = ""
+		}
+		a.spread(n, general)
 		return
 	}
 	to, err := mail.ParseRecipients(r.Recipients)
@@ -673,6 +691,7 @@ func (a *App) sendDigest(r store.ActivityRule, now time.Time) {
 	if len(entries) == activityDigestMax {
 		upto = entries[len(entries)-1].ID
 	}
+	matched = append(matched, a.remoteDigest(r)...)
 	a.Store.SetRuleDigest(r.ID, upto, now.Unix())
 	if len(matched) == 0 {
 		return
@@ -738,6 +757,7 @@ type ActivityRuleInput struct {
 	Delivery       string   `json:"delivery"`
 	Hour           int      `json:"hour"`
 	Recipients     string   `json:"recipients"`
+	GroupID        int64    `json:"group_id"`
 }
 
 // SaveActivityRule creates (id 0) or changes a rule.
@@ -772,6 +792,24 @@ func (a *App) SaveActivityRule(id int64, in ActivityRuleInput, actor, ip string)
 		return r, Invalid("activity.rule_scope_invalid")
 	}
 	r.Scope = in.Scope
+	// A rule of a group covers the whole group or some of its sites.
+	if in.GroupID != 0 {
+		switch r.Scope {
+		case "groups":
+			if len(r.Groups) != 1 || r.Groups[0] != in.GroupID {
+				return r, Invalid("activity.rule_scope_invalid")
+			}
+		case "sites":
+			for _, id := range r.Sites {
+				if site, err := a.Store.Site(id); err != nil || site.GroupID != in.GroupID {
+					return r, Invalid("activity.rule_sites_missing")
+				}
+			}
+		default:
+			return r, Invalid("activity.rule_scope_invalid")
+		}
+	}
+	r.GroupID = in.GroupID
 	r.Cats = []string{}
 	for _, c := range in.Cats {
 		if slices.Contains(ActivityCats, c) && !slices.Contains(r.Cats, c) {
@@ -914,13 +952,21 @@ func ActivityQuery(q url.Values) store.ActivityFilter {
 	if days := num("days"); days > 0 && days <= 3650 {
 		f.Since = time.Now().Add(-time.Duration(days) * 24 * time.Hour).Unix()
 	}
+	// A coupled instance asks for what is new after an entry or a time, oldest first.
+	if after, _ := strconv.ParseInt(q.Get("after"), 10, 64); after > 0 {
+		f.After = after
+	}
+	if since, _ := strconv.ParseInt(q.Get("since"), 10, 64); since > 0 {
+		f.Since = since
+	}
+	f.Oldest = q.Get("oldest") == "1"
 	return f
 }
 
 // activityQueryString writes a filter back as the query of a request.
 func activityQueryString(q url.Values) string {
 	out := url.Values{}
-	for _, k := range []string{"q", "cat", "actor", "days", "limit", "offset"} {
+	for _, k := range []string{"q", "cat", "actor", "days", "limit", "offset", "after", "since", "oldest"} {
 		for _, v := range q[k] {
 			out.Add(k, v)
 		}

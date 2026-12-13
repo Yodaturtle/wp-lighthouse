@@ -76,6 +76,7 @@ class LHC_Privacy {
 			'lhc_headers_backup'               => self::NOT_PERSONAL,
 			'lhc_activity_db'                  => self::NOT_PERSONAL,
 			'lhc_activity_fails'               => 'activity',
+			'lhc_login_since'                  => self::NOT_PERSONAL,
 			// Transients.
 			'_transient_lhc_lt_*'              => 'sign_in',
 			'_transient_lhc_notice_*'          => self::NOT_PERSONAL,
@@ -92,6 +93,7 @@ class LHC_Privacy {
 			// User meta, cookie and table; they are not found in the options and are listed for the record.
 			'usermeta:lhc_tech_user'           => self::NOT_PERSONAL,
 			'usermeta:' . LHC_Admin::MODE_META => 'display',
+			'usermeta:lhc_last_login'          => 'last_login',
 			'cookie:' . LHC_Embed::COOKIE      => 'sign_in',
 			'table:lhc_activity'               => 'activity',
 		);
@@ -354,6 +356,25 @@ class LHC_Privacy {
 				'note'      => LHC_Activity::enabled()
 					? __( 'A connection holds the right “activity”: the activity is noted.', 'lighthouse-connector' )
 					: __( 'No connection holds the right “activity”: nothing is noted.', 'lighthouse-connector' ),
+			),
+			array(
+				'id'        => 'last_login',
+				'title'     => __( 'Last sign-in of accounts', 'lighthouse-connector' ),
+				'type'      => 'accounts',
+				'persons'   => array( __( 'Users of the site who sign in', 'lighthouse-connector' ) ),
+				/* translators: %s: name of the user meta key */
+				'fields'    => array( $field( sprintf( __( 'Time of the last sign-in per account, as user meta “%s”', 'lighthouse-connector' ), LHC_Security::LAST_LOGIN ) ) ),
+				/* translators: %d: number of days */
+				'purpose'   => sprintf( __( 'Finding accounts that may write content and have not signed in for %d days.', 'lighthouse-connector' ), LHC_Security::STALE_DAYS ),
+				'origin'    => array( $term( 'system' ) ),
+				'storage'   => array( $term( 'database', __( 'User meta of the site', 'lighthouse-connector' ) ) ),
+				'retention' => array(
+					'kind' => 'with_object',
+					'text' => __( 'Replaced with every sign-in; until the account is deleted.', 'lighthouse-connector' ),
+				),
+				'deletion'  => $term( 'with_object', __( 'With the account.', 'lighthouse-connector' ) . ' ' . $uninstall ),
+				'access'    => array( $admins ),
+				'transfer'  => $to( __( 'Login names of accounts that may write content and have not signed in for that long; not the times', 'lighthouse-connector' ), __( 'Security finding in Lighthouse.', 'lighthouse-connector' ) ),
 			),
 			array(
 				'id'        => 'sign_in',

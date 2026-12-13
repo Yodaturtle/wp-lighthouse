@@ -968,4 +968,14 @@ CREATE TABLE activity_rules (
 	created_by TEXT NOT NULL DEFAULT '',
 	created_at INTEGER NOT NULL
 );
+`, `
+-- The group a rule belongs to (0: central); its managers maintain it, and it covers only its sites.
+ALTER TABLE activity_rules ADD COLUMN group_id INTEGER NOT NULL DEFAULT 0;
+-- How far the daily summary of a rule covered a site of a coupled instance.
+CREATE TABLE activity_rule_remote (
+	rule_id INTEGER NOT NULL,
+	site_id TEXT NOT NULL,
+	seq INTEGER NOT NULL DEFAULT 0,
+	PRIMARY KEY (rule_id, site_id)
+);
 `}

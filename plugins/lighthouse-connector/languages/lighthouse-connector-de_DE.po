@@ -8,12 +8,12 @@ msgstr ""
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: includes/class-lhc-privacy.php:300 includes/class-lhc-privacy.php:347
+#: includes/class-lhc-privacy.php:302 includes/class-lhc-privacy.php:349
 #, php-format
 msgid "%1$d days, at most %2$d entries (setting: %3$s)."
 msgstr "%1$d Tage, höchstens %2$d Einträge (Einstellung: %3$s)."
 
-#: includes/class-lhc-privacy.php:272
+#: includes/class-lhc-privacy.php:274
 #, php-format
 msgid "%1$d days, at most %2$d entries per connection (setting: %3$s)."
 msgstr "%1$d Tage, höchstens %2$d Einträge je Verbindung (Einstellung: %3$s)."
@@ -109,7 +109,7 @@ msgstr "<p>Plugin aus dem Lighthouse-Repository.</p>"
 msgid "<span>Protected</span>"
 msgstr "<span>Geschützt</span>"
 
-#: includes/class-lhc-privacy.php:209
+#: includes/class-lhc-privacy.php:211
 msgid "A backup of another site, with the right “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile"
 msgstr "Eine Sicherung einer anderen Seite, mit dem Recht „Wiederherstellen“ (auf Anforderung): Ihre Archive liegen in einem temporären Ordner, bis sie über diese Seite entpackt sind; die Verbindung dieser Seite ist dort währenddessen beiseitegelegt"
 
@@ -117,15 +117,15 @@ msgstr "Eine Sicherung einer anderen Seite, mit dem Recht „Wiederherstellen“
 msgid "A capability name may contain lower-case letters, digits, “_” and “-” only (2 to 60)."
 msgstr "Der Name eines Rechts darf nur Kleinbuchstaben, Ziffern, „_“ und „-“ enthalten (2 bis 60)."
 
-#: includes/class-lhc-privacy.php:355
+#: includes/class-lhc-privacy.php:357
 msgid "A connection holds the right “activity”: the activity is noted."
 msgstr "Eine Verbindung hat das Recht „Aktivität“: Die Aktivität wird erfasst."
 
-#: includes/class-lhc-navigation.php:403
+#: includes/class-lhc-navigation.php:404
 msgid "A custom link needs a label."
 msgstr "Ein eigener Link braucht eine Beschriftung."
 
-#: includes/class-lhc-navigation.php:397
+#: includes/class-lhc-navigation.php:398
 msgid "A custom link needs an address starting with http, https, mailto or tel, a path or #."
 msgstr "Ein eigener Link braucht eine Adresse mit http, https, mailto oder tel, einen Pfad oder #."
 
@@ -133,7 +133,7 @@ msgstr "Ein eigener Link braucht eine Adresse mit http, https, mailto oder tel, 
 msgid "A file of this name exists."
 msgstr "Es gibt bereits eine Datei mit diesem Namen."
 
-#: includes/class-lhc-privacy.php:240
+#: includes/class-lhc-privacy.php:242
 msgid "A folder of the same webspace"
 msgstr "Ein Ordner desselben Webspace"
 
@@ -153,7 +153,7 @@ msgstr "Eine weitere Instanz bedient die Seite erst nach der Freigabe in dieser 
 msgid "A label has at most 200 characters."
 msgstr "Eine Beschriftung hat höchstens 200 Zeichen."
 
-#: includes/class-lhc-navigation.php:416
+#: includes/class-lhc-navigation.php:417
 msgid "A menu entry has an unknown kind."
 msgstr "Ein Menüeintrag hat eine unbekannte Art."
 
@@ -161,7 +161,7 @@ msgstr "Ein Menüeintrag hat eine unbekannte Art."
 msgid "A menu entry is not readable."
 msgstr "Ein Menüeintrag ist nicht lesbar."
 
-#: includes/class-lhc-navigation.php:408 includes/class-lhc-navigation.php:413
+#: includes/class-lhc-navigation.php:409 includes/class-lhc-navigation.php:414
 msgid "A menu entry links to content that does not exist."
 msgstr "Ein Menüeintrag verweist auf Inhalt, den es nicht gibt."
 
@@ -169,7 +169,7 @@ msgstr "Ein Menüeintrag verweist auf Inhalt, den es nicht gibt."
 msgid "A menu has at most 500 entries."
 msgstr "Ein Menü hat höchstens 500 Einträge."
 
-#: includes/class-lhc-navigation.php:538
+#: includes/class-lhc-navigation.php:539
 msgid "A menu with this name already exists."
 msgstr "Ein Menü mit diesem Namen gibt es bereits."
 
@@ -193,7 +193,7 @@ msgstr "Eine Rolle mit diesem Schlüssel gibt es bereits."
 msgid "A staging copy already exists. Please delete it first."
 msgstr "Es gibt bereits eine Staging-Kopie. Bitte zuerst löschen."
 
-#: includes/class-lhc-privacy.php:249
+#: includes/class-lhc-privacy.php:251
 msgid "A staging copy exists or is being built."
 msgstr "Eine Staging-Kopie besteht oder wird gerade erstellt."
 
@@ -217,11 +217,11 @@ msgstr "Zugriff"
 msgid "Accounts and roles"
 msgstr "Konten und Rollen"
 
-#: includes/class-lhc-privacy.php:326
+#: includes/class-lhc-privacy.php:328
 msgid "Accounts created, changed or deleted, with old and new e-mail address and name; changes of roles and passwords (not the password)"
 msgstr "Angelegte, geänderte oder gelöschte Konten mit alter und neuer E-Mail-Adresse und Name; Änderungen von Rollen und Passwörtern (nicht das Passwort)"
 
-#: includes/class-lhc-privacy.php:316
+#: includes/class-lhc-privacy.php:318
 msgid "Accounts with failed sign-ins"
 msgstr "Konten mit fehlgeschlagenen Anmeldungen"
 
@@ -237,11 +237,11 @@ msgstr "Aktiviert."
 msgid "Activity"
 msgstr "Aktivität"
 
-#: includes/class-lhc-privacy.php:353
+#: includes/class-lhc-privacy.php:355
 msgid "Activity log and notifications in Lighthouse."
 msgstr "Aktivitätsprotokoll und Benachrichtigungen in Lighthouse."
 
-#: includes/class-lhc-privacy.php:312
+#: includes/class-lhc-privacy.php:314
 msgid "Activity of the site"
 msgstr "Aktivität der Seite"
 
@@ -270,19 +270,19 @@ msgstr "Adressen: Tabelle %1$d von %2$d"
 msgid "Administration email address"
 msgstr "Administrator-E-Mail-Adresse"
 
-#: includes/class-lhc-privacy.php:156
+#: includes/class-lhc-privacy.php:158
 msgid "Administrators of the site"
 msgstr "Administratoren der Seite"
 
-#: includes/class-lhc-privacy.php:286
+#: includes/class-lhc-privacy.php:288
 msgid "Administrators who change plugins, themes or administrator accounts on the site"
 msgstr "Administratoren, die auf der Seite Plugins, Themes oder Administratorkonten ändern"
 
-#: includes/class-lhc-privacy.php:258
+#: includes/class-lhc-privacy.php:260
 msgid "Administrators who change the settings of the connector"
 msgstr "Administratoren, die die Einstellungen des Connectors ändern"
 
-#: includes/class-lhc-privacy.php:443
+#: includes/class-lhc-privacy.php:464
 msgid "Administrators who choose a display mode on the settings page"
 msgstr "Administratoren, die auf der Einstellungsseite eine Darstellung wählen"
 
@@ -310,7 +310,7 @@ msgstr "Pingbacks und Trackbacks erlauben"
 msgid "Also no e-mails of plugins, for a test copy of a site. Plugins that send without WordPress are not covered."
 msgstr "Auch keine E-Mails von Plugins, für eine Testkopie der Seite. Plugins, die ohne WordPress versenden, sind nicht erfasst."
 
-#: includes/class-lhc-privacy.php:278
+#: includes/class-lhc-privacy.php:280
 msgid "Also with the connection when it is removed."
 msgstr "Außerdem mit der Verbindung, wenn sie entfernt wird."
 
@@ -438,7 +438,7 @@ msgstr "Backend-Sitzung in Lighthouse als Lighthouse-Benutzer geöffnet"
 msgid "Backend sign-in"
 msgstr "Backend-Anmeldung"
 
-#: includes/class-lhc-privacy.php:360
+#: includes/class-lhc-privacy.php:381
 msgid "Backend sign-in from Lighthouse"
 msgstr "Backend-Anmeldung aus Lighthouse"
 
@@ -532,11 +532,11 @@ msgstr "Einstellungen nur aus der Hauptinstanz ändern"
 msgid "Changeable only here"
 msgstr "Nur hier änderbar"
 
-#: includes/class-lhc-privacy.php:323
+#: includes/class-lhc-privacy.php:325
 msgid "Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the right “content”)"
 msgstr "Geänderter Text von Inhalten als Vergleich der geänderten Stellen (bleibt auf der Seite, in Lighthouse auf Abruf mit dem Recht „Inhalte“)"
 
-#: includes/class-lhc-privacy.php:283
+#: includes/class-lhc-privacy.php:285
 msgid "Changes made on the site itself"
 msgstr "Änderungen direkt auf der Seite"
 
@@ -561,11 +561,11 @@ msgstr "Schließen nach"
 msgid "Close comments on older posts"
 msgstr "Kommentare zu älteren Beiträgen schließen"
 
-#: includes/class-lhc-privacy.php:262
+#: includes/class-lhc-privacy.php:264
 msgid "Command"
 msgstr "Befehl"
 
-#: includes/class-lhc-privacy.php:401
+#: includes/class-lhc-privacy.php:422
 msgid "Commands waiting to run, with their details"
 msgstr "Wartende Befehle mit ihren Angaben"
 
@@ -597,11 +597,11 @@ msgstr "Verbinden"
 msgid "Connect another instance"
 msgstr "Weitere Instanz verbinden"
 
-#: includes/class-lhc-privacy.php:387
+#: includes/class-lhc-privacy.php:408
 msgid "Connected Lighthouse instances (the notes, for diagnosis)"
 msgstr "Verbundene Lighthouse-Instanzen (die Vermerke, zur Diagnose)"
 
-#: includes/class-lhc-privacy.php:352
+#: includes/class-lhc-privacy.php:354
 msgid "Connected Lighthouse instances with the right “activity”"
 msgstr "Verbundene Lighthouse-Instanzen mit dem Recht „Aktivität“"
 
@@ -631,7 +631,7 @@ msgstr "Verbindung zu „%s“ freigegeben."
 msgid "Connection to “%s” removed."
 msgstr "Verbindung zu „%s“ entfernt."
 
-#: includes/class-lhc-privacy.php:419
+#: includes/class-lhc-privacy.php:440
 msgid "Connections, settings and technical users"
 msgstr "Verbindungen, Einstellungen und technische Benutzer"
 
@@ -639,7 +639,7 @@ msgstr "Verbindungen, Einstellungen und technische Benutzer"
 msgid "Connector"
 msgstr "Connector"
 
-#: includes/class-lhc-privacy.php:204
+#: includes/class-lhc-privacy.php:206
 msgid "Content (on request)"
 msgstr "Inhalte (auf Anforderung)"
 
@@ -651,19 +651,19 @@ msgstr "Inhaltsdaten"
 msgid "Cookie"
 msgstr "Cookie"
 
-#: includes/class-lhc-privacy.php:368
+#: includes/class-lhc-privacy.php:389
 msgid "Cookie “lhc_embed” of a session shown inside Lighthouse (until the browser is closed)"
 msgstr "Cookie „lhc_embed“ einer in Lighthouse angezeigten Sitzung (bis zum Schließen des Browsers)"
 
-#: includes/class-lhc-privacy.php:237
+#: includes/class-lhc-privacy.php:239
 msgid "Copied from the site on request from Lighthouse"
 msgstr "Auf Anforderung aus Lighthouse von der Seite kopiert"
 
-#: includes/class-lhc-privacy.php:427
+#: includes/class-lhc-privacy.php:448
 msgid "Copy of the .htaccess from before the connector last changed it"
 msgstr "Kopie der .htaccess vor der letzten Änderung durch den Connector"
 
-#: includes/class-lhc-privacy.php:234
+#: includes/class-lhc-privacy.php:236
 msgid "Copy of the files of the site"
 msgstr "Kopie der Dateien der Seite"
 
@@ -716,7 +716,7 @@ msgstr "Datenfelder"
 msgid "Data of children possible"
 msgstr "Daten von Kindern möglich"
 
-#: includes/class-lhc-privacy.php:198
+#: includes/class-lhc-privacy.php:200
 msgid "Data of the site passed on to Lighthouse"
 msgstr "An Lighthouse weitergegebene Daten der Seite"
 
@@ -724,7 +724,7 @@ msgstr "An Lighthouse weitergegebene Daten der Seite"
 msgid "Data subjects"
 msgstr "Betroffene Personen"
 
-#: includes/class-lhc-privacy.php:483
+#: includes/class-lhc-privacy.php:504
 msgid "Data the connector itself stores, processes or passes on. WordPress itself and other plugins keep their own reports."
 msgstr "Daten, die der Connector selbst speichert, verarbeitet oder weitergibt. WordPress selbst und andere Plugins führen eigene Berichte."
 
@@ -820,11 +820,11 @@ msgstr "Löschen verhindert"
 msgid "Determined by the operating environment"
 msgstr "Durch die Betriebsumgebung bestimmt"
 
-#: includes/class-lhc-privacy.php:470
+#: includes/class-lhc-privacy.php:491
 msgid "Determined by the operating environment."
 msgstr "Durch die Betriebsumgebung bestimmt."
 
-#: includes/class-lhc-privacy.php:390
+#: includes/class-lhc-privacy.php:411
 msgid "Diagnosis."
 msgstr "Diagnose."
 
@@ -860,7 +860,7 @@ msgstr "Diskussion"
 msgid "Display"
 msgstr "Anzeige"
 
-#: includes/class-lhc-privacy.php:441
+#: includes/class-lhc-privacy.php:462
 msgid "Display mode of the settings page"
 msgstr "Darstellung der Einstellungsseite"
 
@@ -932,7 +932,7 @@ msgstr "Fehler"
 msgid "Every minute (Lighthouse)"
 msgstr "Jede Minute (Lighthouse)"
 
-#: includes/class-lhc-privacy.php:231
+#: includes/class-lhc-privacy.php:233
 msgid "Everybody whose data the site holds"
 msgstr "Alle, deren Daten die Seite enthält"
 
@@ -945,7 +945,7 @@ msgstr "Exakt: %1$d Dateien und %2$d Tabellen entfernt, die nicht in der Sicheru
 msgid "Excerpt"
 msgstr "Textauszug"
 
-#: includes/class-lhc-privacy.php:528
+#: includes/class-lhc-privacy.php:549
 msgid "Export as Markdown"
 msgstr "Als Markdown exportieren"
 
@@ -961,7 +961,7 @@ msgstr "Beitragsbild"
 msgid "File changes are locked on this site."
 msgstr "Dateiänderungen sind auf dieser Seite gesperrt."
 
-#: includes/class-lhc-privacy.php:324
+#: includes/class-lhc-privacy.php:326
 msgid "File name, type and size of uploaded media (not the file)"
 msgstr "Dateiname, Art und Größe hochgeladener Medien (nicht die Datei)"
 
@@ -973,7 +973,7 @@ msgstr "Dateiablage der Anwendung"
 msgid "Files"
 msgstr "Dateien"
 
-#: includes/class-lhc-privacy.php:207
+#: includes/class-lhc-privacy.php:209
 msgid "Files of the WordPress folder, with the right “files” (on request)"
 msgstr "Dateien des WordPress-Ordners, mit dem Recht „Dateien“ (auf Anforderung)"
 
@@ -986,6 +986,11 @@ msgstr "Dateien: %1$d von %2$d"
 #, php-format
 msgid "Files: %s copied"
 msgstr "Dateien: %s kopiert"
+
+#: includes/class-lhc-privacy.php:368
+#, php-format
+msgid "Finding accounts that may write content and have not signed in for %d days."
+msgstr "Konten finden, die Inhalte schreiben dürfen und sich seit %d Tagen nicht angemeldet haben."
 
 #: includes/class-lhc-admin.php:1355
 msgid "Fingerprint"
@@ -1011,16 +1016,16 @@ msgstr "Feste Fristen"
 msgid "Flags"
 msgstr "Kennzeichnungen"
 
-#: includes/class-lhc-privacy.php:206
+#: includes/class-lhc-privacy.php:208
 msgid "Folders of plugins and themes as an archive (on request)"
 msgstr "Ordner von Plugins und Themes als Archiv (auf Anforderung)"
 
-#: includes/class-lhc-privacy.php:302 includes/class-lhc-privacy.php:338
+#: includes/class-lhc-privacy.php:304 includes/class-lhc-privacy.php:340
 #, php-format
 msgid "For good, at most %1$d entries (setting: %2$s)."
 msgstr "Dauerhaft, höchstens %1$d Einträge (Einstellung: %2$s)."
 
-#: includes/class-lhc-privacy.php:274
+#: includes/class-lhc-privacy.php:276
 #, php-format
 msgid "For good, at most %1$d entries per connection (setting: %2$s)."
 msgstr "Dauerhaft, höchstens %1$d Einträge je Verbindung (Einstellung: %2$s)."
@@ -1037,7 +1042,7 @@ msgstr "Freitext"
 msgid "Friday"
 msgstr "Freitag"
 
-#: includes/class-lhc-privacy.php:246
+#: includes/class-lhc-privacy.php:248
 msgid "From Lighthouse."
 msgstr "Aus Lighthouse."
 
@@ -1053,7 +1058,7 @@ msgstr "Lighthouse ruft die Seite ab jetzt direkt auf."
 msgid "From now on the site polls for commands itself."
 msgstr "Die Seite holt Aufträge ab jetzt selbst ab."
 
-#: includes/class-lhc-privacy.php:233
+#: includes/class-lhc-privacy.php:235
 msgid "Full copy of the database, user accounts included"
 msgstr "Vollständige Kopie der Datenbank einschließlich der Benutzerkonten"
 
@@ -1081,7 +1086,7 @@ msgstr "Funktionen der Seite lokal geändert"
 msgid "G – suitable for all audiences"
 msgstr "G – jugendfrei"
 
-#: includes/class-lhc-admin.php:1100 includes/class-lhc-privacy.php:596
+#: includes/class-lhc-admin.php:1100 includes/class-lhc-privacy.php:617
 msgid "GDPR"
 msgstr "DSGVO"
 
@@ -1222,7 +1227,7 @@ msgstr "Ungültige Schlüsselumstellung abgelehnt"
 msgid "Invalid sign-in details."
 msgstr "Ungültige Anmeldedaten."
 
-#: includes/class-lhc-privacy.php:221
+#: includes/class-lhc-privacy.php:223
 msgid "Inventory; on request user accounts, content, media and settings"
 msgstr "Inventar; auf Anforderung Benutzerkonten, Inhalte, Medien und Einstellungen"
 
@@ -1290,6 +1295,10 @@ msgstr "Letzte Seite"
 msgid "Last poll"
 msgstr "Letzter Abruf"
 
+#: includes/class-lhc-privacy.php:362
+msgid "Last sign-in of accounts"
+msgstr "Letzte Anmeldung der Konten"
+
 #: includes/class-lhc-admin.php:1488
 msgid "Last used"
 msgstr "Zuletzt benutzt"
@@ -1354,7 +1363,7 @@ msgstr "Lighthouse hat die Kopplung abgelehnt. Das Kopplungspaket ist ungültig,
 msgid "Lighthouse rejected the request."
 msgstr "Lighthouse hat die Anfrage abgelehnt."
 
-#: includes/class-lhc-privacy.php:154
+#: includes/class-lhc-privacy.php:156
 msgid "Lighthouse → Retention"
 msgstr "Lighthouse → Aufbewahrung"
 
@@ -1374,15 +1383,19 @@ msgstr "Protokoll"
 msgid "Log file"
 msgstr "Logdatei"
 
-#: includes/class-lhc-privacy.php:254
+#: includes/class-lhc-privacy.php:256
 msgid "Log of commands"
 msgstr "Protokoll der Befehle"
 
-#: includes/class-lhc-privacy.php:320
+#: includes/class-lhc-privacy.php:377
+msgid "Login names of accounts that may write content and have not signed in for that long; not the times"
+msgstr "Anmeldenamen der Konten, die Inhalte schreiben dürfen und sich so lange nicht angemeldet haben; nicht die Zeitpunkte"
+
+#: includes/class-lhc-privacy.php:322
 msgid "Login of the account that acted; for sessions opened from Lighthouse also the name of the person there"
 msgstr "Benutzername des handelnden Kontos; bei Sitzungen aus Lighthouse zusätzlich der Name der Person dort"
 
-#: includes/class-lhc-privacy.php:292
+#: includes/class-lhc-privacy.php:294
 msgid "Login of the account that made the change"
 msgstr "Anmeldename des Kontos, das die Änderung vorgenommen hat"
 
@@ -1414,11 +1427,11 @@ msgstr "Weitere Lighthouse-Instanzen dieser Seite über die Hauptinstanz verwalt
 msgid "Manage pages, posts and media"
 msgstr "Seiten, Beiträge und Medien verwalten"
 
-#: includes/class-lhc-privacy.php:221
+#: includes/class-lhc-privacy.php:223
 msgid "Managing the site. Every message is signed; only a connected instance gets an answer."
 msgstr "Verwaltung der Seite. Jede Nachricht ist signiert; nur eine verbundene Instanz erhält eine Antwort."
 
-#: includes/class-lhc-privacy.php:212
+#: includes/class-lhc-privacy.php:214
 msgid "Managing, updating and assessing the site from Lighthouse."
 msgstr "Verwaltung, Aktualisierung und Bewertung der Seite aus Lighthouse."
 
@@ -1426,7 +1439,7 @@ msgstr "Verwaltung, Aktualisierung und Bewertung der Seite aus Lighthouse."
 msgid "Manually only"
 msgstr "Nur manuell"
 
-#: includes/class-lhc-privacy.php:585
+#: includes/class-lhc-privacy.php:606
 msgid "Markdown export"
 msgstr "Markdown-Export"
 
@@ -1438,7 +1451,7 @@ msgstr "Höchste Einstufung"
 msgid "Media"
 msgstr "Medien"
 
-#: includes/class-lhc-privacy.php:205
+#: includes/class-lhc-privacy.php:207
 msgid "Media (on request)"
 msgstr "Medien (auf Anforderung)"
 
@@ -1486,7 +1499,7 @@ msgstr "Meldung"
 msgid "Method"
 msgstr "Methode"
 
-#: includes/class-lhc-privacy.php:325
+#: includes/class-lhc-privacy.php:327
 msgid "Moderation of comments without text and name of the author"
 msgstr "Moderation von Kommentaren ohne Text und Namen des Verfassers"
 
@@ -1523,15 +1536,15 @@ msgstr "Multisite wird nicht unterstützt."
 msgid "Mystery person"
 msgstr "Anonymer Mensch"
 
-#: includes/class-lhc-privacy.php:263
+#: includes/class-lhc-privacy.php:265
 msgid "Name of the account that triggered it"
 msgstr "Name des auslösenden Kontos"
 
-#: includes/class-lhc-privacy.php:402
+#: includes/class-lhc-privacy.php:423
 msgid "Name of the account that triggered them"
 msgstr "Name des auslösenden Kontos"
 
-#: includes/class-lhc-privacy.php:423
+#: includes/class-lhc-privacy.php:444
 msgid "Name, address and keys of the connected instances"
 msgstr "Name, Adresse und Schlüssel der verbundenen Instanzen"
 
@@ -1584,7 +1597,7 @@ msgstr "Keine Änderung."
 msgid "No connected Lighthouse instance offers this package."
 msgstr "Keine verbundene Lighthouse-Instanz bietet dieses Paket an."
 
-#: includes/class-lhc-privacy.php:356
+#: includes/class-lhc-privacy.php:358
 msgid "No connection holds the right “activity”: nothing is noted."
 msgstr "Keine Verbindung hat das Recht „Aktivität“: Es wird nichts erfasst."
 
@@ -1660,19 +1673,19 @@ msgstr "Keine Staging-Kopie vorhanden."
 msgid "No temporary file could be created."
 msgstr "Es konnte keine temporäre Datei angelegt werden."
 
-#: includes/class-lhc-privacy.php:421
+#: includes/class-lhc-privacy.php:442
 msgid "Nobody (the entries are technical; a technical user is an account of the site without a person behind it)"
 msgstr "Niemand (die Einträge sind technisch; ein technischer Benutzer ist ein Konto der Seite ohne Person dahinter)"
 
-#: includes/class-lhc-privacy.php:414
+#: includes/class-lhc-privacy.php:435
 msgid "Nobody (the queue is not shown)"
 msgstr "Niemand (die Warteschlange wird nicht angezeigt)"
 
-#: includes/class-lhc-privacy.php:388
+#: includes/class-lhc-privacy.php:409
 msgid "Nobody for tokens and counters"
 msgstr "Niemand für Token und Zähler"
 
-#: includes/class-lhc-privacy-report.php:374 includes/class-lhc-privacy-report.php:457 includes/class-lhc-privacy.php:536
+#: includes/class-lhc-privacy-report.php:374 includes/class-lhc-privacy-report.php:457 includes/class-lhc-privacy.php:557
 msgid "None"
 msgstr "Keine"
 
@@ -1719,11 +1732,11 @@ msgstr "Nicht lesbar, ausgelassen: %s"
 msgid "Not set up yet."
 msgstr "Noch nicht eingerichtet."
 
-#: includes/class-lhc-privacy.php:217
+#: includes/class-lhc-privacy.php:219
 msgid "Not stored by the connector."
 msgstr "Vom Connector nicht gespeichert."
 
-#: includes/class-lhc-privacy.php:214
+#: includes/class-lhc-privacy.php:216
 msgid "Not stored by the connector; the data stay in WordPress"
 msgstr "Vom Connector nicht gespeichert; die Daten bleiben in WordPress"
 
@@ -1731,21 +1744,21 @@ msgstr "Vom Connector nicht gespeichert; die Daten bleiben in WordPress"
 msgid "Note"
 msgstr "Hinweis"
 
-#: includes/class-lhc-privacy.php:379
+#: includes/class-lhc-privacy.php:400
 #, php-format
 msgid "Notes %1$d days, at most 20 (setting: %2$s); everything else at most 8 hours."
 msgstr "Vermerke %1$d Tage, höchstens 20 (Einstellung: %2$s); alles andere höchstens 8 Stunden."
 
-#: includes/class-lhc-privacy.php:390
+#: includes/class-lhc-privacy.php:411
 msgid "Notes about sessions shown inside Lighthouse"
 msgstr "Vermerke zu in Lighthouse angezeigten Sitzungen"
 
-#: includes/class-lhc-privacy.php:381
+#: includes/class-lhc-privacy.php:402
 #, php-format
 msgid "Notes for good, at most 20 (setting: %s); everything else at most 8 hours."
 msgstr "Vermerke dauerhaft, höchstens 20 (Einstellung: %s); alles andere höchstens 8 Stunden."
 
-#: includes/class-lhc-privacy.php:384
+#: includes/class-lhc-privacy.php:405
 msgid "Notes: the period is set to “for good”. Tokens, sessions and counters expire by themselves."
 msgstr "Vermerke: Die Frist steht auf „Dauerhaft“. Token, Sitzungen und Zähler laufen von selbst ab."
 
@@ -1757,7 +1770,7 @@ msgstr "Nichts geändert."
 msgid "Nothing locked"
 msgstr "Nichts gesperrt"
 
-#: includes/class-lhc-privacy.php:219
+#: includes/class-lhc-privacy.php:221
 msgid "Nothing to delete: the connector keeps none of it."
 msgstr "Nichts zu löschen: Der Connector bewahrt davon nichts auf."
 
@@ -1773,7 +1786,7 @@ msgstr "Hinweise"
 msgid "Notification and moderation"
 msgstr "Benachrichtigung und Freigabe"
 
-#: includes/class-lhc-privacy.php:308
+#: includes/class-lhc-privacy.php:310
 msgid "Notifications in Lighthouse."
 msgstr "Benachrichtigungen in Lighthouse."
 
@@ -1805,7 +1818,7 @@ msgstr "Das darf auf dieser Seite nur die Hauptinstanz."
 msgid "On this site, the administrator manages further instances in WordPress."
 msgstr "Weitere Instanzen verwaltet auf dieser Seite der Administrator in WordPress."
 
-#: includes/class-lhc-privacy.php:413
+#: includes/class-lhc-privacy.php:434
 msgid "Once the result was fetched."
 msgstr "Sobald das Ergebnis abgeholt wurde."
 
@@ -1817,7 +1830,7 @@ msgstr "Eine Adresse je Zeile."
 msgid "One entry per line"
 msgstr "Ein Eintrag je Zeile"
 
-#: includes/class-lhc-privacy.php:426
+#: includes/class-lhc-privacy.php:447
 msgid "One technical user per connection: login name, display name, random password"
 msgstr "Ein technischer Benutzer je Verbindung: Anmeldename, Anzeigename, zufälliges Passwort"
 
@@ -1825,7 +1838,7 @@ msgstr "Ein technischer Benutzer je Verbindung: Anmeldename, Anzeigename, zufäl
 msgid "One word or IP address per line."
 msgstr "Ein Wort oder eine IP-Adresse je Zeile."
 
-#: includes/class-lhc-privacy.php:366
+#: includes/class-lhc-privacy.php:387
 msgid "One-time sign-in token with the name and e-mail address of the account that asked for it (60 seconds)"
 msgstr "Einmaliges Anmelde-Token mit Name und E-Mail-Adresse des anfragenden Kontos (60 Sekunden)"
 
@@ -1841,7 +1854,7 @@ msgstr "Nur Konten mit diesen Rollen"
 msgid "Only by the site itself (SAMEORIGIN)"
 msgstr "Nur durch die Seite selbst (SAMEORIGIN)"
 
-#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:218
+#: includes/class-lhc-features.php:360 includes/class-lhc-harden.php:248
 msgid "Only for signed-in users."
 msgstr "Nur für angemeldete Benutzer."
 
@@ -1853,7 +1866,7 @@ msgstr "Nur für die Hauptinstanz"
 msgid "Only if every subdomain is served over HTTPS."
 msgstr "Nur, wenn jede Subdomain über HTTPS erreichbar ist."
 
-#: includes/class-lhc-navigation.php:420
+#: includes/class-lhc-navigation.php:421
 msgid "Only links can carry entries below them."
 msgstr "Nur Links können Unterpunkte haben."
 
@@ -1885,27 +1898,27 @@ msgstr "Betriebsumgebung"
 msgid "Operating mode"
 msgstr "Betriebsart"
 
-#: includes/class-lhc-privacy.php:429
+#: includes/class-lhc-privacy.php:450
 msgid "Operating the connection to Lighthouse."
 msgstr "Betrieb der Verbindung zu Lighthouse."
 
-#: includes/class-lhc-privacy.php:465
+#: includes/class-lhc-privacy.php:486
 msgid "Operation and recovery."
 msgstr "Betrieb und Wiederherstellung."
 
-#: includes/class-lhc-privacy-report.php:163 includes/class-lhc-privacy.php:473
+#: includes/class-lhc-privacy-report.php:163 includes/class-lhc-privacy.php:494
 msgid "Operator of the server"
 msgstr "Betreiber des Servers"
 
-#: includes/class-lhc-privacy.php:374
+#: includes/class-lhc-privacy.php:395
 msgid "Options and transients of the site"
 msgstr "Optionen und Transients der Seite"
 
-#: includes/class-lhc-privacy.php:431
+#: includes/class-lhc-privacy.php:452
 msgid "Options and users of the site"
 msgstr "Optionen und Benutzer der Seite"
 
-#: includes/class-lhc-privacy.php:269 includes/class-lhc-privacy.php:297 includes/class-lhc-privacy.php:408
+#: includes/class-lhc-privacy.php:271 includes/class-lhc-privacy.php:299 includes/class-lhc-privacy.php:429
 msgid "Options of the site"
 msgstr "Optionen der Seite"
 
@@ -1937,7 +1950,7 @@ msgstr "Fremde Seiten dürfen die Seite nicht mehr in einem Frame zeigen."
 msgid "Other sites reached through a link learn only the domain, not the full address with path and parameters."
 msgstr "Andere Seiten, die über einen Link aufgerufen werden, erfahren nur die Domain, nicht die vollständige Adresse mit Pfad und Parametern."
 
-#: includes/class-lhc-privacy.php:467
+#: includes/class-lhc-privacy.php:488
 msgid "Outside the connector"
 msgstr "Außerhalb des Connectors"
 
@@ -1987,7 +2000,7 @@ msgstr "Kopplung durchgeführt. Bitte den Fingerabdruck in Lighthouse vergleiche
 msgid "Pairing package"
 msgstr "Kopplungspaket"
 
-#: includes/class-lhc-privacy.php:430
+#: includes/class-lhc-privacy.php:451
 msgid "Pairing package of Lighthouse"
 msgstr "Kopplungspaket von Lighthouse"
 
@@ -1999,23 +2012,23 @@ msgstr "Kopplung, Rechte und Schalter lassen sich dann nur noch aus dieser Insta
 msgid "Payment service"
 msgstr "Zahlungsdienst"
 
-#: includes/class-lhc-privacy.php:220
+#: includes/class-lhc-privacy.php:222
 msgid "People in Lighthouse with the rights for this site, as far as the connection is permitted to"
 msgstr "Personen in Lighthouse mit den Rechten für diese Seite, soweit die Verbindung es erlaubt"
 
-#: includes/class-lhc-privacy.php:287
+#: includes/class-lhc-privacy.php:289
 msgid "People named in e-mails of WordPress that are reported to Lighthouse instead of sent"
 msgstr "Personen, die in E-Mails von WordPress genannt sind, die statt des Versands an Lighthouse gemeldet werden"
 
-#: includes/class-lhc-privacy.php:257 includes/class-lhc-privacy.php:397
+#: includes/class-lhc-privacy.php:259 includes/class-lhc-privacy.php:418
 msgid "People who manage the site through Lighthouse"
 msgstr "Personen, die die Seite über Lighthouse verwalten"
 
-#: includes/class-lhc-privacy.php:363
+#: includes/class-lhc-privacy.php:384
 msgid "People who open the backend of the site from Lighthouse"
 msgstr "Personen, die das Backend der Seite aus Lighthouse öffnen"
 
-#: includes/class-lhc-privacy.php:315
+#: includes/class-lhc-privacy.php:317
 msgid "People who sign in to the site or change it: users, authors, administrators"
 msgstr "Personen, die sich an der Seite anmelden oder sie ändern: Benutzer, Autoren, Administratoren"
 
@@ -2091,11 +2104,11 @@ msgstr "Plugins aus einem Lighthouse-Repository werden dann nur aus Lighthouse a
 msgid "Plugins from the Lighthouse repository can then also be updated in WordPress."
 msgstr "Plugins aus dem Lighthouse-Repository lassen sich dann auch in WordPress aktualisieren."
 
-#: includes/class-lhc-privacy.php:328
+#: includes/class-lhc-privacy.php:330
 msgid "Plugins, themes, WordPress, files saved in the file editor, exports and imports, privacy requests by number"
 msgstr "Plugins, Themes, WordPress, im Datei-Editor gespeicherte Dateien, Exporte und Importe, Datenschutzanfragen mit Nummer"
 
-#: includes/class-lhc-privacy-report.php:454 includes/class-lhc-privacy.php:529
+#: includes/class-lhc-privacy-report.php:454 includes/class-lhc-privacy.php:550
 msgid "Points to note"
 msgstr "Auffälligkeiten"
 
@@ -2139,6 +2152,10 @@ msgstr "Beitragsname"
 #: includes/class-lhc-core-settings.php:340
 msgid "Posts in the feed"
 msgstr "Beiträge im Newsfeed"
+
+#: includes/class-lhc-harden.php:64
+msgid "Posts no longer take notifications of links from other sites and send none. Stored comments stay."
+msgstr "Beiträge nehmen keine Link-Benachrichtigungen anderer Seiten mehr an und senden keine. Gespeicherte Kommentare bleiben."
 
 #: includes/class-lhc-core-settings.php:313
 msgid "Posts page"
@@ -2214,7 +2231,7 @@ msgstr "Zweck"
 msgid "Queue"
 msgstr "Warteschlange"
 
-#: includes/class-lhc-privacy.php:394
+#: includes/class-lhc-privacy.php:415
 msgid "Queue and pending results"
 msgstr "Warteschlange und ausstehende Ergebnisse"
 
@@ -2230,7 +2247,7 @@ msgstr "REST-API nur für angemeldete Benutzer"
 msgid "REST namespaces of plugins and themes that visitors may use although the REST API is for signed-in users only."
 msgstr "REST-Namespaces von Plugins und Themes, die Besucher nutzen dürfen, obwohl die REST-API nur für angemeldete Benutzer offen ist."
 
-#: includes/class-lhc-privacy.php:213
+#: includes/class-lhc-privacy.php:215
 msgid "Read from WordPress"
 msgstr "Aus WordPress gelesen"
 
@@ -2292,7 +2309,7 @@ msgstr "Eintrag mit technischem Benutzer und Protokoll entfernen?"
 msgid "Removing files the backup does not hold: %d so far"
 msgstr "Dateien entfernen, die nicht in der Sicherung sind: bisher %d"
 
-#: includes/class-lhc-privacy.php:155
+#: includes/class-lhc-privacy.php:157
 msgid "Removing the connector deletes everything it stored."
 msgstr "Beim Entfernen des Connectors wird alles gelöscht, was er gespeichert hat."
 
@@ -2300,12 +2317,16 @@ msgstr "Beim Entfernen des Connectors wird alles gelöscht, was er gespeichert h
 msgid "Repeated command rejected"
 msgstr "Wiederholter Befehl abgelehnt"
 
+#: includes/class-lhc-privacy.php:373
+msgid "Replaced with every sign-in; until the account is deleted."
+msgstr "Wird bei jeder Anmeldung ersetzt; bis das Konto gelöscht wird."
+
 #: includes/class-lhc-files.php:207
 #, php-format
 msgid "Replaced: %s"
 msgstr "Ersetzt: %s"
 
-#: includes/class-lhc-privacy.php:590
+#: includes/class-lhc-privacy.php:611
 msgid "Report (Markdown)"
 msgstr "Bericht (Markdown)"
 
@@ -2317,7 +2338,7 @@ msgstr "Bericht gesendet."
 msgid "Report stopped e-mails to Lighthouse"
 msgstr "Abgeschaltete E-Mails an Lighthouse melden"
 
-#: includes/class-lhc-privacy.php:415
+#: includes/class-lhc-privacy.php:436
 msgid "Reporting what a command did."
 msgstr "Rückmeldung, was ein Befehl bewirkt hat."
 
@@ -2331,7 +2352,7 @@ msgstr "Aufruf im Rahmen mit Sitzung: %s"
 msgid "Request in the frame, but embedding is not available: %s"
 msgstr "Aufruf im Rahmen, Einbettung aber nicht verfügbar: %s"
 
-#: includes/class-lhc-privacy.php:462
+#: includes/class-lhc-privacy.php:483
 msgid "Requests to the connector in the log of the web server: IP address, time, address"
 msgstr "Anfragen an den Connector im Protokoll des Webservers: IP-Adresse, Zeitpunkt, Adresse"
 
@@ -2371,15 +2392,15 @@ msgstr "Wiederhergestellt."
 msgid "Result"
 msgstr "Ergebnis"
 
-#: includes/class-lhc-privacy.php:264
+#: includes/class-lhc-privacy.php:266
 msgid "Result and a short message"
 msgstr "Ergebnis und eine kurze Meldung"
 
-#: includes/class-lhc-privacy.php:415
+#: includes/class-lhc-privacy.php:436
 msgid "Results of the commands"
 msgstr "Ergebnisse der Befehle"
 
-#: includes/class-lhc-privacy.php:403
+#: includes/class-lhc-privacy.php:424
 msgid "Results waiting to be fetched"
 msgstr "Ergebnisse, die noch abgeholt werden"
 
@@ -2415,11 +2436,11 @@ msgstr "Rolle gespeichert."
 msgid "Routes"
 msgstr "Routen"
 
-#: includes/class-lhc-privacy.php:406
+#: includes/class-lhc-privacy.php:427
 msgid "Running commands one after another, also for sites Lighthouse cannot reach directly."
 msgstr "Befehle nacheinander ausführen, auch für Seiten, die Lighthouse nicht direkt erreicht."
 
-#: includes/class-lhc-privacy.php:239
+#: includes/class-lhc-privacy.php:241
 msgid "Same database with a table prefix of its own"
 msgstr "Dieselbe Datenbank mit eigenem Tabellenpräfix"
 
@@ -2467,6 +2488,10 @@ msgstr "Suchanfragen von Besuchern enden auf der Seite „Nicht gefunden“; Suc
 msgid "Security"
 msgstr "Sicherheit"
 
+#: includes/class-lhc-privacy.php:377
+msgid "Security finding in Lighthouse."
+msgstr "Sicherheitshinweis in Lighthouse."
+
 #: includes/class-lhc-admin.php:164 includes/class-lhc-admin.php:1738
 msgid "Security headers"
 msgstr "Sicherheits-Header"
@@ -2483,15 +2508,15 @@ msgstr "Gar keine E-Mails versenden"
 msgid "Send report now"
 msgstr "Bericht jetzt senden"
 
-#: includes/class-lhc-privacy.php:372 includes/class-lhc-privacy.php:407
+#: includes/class-lhc-privacy.php:393 includes/class-lhc-privacy.php:428
 msgid "Sent by Lighthouse"
 msgstr "Von Lighthouse gesendet"
 
-#: includes/class-lhc-privacy.php:268
+#: includes/class-lhc-privacy.php:270
 msgid "Sent by Lighthouse with every command"
 msgstr "Von Lighthouse mit jedem Befehl gesendet"
 
-#: includes/class-lhc-privacy.php:458
+#: includes/class-lhc-privacy.php:479
 msgid "Server logs and backups"
 msgstr "Serverlogs und Sicherungen"
 
@@ -2511,7 +2536,7 @@ msgstr "Einrichtung der Kopie"
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/class-lhc-privacy.php:210
+#: includes/class-lhc-privacy.php:212
 msgid "Settings (on request)"
 msgstr "Einstellungen (auf Anforderung)"
 
@@ -2528,7 +2553,7 @@ msgstr "Einstellungen von %1$s geändert: %2$s"
 msgid "Settings, log, queue and cache are deleted"
 msgstr "Einstellungen, Protokoll, Warteschlange und Zwischenspeicher werden gelöscht"
 
-#: includes/class-lhc-privacy.php:327
+#: includes/class-lhc-privacy.php:329
 msgid "Settings: old and new value of settings of WordPress, only the names of other settings"
 msgstr "Einstellungen: alter und neuer Wert bei WordPress-Einstellungen, bei anderen Einstellungen nur der Name"
 
@@ -2544,11 +2569,11 @@ msgstr "Unter „Einstellungen“ im Menü anzeigen"
 msgid "Show updates from Lighthouse in the plugin list"
 msgstr "Updates aus Lighthouse in der Plugin-Liste anzeigen"
 
-#: includes/class-lhc-privacy.php:295
+#: includes/class-lhc-privacy.php:297
 msgid "Showing in Lighthouse what was changed on the site without Lighthouse."
 msgstr "In Lighthouse zeigen, was auf der Seite ohne Lighthouse geändert wurde."
 
-#: includes/class-lhc-privacy.php:446
+#: includes/class-lhc-privacy.php:467
 msgid "Showing the settings page in the chosen mode."
 msgstr "Anzeige der Einstellungsseite in der gewählten Darstellung."
 
@@ -2591,15 +2616,15 @@ msgstr "Anmeldung nur über diese Instanz"
 msgid "Sign-in token invalid or outdated"
 msgstr "Anmeldemerkmal ungültig oder veraltet"
 
-#: includes/class-lhc-privacy.php:321
+#: includes/class-lhc-privacy.php:323
 msgid "Sign-ins and sign-outs; failed sign-ins of existing accounts, counted per quarter of an hour; no IP addresses"
 msgstr "An- und Abmeldungen; fehlgeschlagene Anmeldungen vorhandener Konten, je Viertelstunde gezählt; keine IP-Adressen"
 
-#: includes/class-lhc-privacy.php:247
+#: includes/class-lhc-privacy.php:249
 msgid "Signed-in users of the copy (it sends no mail and is closed to visitors)"
 msgstr "Angemeldete Benutzer der Kopie (sie versendet keine E-Mails und ist für Besucher geschlossen)"
 
-#: includes/class-lhc-privacy.php:371
+#: includes/class-lhc-privacy.php:392
 msgid "Signing people in with their own account of the site or, where a connection allows it, as its technical user; showing the backend inside Lighthouse and slowing down repeated rejected requests."
 msgstr "Anmeldung mit dem eigenen Konto der Seite oder, wo eine Verbindung es erlaubt, als ihr technischer Benutzer; Anzeige des Backends in Lighthouse und Bremsen wiederholt abgelehnter Anfragen."
 
@@ -2640,7 +2665,7 @@ msgstr "Titel der Website"
 msgid "Special categories"
 msgstr "Besondere Kategorien"
 
-#: includes/class-lhc-privacy.php:229 includes/class-lhc-staging.php:962
+#: includes/class-lhc-privacy.php:231 includes/class-lhc-staging.php:962
 msgid "Staging copy"
 msgstr "Staging-Kopie"
 
@@ -2669,7 +2694,7 @@ msgstr "Speicherort"
 msgid "Structure"
 msgstr "Struktur"
 
-#: includes/class-lhc-privacy.php:293
+#: includes/class-lhc-privacy.php:295
 msgid "Subject and text of reported e-mails"
 msgstr "Betreff und Text gemeldeter E-Mails"
 
@@ -2693,6 +2718,10 @@ msgstr "Anwendungspasswörter abschalten"
 msgid "Switch off comments"
 msgstr "Kommentare abschalten"
 
+#: includes/class-lhc-harden.php:63
+msgid "Switch off pingbacks and trackbacks"
+msgstr "Pingbacks und Trackbacks abschalten"
+
 #: includes/class-lhc-harden.php:59
 msgid "Switch off the AI functions of WordPress"
 msgstr "KI-Funktionen von WordPress abschalten"
@@ -2705,7 +2734,7 @@ msgstr "Suche der Seite abschalten"
 msgid "Switched off"
 msgstr "Ausgeschaltet"
 
-#: includes/class-lhc-privacy.php:425
+#: includes/class-lhc-privacy.php:446
 msgid "Switches of the connector and results of the security check"
 msgstr "Schalter des Connectors und Ergebnisse der Sicherheitsprüfung"
 
@@ -2718,7 +2747,7 @@ msgstr "Sperrt Kamera, Mikrofon, Standort, Zahlung und USB für die Seite und al
 msgid "Table %s could not be read and is missing."
 msgstr "Tabelle %s ließ sich nicht lesen und fehlt."
 
-#: includes/class-lhc-privacy.php:332
+#: includes/class-lhc-privacy.php:334
 msgid "Table “lhc_activity” of the site"
 msgstr "Tabelle „lhc_activity“ der Seite"
 
@@ -2823,11 +2852,11 @@ msgstr "Der Block in der .htaccess wirkte nicht und wurde wieder entfernt."
 msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
 msgstr "Die Fähigkeiten dieser Instanz sind auf der Seite festgelegt und lassen sich von hier nicht ändern."
 
-#: includes/class-lhc-privacy.php:308
+#: includes/class-lhc-privacy.php:310
 msgid "The changes; the login of the account only to an instance with the right “Users”; reported e-mails only to the primary instance"
 msgstr "Die Änderungen; der Anmeldename des Kontos nur an eine Instanz mit dem Recht „Benutzer“; gemeldete E-Mails nur an die Hauptinstanz"
 
-#: includes/class-lhc-privacy.php:445
+#: includes/class-lhc-privacy.php:466
 #, php-format
 msgid "The chosen mode (automatic, light or dark) per account, as user meta “%s”"
 msgstr "Die gewählte Darstellung (automatisch, hell oder dunkel) je Konto, als User-Meta „%s“"
@@ -2933,7 +2962,7 @@ msgstr "Der Abzug endet mitten in einer Anweisung."
 msgid "The email with the link is on its way."
 msgstr "Die E-Mail mit dem Link ist unterwegs."
 
-#: includes/class-lhc-privacy.php:353
+#: includes/class-lhc-privacy.php:355
 msgid "The entries, except the comparisons of texts; these only on request to an instance that also holds the right “content”"
 msgstr "Die Einträge ohne die Textvergleiche; diese nur auf Abruf an eine Instanz, die auch das Recht „Inhalte“ hat"
 
@@ -3115,7 +3144,7 @@ msgstr "Die Schlüsselumstellung ist ungültig."
 msgid "The key of the role may contain lower-case letters, digits, “_” and “-” only (at most 40)."
 msgstr "Der Schlüssel der Rolle darf nur Kleinbuchstaben, Ziffern, „_“ und „-“ enthalten (höchstens 40)."
 
-#: includes/class-lhc-privacy.php:369
+#: includes/class-lhc-privacy.php:390
 msgid "The last 20 notes about such sessions: time, event, path"
 msgstr "Die letzten 20 Vermerke zu solchen Sitzungen: Zeitpunkt, Ereignis, Pfad"
 
@@ -3215,11 +3244,11 @@ msgstr "Der Pfad ist ungültig."
 msgid "The path leads out of the folder of WordPress."
 msgstr "Der Pfad führt aus dem WordPress-Ordner hinaus."
 
-#: includes/class-lhc-privacy.php:277
+#: includes/class-lhc-privacy.php:279
 msgid "The period is set to “for good”; the oldest entries go when the limit is reached, all of them with the connection."
 msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, wenn die Höchstzahl erreicht ist, alle mit der Verbindung."
 
-#: includes/class-lhc-privacy.php:305 includes/class-lhc-privacy.php:350
+#: includes/class-lhc-privacy.php:307 includes/class-lhc-privacy.php:352
 msgid "The period is set to “for good”; the oldest entries go when the limit is reached."
 msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, wenn die Höchstzahl erreicht ist."
 
@@ -3227,7 +3256,7 @@ msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, 
 msgid "The permissions are locked on the site and can only be changed there."
 msgstr "Die Rechte sind auf der Seite gesperrt und lassen sich nur dort ändern."
 
-#: includes/class-lhc-privacy.php:454
+#: includes/class-lhc-privacy.php:475
 msgid "The person themselves"
 msgstr "Die Person selbst"
 
@@ -3540,12 +3569,12 @@ msgstr "Der Freigabecode ist ungültig, abgelaufen oder wurde schon verwendet."
 msgid "The user no longer exists on the site."
 msgstr "Der Benutzer existiert auf der Seite nicht mehr."
 
-#: includes/class-lhc-privacy.php:224
+#: includes/class-lhc-privacy.php:226
 #, php-format
 msgid "The user overview of Lighthouse lists accounts with these roles only: %s."
 msgstr "Die Benutzerübersicht von Lighthouse führt nur Konten mit diesen Rollen auf: %s."
 
-#: includes/class-lhc-privacy.php:225
+#: includes/class-lhc-privacy.php:227
 msgid "The user overview of Lighthouse lists the accounts of all roles."
 msgstr "Die Benutzerübersicht von Lighthouse führt die Konten aller Rollen auf."
 
@@ -3557,7 +3586,7 @@ msgstr "Der Wert gehört nicht zur Auswahl."
 msgid "The web server does not read .htaccess files."
 msgstr "Der Webserver liest keine .htaccess-Dateien."
 
-#: includes/class-lhc-privacy.php:208
+#: includes/class-lhc-privacy.php:210
 msgid "The whole database and all files as a backup, with the right “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
 msgstr "Die ganze Datenbank und alle Dateien als Sicherung, mit dem Recht „Sichern“ (auf Anforderung); jeweils ein Teilstück liegt in einem temporären Ordner, bis Lighthouse es abgeholt hat"
 
@@ -3585,7 +3614,7 @@ msgstr "Theme gelöscht."
 msgid "There is no choice for this field."
 msgstr "Für dieses Feld gibt es keine Auswahl."
 
-#: includes/class-lhc-privacy.php:250
+#: includes/class-lhc-privacy.php:252
 msgid "There is no staging copy at present."
 msgstr "Derzeit gibt es keine Staging-Kopie."
 
@@ -3690,21 +3719,26 @@ msgstr "Vorschaubild Breite"
 msgid "Thursday"
 msgstr "Donnerstag"
 
-#: includes/class-lhc-admin.php:1809 includes/class-lhc-privacy.php:261 includes/class-lhc-privacy.php:290
+#: includes/class-lhc-admin.php:1809 includes/class-lhc-privacy.php:263 includes/class-lhc-privacy.php:292
 msgid "Time"
 msgstr "Zeit"
 
-#: includes/class-lhc-privacy.php:319
+#: includes/class-lhc-privacy.php:321
 msgid "Time and kind of the activity, how it came (backend, REST API, command line, schedule, Lighthouse)"
 msgstr "Zeit und Art der Aktivität, Weg (Backend, REST-API, Kommandozeile, Zeitplan, Lighthouse)"
 
-#: includes/class-lhc-privacy.php:265
+#: includes/class-lhc-privacy.php:267
 msgid "Time and login of the last use of the recovery key"
 msgstr "Zeitpunkt und Anmeldename der letzten Nutzung des Wiederherstellungsschlüssels"
 
 #: includes/class-lhc-core-settings.php:239
 msgid "Time format"
 msgstr "Zeitformat"
+
+#: includes/class-lhc-privacy.php:366
+#, php-format
+msgid "Time of the last sign-in per account, as user meta “%s”"
+msgstr "Zeitpunkt der letzten Anmeldung je Konto, als Benutzer-Metadatum „%s“"
 
 #: includes/class-lhc-rest.php:244
 msgid "Time window invalid"
@@ -3714,7 +3748,7 @@ msgstr "Zeitfenster ungültig"
 msgid "Timezone"
 msgstr "Zeitzone"
 
-#: includes/class-lhc-privacy.php:322
+#: includes/class-lhc-privacy.php:324
 msgid "Title, type and changed fields of content, terms and menus; old and new title, status, address and author"
 msgstr "Titel, Art und geänderte Felder von Inhalten, Begriffen und Menüs; alter und neuer Titel, Status, Adresse und Autor"
 
@@ -3726,11 +3760,11 @@ msgstr "Zu viele Einträge."
 msgid "Too many wrong entries. Please try again in 15 minutes."
 msgstr "Zu viele falsche Eingaben. Bitte in 15 Minuten erneut versuchen."
 
-#: includes/class-lhc-privacy.php:267
+#: includes/class-lhc-privacy.php:269
 msgid "Tracing what was done on the site from Lighthouse."
 msgstr "Nachvollziehbarkeit dessen, was aus Lighthouse auf der Seite ausgeführt wurde."
 
-#: includes/class-lhc-privacy.php:330
+#: includes/class-lhc-privacy.php:332
 msgid "Tracing who changed what on the site; notifications in Lighthouse."
 msgstr "Nachvollziehen, wer was auf der Seite geändert hat; Benachrichtigungen in Lighthouse."
 
@@ -3746,7 +3780,7 @@ msgstr "Ausgelöst von"
 msgid "Trusted proxies"
 msgstr "Vertrauenswürdige Proxys"
 
-#: includes/class-lhc-privacy.php:236
+#: includes/class-lhc-privacy.php:238
 msgid "Trying out updates and changes without touching the live site."
 msgstr "Updates und Änderungen ausprobieren, ohne die Live-Seite zu berühren."
 
@@ -3828,19 +3862,19 @@ msgstr "Datenbankabzug wird entpackt"
 msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
-#: includes/class-lhc-privacy.php:451
+#: includes/class-lhc-privacy.php:472
 msgid "Until it is changed or the account is deleted."
 msgstr "Bis zur Änderung oder bis das Konto gelöscht wird."
 
-#: includes/class-lhc-privacy.php:411
+#: includes/class-lhc-privacy.php:432
 msgid "Until the command has run and its result was fetched, usually a few minutes."
 msgstr "Bis der Befehl ausgeführt und sein Ergebnis abgeholt ist, in der Regel wenige Minuten."
 
-#: includes/class-lhc-privacy.php:434
+#: includes/class-lhc-privacy.php:455
 msgid "Until the connection is removed."
 msgstr "Bis die Verbindung entfernt wird."
 
-#: includes/class-lhc-privacy.php:244
+#: includes/class-lhc-privacy.php:246
 msgid "Until the copy is removed from Lighthouse. There is no automatic deletion."
 msgstr "Bis die Kopie aus Lighthouse entfernt wird. Es gibt keine automatische Löschung."
 
@@ -3874,7 +3908,7 @@ msgstr "Hochgeladen."
 msgid "Uploads are not allowed on this site."
 msgstr "Uploads sind auf dieser Seite nicht erlaubt."
 
-#: includes/class-lhc-privacy.php:203
+#: includes/class-lhc-privacy.php:205
 msgid "User accounts: login name, name, e-mail address, roles, time of registration (on request)"
 msgstr "Benutzerkonten: Anmeldename, Name, E-Mail-Adresse, Rollen, Zeitpunkt der Registrierung (auf Anforderung)"
 
@@ -3882,7 +3916,7 @@ msgstr "Benutzerkonten: Anmeldename, Name, E-Mail-Adresse, Rollen, Zeitpunkt der
 msgid "User list of the REST API only for signed-in users"
 msgstr "Benutzerliste der REST-API nur für angemeldete Benutzer"
 
-#: includes/class-lhc-privacy.php:448
+#: includes/class-lhc-privacy.php:370 includes/class-lhc-privacy.php:469
 msgid "User meta of the site"
 msgstr "User-Meta der Seite"
 
@@ -3894,7 +3928,7 @@ msgstr "Benutzerübersicht"
 msgid "User overview in Lighthouse"
 msgstr "Benutzerübersicht in Lighthouse"
 
-#: includes/class-lhc-privacy.php:200
+#: includes/class-lhc-privacy.php:202
 msgid "Users and authors of the site"
 msgstr "Benutzer und Autoren der Seite"
 
@@ -3902,9 +3936,13 @@ msgstr "Benutzer und Autoren der Seite"
 msgid "Users have this role. Choose a role they get instead."
 msgstr "Benutzer haben diese Rolle. Bitte eine Rolle wählen, die sie stattdessen erhalten."
 
-#: includes/class-lhc-privacy.php:398
+#: includes/class-lhc-privacy.php:419
 msgid "Users of the site a command is about"
 msgstr "Benutzer der Seite, die ein Befehl betrifft"
+
+#: includes/class-lhc-privacy.php:364
+msgid "Users of the site who sign in"
+msgstr "Benutzer der Seite, die sich anmelden"
 
 #: includes/class-lhc-admin.php:1712
 msgid "Uses the REST API"
@@ -3944,7 +3982,7 @@ msgstr "Version %s installiert und aktiviert."
 msgid "Version %s installed."
 msgstr "Version %s installiert."
 
-#: includes/class-lhc-privacy.php:202
+#: includes/class-lhc-privacy.php:204
 msgid "Versions, plugins and themes with their makers, number of users per role and of comments, settings that matter for privacy and security facts of the site (regularly)"
 msgstr "Versionen, Plugins und Themes mit ihren Herstellern, Anzahl der Benutzer je Rolle und der Kommentare, Einstellungen mit Datenschutzbezug und Sicherheitsangaben der Seite (regelmäßig)"
 
@@ -3952,7 +3990,7 @@ msgstr "Versionen, Plugins und Themes mit ihren Herstellern, Anzahl der Benutzer
 msgid "Visitor address"
 msgstr "Besucheradresse"
 
-#: includes/class-lhc-privacy.php:460
+#: includes/class-lhc-privacy.php:481
 msgid "Visitors and users of the site"
 msgstr "Besucher und Benutzer der Seite"
 
@@ -3976,15 +4014,15 @@ msgstr "Mittwoch"
 msgid "Week starts on"
 msgstr "Woche beginnt am"
 
-#: includes/class-lhc-privacy.php:291
+#: includes/class-lhc-privacy.php:293
 msgid "What changed: plugin, theme, WordPress or administrator account, with name and version"
 msgstr "Was sich geändert hat: Plugin, Theme, WordPress oder Administratorkonto, mit Name und Version"
 
-#: includes/class-lhc-privacy.php:424
+#: includes/class-lhc-privacy.php:445
 msgid "What each instance may do"
 msgstr "Was jede Instanz darf"
 
-#: includes/class-lhc-privacy.php:463
+#: includes/class-lhc-privacy.php:484
 msgid "What the connector stored, as part of backups of the site"
 msgstr "Was der Connector gespeichert hat, als Teil der Sicherungen der Seite"
 
@@ -3992,7 +4030,7 @@ msgstr "Was der Connector gespeichert hat, als Teil der Sicherungen der Seite"
 msgid "What this instance may do on the site"
 msgstr "Was diese Instanz auf der Seite darf"
 
-#: includes/class-lhc-privacy.php:404
+#: includes/class-lhc-privacy.php:425
 msgid "What was entered for a user in a command about them, such as login name, name and e-mail address"
 msgstr "Was zu einem Benutzer in einem Befehl über ihn eingegeben wurde, etwa Anmeldename, Name und E-Mail-Adresse"
 
@@ -4004,7 +4042,11 @@ msgstr "Ausgeblendet bleibt die Seite über die Plugin-Liste erreichbar."
 msgid "When hidden, this page stays reachable from the plugin list."
 msgstr "Ausgeblendet bleibt diese Seite über die Plugin-Liste erreichbar."
 
-#: includes/class-lhc-privacy.php:453
+#: includes/class-lhc-privacy.php:375
+msgid "With the account."
+msgstr "Mit dem Konto."
+
+#: includes/class-lhc-privacy.php:474
 msgid "With the account. Removing the connector keeps it, because other plugins can use the same setting."
 msgstr "Mit dem Konto. Beim Entfernen des Connectors bleibt sie erhalten, weil andere Plugins dieselbe Einstellung nutzen können."
 
@@ -4012,7 +4054,7 @@ msgstr "Mit dem Konto. Beim Entfernen des Connectors bleibt sie erhalten, weil a
 msgid "With the block the site answered with an error; the backup of the .htaccess was put back."
 msgstr "Mit dem Block antwortete die Seite mit einem Fehler; die Sicherung der .htaccess wurde zurückgespielt."
 
-#: includes/class-lhc-privacy.php:436
+#: includes/class-lhc-privacy.php:457
 msgid "With the connection: its keys, its log and its technical user."
 msgstr "Mit der Verbindung: ihre Schlüssel, ihr Protokoll und ihr technischer Benutzer."
 
@@ -4061,7 +4103,7 @@ msgstr "WordPress-Plugin"
 msgid "WordPress rejected the request."
 msgstr "WordPress hat die Anfrage abgelehnt."
 
-#: includes/class-lhc-privacy.php:367
+#: includes/class-lhc-privacy.php:388
 msgid "WordPress session of the technical user, where a connection allows signing in as the Lighthouse user (at most 8 hours)"
 msgstr "WordPress-Sitzung des technischen Benutzers, wo eine Verbindung die Anmeldung als Lighthouse-Benutzer erlaubt (höchstens 8 Stunden)"
 
@@ -4105,11 +4147,11 @@ msgstr "Falscher Wiederherstellungsschlüssel eingegeben"
 msgid "X – adults only"
 msgstr "X – nur Erwachsene"
 
-#: includes/class-lhc-harden.php:164
+#: includes/class-lhc-harden.php:168
 msgid "XML-RPC is switched off on this site."
 msgstr "XML-RPC ist auf dieser Seite abgeschaltet."
 
-#: includes/class-lhc-privacy.php:504
+#: includes/class-lhc-privacy.php:525
 msgid "You are not allowed to do this."
 msgstr "Dazu fehlt die Berechtigung."
 
@@ -4182,7 +4224,7 @@ msgstr "nicht gekoppelt"
 msgid "off"
 msgstr "aus"
 
-#: includes/class-lhc-privacy.php:509
+#: includes/class-lhc-privacy.php:530
 msgid "privacy-report"
 msgstr "datenschutzbericht"
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP Lighthouse Connector
  * Description:       Connects this site with a Lighthouse instance for central management of updates, plugins and inventory.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Requires at least: 6.2
  * Requires PHP:      7.3
  * Author:            Nassi
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LHC_VERSION', '1.5.0' );
+define( 'LHC_VERSION', '1.6.0' );
 define( 'LHC_FILE', __FILE__ );
 define( 'LHC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LHC_PROTOCOL', 1 );
@@ -81,6 +81,7 @@ LHC_Heartbeat::init();
 LHC_Guard::init();
 if ( ! lhc_is_disabled() ) {
 	LHC_Harden::init();
+	LHC_Security::init();
 	LHC_Features::init();
 	LHC_Events::init();
 	LHC_Activity::init();

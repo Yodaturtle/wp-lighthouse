@@ -126,11 +126,21 @@ func (h *Handler) serveStore(raw []byte) StoreAnswer {
 		if err != nil || !info.Mode().IsRegular() {
 			return storeFail(StoreIO, fs.ErrNotExist)
 		}
-		n := min(max(req.Length, 1), StorePart)
 		if req.Offset < 0 || req.Offset > info.Size() {
 			return StoreAnswer{Error: StoreInvalid, Detail: "offset"}
 		}
-		buf := make([]byte, min(n, info.Size()-req.Offset))
+		// At most one part is read, and never more than the file holds after the offset.
+		n := req.Length
+		if n < 1 {
+			n = 1
+		}
+		if n > StorePart {
+			n = StorePart
+		}
+		if left := info.Size() - req.Offset; n > left {
+			n = left
+		}
+		buf := make([]byte, n)
 		got, err := f.ReadAt(buf, req.Offset)
 		if err != nil && !errors.Is(err, io.EOF) {
 			return storeFail(StoreIO, err)

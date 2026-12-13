@@ -28,7 +28,7 @@ class LHC_Cleanup {
 	/**
 	 * Options of the site as a whole.
 	 */
-	const SITE_OPTIONS = array( 'lhc_events', 'lhc_health', 'lhc_packs', 'lhc_parts', 'lhc_backup', 'lhc_managed', 'lhc_queue', 'lhc_poll_lock', 'lhc_scan', 'lhc_harden', 'lhc_features', 'lhc_slots', 'lhc_global', 'lhc_recovery', 'lhc_owners', 'lhc_admin_menu', 'lhc_staging', 'lhc_embed_log', 'lhc_embed_origins', 'lhc_embed_header', 'lhc_trusted_proxies', 'lhc_proxy_seen', 'lhc_tech_sessions_ended', 'lhc_shared_security', 'lhc_site_uid', 'lhc_custom_caps', 'lhc_headers', 'lhc_headers_state', 'lhc_headers_backup', 'lhc_boot', 'lhc_activity_db', 'lhc_activity_fails' );
+	const SITE_OPTIONS = array( 'lhc_events', 'lhc_health', 'lhc_packs', 'lhc_parts', 'lhc_backup', 'lhc_managed', 'lhc_queue', 'lhc_poll_lock', 'lhc_scan', 'lhc_harden', 'lhc_features', 'lhc_slots', 'lhc_global', 'lhc_recovery', 'lhc_owners', 'lhc_admin_menu', 'lhc_staging', 'lhc_embed_log', 'lhc_embed_origins', 'lhc_embed_header', 'lhc_trusted_proxies', 'lhc_proxy_seen', 'lhc_tech_sessions_ended', 'lhc_shared_security', 'lhc_site_uid', 'lhc_custom_caps', 'lhc_headers', 'lhc_headers_state', 'lhc_headers_backup', 'lhc_boot', 'lhc_activity_db', 'lhc_activity_fails', 'lhc_login_since' );
 
 	/**
 	 * Scheduled events.
@@ -65,6 +65,7 @@ class LHC_Cleanup {
 		foreach ( self::SITE_OPTIONS as $option ) {
 			delete_option( $option );
 		}
+		delete_metadata( 'user', 0, LHC_Security::LAST_LOGIN, '', true );
 		// The activity log has a table of its own.
 		$table = $wpdb->prefix . 'lhc_activity';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table.

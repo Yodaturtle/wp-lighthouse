@@ -204,7 +204,9 @@ var columns = map[string]map[string]string{
 		"id": NotPersonal, "name": Configuration, "enabled": Configuration, "scope": Configuration, "groups": Configuration, "sites": Configuration,
 		"cats": Configuration, "users_mode": Configuration, "users": Activity, "skip_lighthouse": Configuration, "delivery": Configuration,
 		"hour": Configuration, "recipients": Configuration, "digest_from": NotPersonal, "digest_at": NotPersonal, "created_by": Configuration, "created_at": Configuration,
+		"group_id": Configuration,
 	},
+	"activity_rule_remote": {"rule_id": NotPersonal, "site_id": NotPersonal, "seq": NotPersonal},
 	"notifications": {
 		"id": NotPersonal, "ts": Notifications, "event": Notifications, "level": Notifications, "site_id": Notifications, "site_name": Notifications,
 		"subject": Notifications, "body": Notifications, "actor": Notifications, "ref": NotPersonal, "group_ref": NotPersonal,

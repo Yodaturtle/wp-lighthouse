@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"lighthouse/internal/lang"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -326,5 +327,45 @@ func TestTranslationPacksNameOffers(t *testing.T) {
 	}
 	if translationPacks(json.RawMessage(`{"translation_updates":1}`)) != nil && len(translationPacks(json.RawMessage(`{"translation_updates":1}`))) != 0 {
 		t.Fatal("older connectors report no list")
+	}
+}
+
+// Drop-ins, accounts unused for a long time and open pingbacks are judged from what a connector
+// 1.6 reports; an excepted drop-in no longer counts.
+func TestCatalogChecks(t *testing.T) {
+	rep := Report{
+		Security: map[string]bool{"dropins": true, "stale_accounts": true, "pingbacks": true},
+		SecurityInfo: &SecurityInfo{
+			Dropins: []FindingFile{{Path: "object-cache.php", Owner: "Cache Drop-In", Size: 900}, {Path: "db.php"}},
+			Stale:   &StaleAccounts{Days: 180, Count: 2, List: []string{"alt", "gast"}},
+		},
+	}
+	findings, _ := evaluateSecurity(secInput{now: time.Now(), rep: rep})
+	got := map[string]Finding{}
+	for _, f := range findings {
+		got[f.Key] = f
+	}
+	if d := got["dropins"]; len(d.Files) != 2 || d.Files[0].Owner != "Cache Drop-In" {
+		t.Fatalf("drop-ins: %+v", d)
+	}
+	if _, ok := got["stale_accounts"]; !ok {
+		t.Fatal("stale accounts not found")
+	}
+	if _, ok := got["pingbacks"]; !ok {
+		t.Fatal("pingbacks not found")
+	}
+	findings, passed := evaluateSecurity(secInput{now: time.Now(), rep: rep, except: map[string]map[string]bool{"dropins": {"object-cache.php": true, "db.php": true}}})
+	for _, f := range findings {
+		if f.Key == "dropins" {
+			t.Fatalf("excepted drop-ins still found: %+v", f)
+		}
+	}
+	if !slices.Contains(passed, "dropins") {
+		t.Fatalf("passed: %v", passed)
+	}
+	rep.Security = map[string]bool{"dropins": false, "pingbacks": false}
+	_, passed = evaluateSecurity(secInput{now: time.Now(), rep: rep})
+	if !slices.Contains(passed, "dropins") || !slices.Contains(passed, "pingbacks") || slices.Contains(passed, "stale_accounts") {
+		t.Fatalf("passed without findings: %v", passed)
 	}
 }

@@ -41,7 +41,7 @@ type FindingFile struct {
 
 // fileFindings are the findings that list files; exceptions apply to them. The findings of the
 // upload folder share their exceptions: a file stays excepted when its judgement changes.
-var fileFindings = map[string]bool{"core_modified": true, "core_unknown": true, "uploads_php": true, "uploads_php_unknown": true, "uploads_php_plugin": true}
+var fileFindings = map[string]bool{"core_modified": true, "core_unknown": true, "uploads_php": true, "uploads_php_unknown": true, "uploads_php_plugin": true, "dropins": true}
 
 // exceptionKey is the finding whose exceptions a finding uses.
 func exceptionKey(key string) string {
@@ -175,10 +175,15 @@ var hardenSwitches = map[string][2]string{
 	"app_passwords": {"harden_app_passwords", "@checks.harden_app_passwords"},
 	"uploads_exec":  {"harden_uploads_php", "@checks.harden_uploads_php"},
 	"ai_connectors": {"harden_ai", "@checks.harden_ai"},
+	"pingbacks":     {"harden_pingbacks", "@checks.harden_pingbacks"},
 }
 
 // switchMinConnector is the first connector version with a switch, where it is later than HardenMinConnector.
-var switchMinConnector = map[string]string{"uploads_exec": UploadsMinConnector, "ai_connectors": AIMinConnector}
+var switchMinConnector = map[string]string{"uploads_exec": UploadsMinConnector, "ai_connectors": AIMinConnector, "pingbacks": CatalogMinConnector}
+
+// CatalogMinConnector is the first connector that reports drop-ins, unused accounts and open
+// pingbacks, and can switch pingbacks off.
+const CatalogMinConnector = "1.6.0"
 
 // AIMinConnector is the first connector that reports AI providers and can switch the AI functions of WordPress off.
 const AIMinConnector = "1.1.0"
@@ -355,6 +360,9 @@ var securityChecks = []secCheck{
 	{"ai_connectors", SevLow, "@checks.ai_connectors_title", "@checks.ai_connectors_why", "@checks.ai_connectors_fix"},
 	{"debug_log", SevLow, "@checks.debug_log_title", "@checks.debug_log_why", "@checks.debug_log_fix"},
 	{"many_admins", SevLow, "@checks.many_admins_title", "@checks.many_admins_why", "@checks.many_admins_fix"},
+	{"stale_accounts", SevLow, "@checks.stale_accounts_title", "@checks.stale_accounts_why", "@checks.stale_accounts_fix"},
+	{"dropins", SevLow, "@checks.dropins_title", "@checks.dropins_why", "@checks.dropins_fix"},
+	{"pingbacks", SevLow, "@checks.pingbacks_title", "@checks.pingbacks_why", "@checks.pingbacks_fix"},
 	{"auto_updates_off", SevLow, "@checks.auto_updates_off_title", "@checks.auto_updates_off_why", "@checks.auto_updates_off_fix"},
 	{"proxy_untrusted", SevLow, "@checks.proxy_untrusted_title", "@checks.proxy_untrusted_why", "@checks.proxy_untrusted_fix"},
 	{"headers", SevLow, "@checks.headers_title", "@checks.headers_why", "@checks.headers_fix"},
@@ -403,6 +411,9 @@ var checkTopics = map[string]string{
 	"open_registration":   "@checks.open_registration_passed",
 	"default_admin_name":  "@checks.default_admin_name_passed",
 	"many_admins":         "@checks.many_admins_passed",
+	"stale_accounts":      "@checks.stale_accounts_passed",
+	"dropins":             "@checks.dropins_passed",
+	"pingbacks":           "@checks.pingbacks_passed",
 	"file_editor":         "@checks.file_editor_passed",
 	"config_writable":     "@checks.config_writable_passed",
 	"app_passwords":       "@checks.app_passwords_passed",
@@ -445,6 +456,18 @@ type SecurityInfo struct {
 	ExposedFiles []string `json:"exposed_files"`
 	// AIConnectors: AI providers of WordPress with credentials, while its AI support is on (connector 1.1 and later).
 	AIConnectors []string `json:"ai_connectors"`
+	// Dropins: the drop-ins in wp-content with the name in their header (connector 1.6 and later).
+	Dropins []FindingFile `json:"dropins"`
+	// Stale: accounts that may write content and have not signed in for a long time (connector
+	// 1.6 and later), once the site has noted sign-ins for that long.
+	Stale *StaleAccounts `json:"stale"`
+}
+
+// StaleAccounts are the accounts of a site that may write content and have not signed in for Days days.
+type StaleAccounts struct {
+	Days  int      `json:"days"`
+	Count int      `json:"count"`
+	List  []string `json:"list"`
 }
 
 // ScanResult is the file check a site ran on itself.

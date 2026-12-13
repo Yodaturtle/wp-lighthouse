@@ -143,18 +143,84 @@ func (s *Server) activityExport(c *reqCtx) (any, error) {
 	return nil, errHandled
 }
 
-// activityRules lists the rules of the notifications, with the areas and the accounts known
-// from the activity, for choosing.
+// mayManageRuleGroup tells whether the account may maintain the rules of a group: a central rule
+// (group 0) only a system administrator, a rule of a group whoever manages the group.
+func (s *Server) mayManageRuleGroup(c *reqCtx, groupID int64) bool {
+	if c.remote {
+		return false
+	}
+	if c.grants.Sysadmin {
+		return true
+	}
+	return groupID != 0 && c.grants.Level(groupID) >= auth.LevelManage && !c.grants.Hidden.Groups[groupID]
+}
+
+// ruleChoices are the groups and sites the account may name in a rule.
+func (s *Server) ruleChoices(c *reqCtx) ([]map[string]any, []map[string]any, []string, error) {
+	groups, err := s.app.Store.Groups()
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	groupList := []map[string]any{}
+	allowed := map[int64]bool{}
+	for _, g := range groups {
+		if s.mayManageRuleGroup(c, g.ID) {
+			allowed[g.ID] = true
+			groupList = append(groupList, map[string]any{"id": g.ID, "name": g.Name})
+		}
+	}
+	sites, err := s.app.Store.Sites()
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	siteList := []map[string]any{}
+	ids := []string{}
+	for _, site := range sites {
+		if !allowed[site.GroupID] || c.grants.On(site) < auth.LevelManage || (site.RemoteID != 0 && site.RemoteLevel < int(auth.LevelManage)) {
+			continue
+		}
+		if !c.grants.Sysadmin && c.grants.Hidden.Sites[site.ID] {
+			continue
+		}
+		siteList = append(siteList, map[string]any{"id": site.ID, "name": site.Name, "group_id": site.GroupID, "remote": site.RemoteID != 0})
+		ids = append(ids, site.ID)
+	}
+	return groupList, siteList, ids, nil
+}
+
+// activityRules lists the rules of the notifications the account maintains, with the groups,
+// sites, areas and the accounts known from the activity of those sites, for choosing.
 func (s *Server) activityRules(c *reqCtx) (any, error) {
-	rules, err := s.app.Store.ActivityRules()
+	if c.remote {
+		return nil, forbidden()
+	}
+	groups, sites, ids, err := s.ruleChoices(c)
 	if err != nil {
 		return nil, err
 	}
-	actors, err := s.app.Store.ActivityActors(nil)
+	if !c.grants.Sysadmin && len(groups) == 0 {
+		return nil, forbidden()
+	}
+	all, err := s.app.Store.ActivityRules()
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"rules": rules, "actors": actors, "cats": app.ActivityCats}, nil
+	rules := []store.ActivityRule{}
+	for _, r := range all {
+		if s.mayManageRuleGroup(c, r.GroupID) {
+			rules = append(rules, r)
+		}
+	}
+	var actors []string
+	if c.grants.Sysadmin {
+		actors, err = s.app.Store.ActivityActors(nil)
+	} else {
+		actors, err = s.app.Store.ActivityActors(ids)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"rules": rules, "actors": actors, "cats": app.ActivityCats, "groups": groups, "sites": sites, "central": c.grants.Sysadmin}, nil
 }
 
 // activityRuleSave creates or changes a rule.
@@ -169,29 +235,41 @@ func (s *Server) activityRuleSave(c *reqCtx) (any, error) {
 		if id <= 0 {
 			return nil, notFound()
 		}
+		old, err := s.app.Store.ActivityRuleByID(id)
+		if err != nil || !s.mayManageRuleGroup(c, old.GroupID) {
+			return nil, notFound()
+		}
 	}
-	if err := s.checkRuleScope(in); err != nil {
+	if !s.mayManageRuleGroup(c, in.GroupID) {
+		return nil, forbidden()
+	}
+	if err := s.checkRuleScope(c, in); err != nil {
 		return nil, err
 	}
 	return s.app.SaveActivityRule(id, in, c.actor(), c.ip)
 }
 
-// checkRuleScope makes sure the groups and sites a rule names exist.
-func (s *Server) checkRuleScope(in app.ActivityRuleInput) error {
+// checkRuleScope makes sure the groups and sites a rule names exist and the account may name them.
+func (s *Server) checkRuleScope(c *reqCtx, in app.ActivityRuleInput) error {
 	switch in.Scope {
+	case "all":
+		if !c.grants.Sysadmin || in.GroupID != 0 {
+			return app.Invalid("activity.rule_scope_invalid")
+		}
 	case "groups":
 		groups, err := s.app.Store.Groups()
 		if err != nil {
 			return err
 		}
 		for _, id := range in.Groups {
-			if !slices.ContainsFunc(groups, func(g store.SiteGroup) bool { return g.ID == id }) {
+			if !slices.ContainsFunc(groups, func(g store.SiteGroup) bool { return g.ID == id }) || !s.mayManageRuleGroup(c, id) {
 				return app.Invalid("activity.rule_groups_missing")
 			}
 		}
 	case "sites":
 		for _, id := range in.Sites {
-			if site, err := s.app.Store.Site(id); err != nil || site.RemoteID != 0 {
+			site, err := s.app.Store.Site(id)
+			if err != nil || !s.mayManageRuleGroup(c, site.GroupID) || c.grants.On(site) < auth.LevelManage {
 				return app.Invalid("activity.rule_sites_missing")
 			}
 		}
@@ -203,6 +281,9 @@ func (s *Server) checkRuleScope(in app.ActivityRuleInput) error {
 func (s *Server) activityRuleDelete(c *reqCtx) (any, error) {
 	id, _ := strconv.ParseInt(c.r.PathValue("id"), 10, 64)
 	if id <= 0 {
+		return nil, notFound()
+	}
+	if r, err := s.app.Store.ActivityRuleByID(id); err != nil || !s.mayManageRuleGroup(c, r.GroupID) {
 		return nil, notFound()
 	}
 	if err := s.app.DeleteActivityRule(id, c.actor(), c.ip); err != nil {
