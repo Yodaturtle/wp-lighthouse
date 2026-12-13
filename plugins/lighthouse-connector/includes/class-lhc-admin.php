@@ -168,6 +168,7 @@ class LHC_Admin {
 				$section( 'display', __( 'Display', 'lighthouse-connector' ), 'display' ),
 				$section( 'overview', __( 'User overview', 'lighthouse-connector' ), 'display' ),
 				$section( 'log', __( 'Log', 'lighthouse-connector' ), 'retention' ),
+				$section( 'activity', __( 'Activity', 'lighthouse-connector' ), 'retention' ),
 			);
 			$fields[] = array(
 				'key'     => 'settings_locked',
@@ -269,6 +270,21 @@ class LHC_Admin {
 				'type'    => 'bool',
 				'section' => 'log',
 			);
+			$fields[] = array(
+				'key'     => 'activity_days',
+				'label'   => __( 'Retention of the activity on the site (days)', 'lighthouse-connector' ),
+				'type'    => 'number',
+				'min'     => LHC_State::LOG_DAYS_MIN,
+				'max'     => LHC_State::LOG_DAYS_MAX,
+				'section' => 'activity',
+				'help'    => __( 'Lighthouse fetches the entries soon after they were noted and keeps them for the period set there.', 'lighthouse-connector' ),
+			);
+			$fields[] = array(
+				'key'     => 'activity_forever',
+				'label'   => __( 'Keep the activity on the site for good', 'lighthouse-connector' ),
+				'type'    => 'bool',
+				'section' => 'activity',
+			);
 		}
 		// The privacy report names every connected instance, so only the primary instance
 		// receives it.
@@ -320,6 +336,8 @@ class LHC_Admin {
 					'approval_required' => (bool) LHC_State::g( 'approval_required' ),
 					'log_days'          => 0 === LHC_State::log_days() ? (int) LHC_State::GLOBAL_DEFAULTS['log_days'] : LHC_State::log_days(),
 					'log_forever'       => 0 === LHC_State::log_days(),
+					'activity_days'     => 0 === LHC_Activity::days() ? (int) LHC_State::GLOBAL_DEFAULTS['activity_days'] : LHC_Activity::days(),
+					'activity_forever'  => 0 === LHC_Activity::days(),
 				);
 			},
 			'set'      => function ( $values ) use ( $primary, $slot ) {
@@ -372,10 +390,14 @@ class LHC_Admin {
 						$forever            = array_key_exists( 'log_forever', $values ) ? ! empty( $values['log_forever'] ) : 0 === LHC_State::log_days();
 						$global['log_days'] = LHC_State::clean_log_days( array_key_exists( 'log_days', $values ) ? $values['log_days'] : LHC_State::log_days(), $forever );
 					}
+					if ( array_key_exists( 'activity_days', $values ) || array_key_exists( 'activity_forever', $values ) ) {
+						$forever                 = array_key_exists( 'activity_forever', $values ) ? ! empty( $values['activity_forever'] ) : 0 === LHC_Activity::days();
+						$global['activity_days'] = self::clean_activity_days( array_key_exists( 'activity_days', $values ) ? $values['activity_days'] : LHC_Activity::days(), $forever );
+					}
 					if ( $global ) {
 						LHC_State::set_g( $global );
 					}
-					if ( isset( $global['log_days'] ) ) {
+					if ( isset( $global['log_days'] ) || isset( $global['activity_days'] ) ) {
 						LHC_State::prune_logs();
 						LHC_Embed::prune_log();
 					}
@@ -610,10 +632,11 @@ class LHC_Admin {
 			$values['overview_roles'] = array_values( array_intersect( isset( $_POST['lhc_overview_roles'] ) && is_array( $_POST['lhc_overview_roles'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['lhc_overview_roles'] ) ) : array(), array_keys( self::role_options() ) ) );
 		}
 		if ( $all || 'retention' === $part ) {
-			$values['log_days'] = LHC_State::clean_log_days( isset( $_POST['lhc_log_days'] ) ? absint( $_POST['lhc_log_days'] ) : LHC_State::log_days(), ! empty( $_POST['lhc_log_forever'] ) );
+			$values['log_days']      = LHC_State::clean_log_days( isset( $_POST['lhc_log_days'] ) ? absint( $_POST['lhc_log_days'] ) : LHC_State::log_days(), ! empty( $_POST['lhc_log_forever'] ) );
+			$values['activity_days'] = self::clean_activity_days( isset( $_POST['lhc_activity_days'] ) ? absint( $_POST['lhc_activity_days'] ) : LHC_Activity::days(), ! empty( $_POST['lhc_activity_forever'] ) );
 		}
 		LHC_State::set_g( $values );
-		if ( isset( $values['log_days'] ) ) {
+		if ( isset( $values['log_days'] ) || isset( $values['activity_days'] ) ) {
 			LHC_State::prune_logs();
 			LHC_Embed::prune_log();
 		}
@@ -1514,6 +1537,22 @@ class LHC_Admin {
 	}
 
 	/**
+	 * Turns an entered period of the activity log into one that may be stored: 0 for good,
+	 * otherwise a number of days within the range.
+	 *
+	 * @param mixed $days    Entered days.
+	 * @param bool  $forever Whether the entries are to be kept for good.
+	 * @return int
+	 */
+	public static function clean_activity_days( $days, $forever ) {
+		if ( $forever ) {
+			return 0;
+		}
+		$days = absint( $days );
+		return 0 === $days ? (int) LHC_State::GLOBAL_DEFAULTS['activity_days'] : max( LHC_State::LOG_DAYS_MIN, min( LHC_State::LOG_DAYS_MAX, $days ) );
+	}
+
+	/**
 	 * Retention of what the connector keeps.
 	 *
 	 * @param bool $editable Whether settings can be changed.
@@ -1536,6 +1575,20 @@ class LHC_Admin {
 			esc_html__( 'Keep the log for good', 'lighthouse-connector' )
 		);
 		echo '<p class="lhc-hint">' . esc_html__( 'Applies to the log of every connection and to the notes about backend sessions.', 'lighthouse-connector' ) . '</p>';
+		echo '</div><div class="lhc-card"><h2>' . esc_html__( 'Activity', 'lighthouse-connector' ) . '</h2>';
+		printf(
+			'<div class="lhc-row"><label for="lhc_activity_days">%s</label><div class="lhc-inline"><input type="number" class="lhc-field small" id="lhc_activity_days" name="lhc_activity_days" min="%d" max="%d" value="%d"></div></div>',
+			esc_html__( 'Retention of the activity on the site (days)', 'lighthouse-connector' ),
+			(int) LHC_State::LOG_DAYS_MIN,
+			(int) LHC_State::LOG_DAYS_MAX,
+			0 === LHC_Activity::days() ? (int) LHC_State::GLOBAL_DEFAULTS['activity_days'] : (int) LHC_Activity::days()
+		);
+		printf(
+			'<label class="lhc-switch"><input type="checkbox" role="switch" id="lhc_activity_forever" name="lhc_activity_forever" value="1" data-lhc-forever="lhc_activity_days"%s><span class="lhc-label">%s</span></label>',
+			checked( 0 === LHC_Activity::days(), true, false ),
+			esc_html__( 'Keep the activity on the site for good', 'lighthouse-connector' )
+		);
+		echo '<p class="lhc-hint">' . esc_html__( 'Lighthouse fetches the entries soon after they were noted and keeps them for the period set there.', 'lighthouse-connector' ) . '</p>';
 		echo '</div><div class="lhc-card"><h2>' . esc_html__( 'Fixed periods', 'lighthouse-connector' ) . '</h2><dl class="lhc-facts">';
 		foreach ( array(
 			__( 'Sign-in links', 'lighthouse-connector' ) => __( '60 seconds, once', 'lighthouse-connector' ),

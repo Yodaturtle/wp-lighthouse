@@ -74,6 +74,8 @@ class LHC_Privacy {
 			'lhc_headers'                      => self::NOT_PERSONAL,
 			'lhc_headers_state'                => self::NOT_PERSONAL,
 			'lhc_headers_backup'               => self::NOT_PERSONAL,
+			'lhc_activity_db'                  => self::NOT_PERSONAL,
+			'lhc_activity_fails'               => 'activity',
 			// Transients.
 			'_transient_lhc_lt_*'              => 'sign_in',
 			'_transient_lhc_notice_*'          => self::NOT_PERSONAL,
@@ -87,10 +89,11 @@ class LHC_Privacy {
 			'_transient_lhc_headers_probe'     => self::NOT_PERSONAL,
 			'_transient_lhc_headers_checked'   => self::NOT_PERSONAL,
 			'_transient_lhc_headers_lock'      => self::NOT_PERSONAL,
-			// User meta and cookie; they are not found in the options and are listed for the record.
+			// User meta, cookie and table; they are not found in the options and are listed for the record.
 			'usermeta:lhc_tech_user'           => self::NOT_PERSONAL,
 			'usermeta:' . LHC_Admin::MODE_META => 'display',
 			'cookie:' . LHC_Embed::COOKIE      => 'sign_in',
+			'table:lhc_activity'               => 'activity',
 		);
 	}
 
@@ -135,6 +138,7 @@ class LHC_Privacy {
 	 */
 	public static function report() {
 		$days      = LHC_State::log_days();
+		$activity  = LHC_Activity::days();
 		$field     = function ( $name, ...$flags ) {
 			return array(
 				'name'  => $name,
@@ -302,6 +306,54 @@ class LHC_Privacy {
 					: $term( 'automatic', $uninstall ),
 				'access'    => array( $admins ),
 				'transfer'  => $to( __( 'The changes; the login of the account only to an instance with the right “Users”; reported e-mails only to the primary instance', 'lighthouse-connector' ), __( 'Notifications in Lighthouse.', 'lighthouse-connector' ) ),
+			),
+			array(
+				'id'        => 'activity',
+				'title'     => __( 'Activity of the site', 'lighthouse-connector' ),
+				'type'      => 'logs',
+				'persons'   => array(
+					__( 'People who sign in to the site or change it: users, authors, administrators', 'lighthouse-connector' ),
+					__( 'Accounts with failed sign-ins', 'lighthouse-connector' ),
+				),
+				'fields'    => array(
+					$field( __( 'Time and kind of the activity, how it came (backend, REST API, command line, schedule, Lighthouse)', 'lighthouse-connector' ) ),
+					$field( __( 'Login of the account that acted; for sessions opened from Lighthouse also the name of the person there', 'lighthouse-connector' ), 'identifier' ),
+					$field( __( 'Sign-ins and sign-outs; failed sign-ins of existing accounts, counted per quarter of an hour; no IP addresses', 'lighthouse-connector' ), 'identifier' ),
+					$field( __( 'Title, type and changed fields of content, terms and menus; old and new title, status, address and author', 'lighthouse-connector' ) ),
+					$field( __( 'Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the right “content”)', 'lighthouse-connector' ), 'free_text' ),
+					$field( __( 'File name, type and size of uploaded media (not the file)', 'lighthouse-connector' ) ),
+					$field( __( 'Moderation of comments without text and name of the author', 'lighthouse-connector' ) ),
+					$field( __( 'Accounts created, changed or deleted, with old and new e-mail address and name; changes of roles and passwords (not the password)', 'lighthouse-connector' ), 'identifier' ),
+					$field( __( 'Settings: old and new value of settings of WordPress, only the names of other settings', 'lighthouse-connector' ) ),
+					$field( __( 'Plugins, themes, WordPress, files saved in the file editor, exports and imports, privacy requests by number', 'lighthouse-connector' ) ),
+				),
+				'purpose'   => __( 'Tracing who changed what on the site; notifications in Lighthouse.', 'lighthouse-connector' ),
+				'origin'    => array( $term( 'system' ) ),
+				'storage'   => array( $term( 'database', __( 'Table “lhc_activity” of the site', 'lighthouse-connector' ) ) ),
+				'retention' => 0 === $activity
+					? array(
+						'kind'    => 'forever',
+						'setting' => $setting,
+						/* translators: 1: number of entries, 2: where the setting is */
+						'text'    => sprintf( __( 'For good, at most %1$d entries (setting: %2$s).', 'lighthouse-connector' ), LHC_Activity::MAX_ROWS, $setting ),
+					)
+					: array(
+						'kind'    => 'period',
+						'value'   => $activity,
+						'unit'    => 'days',
+						'from'    => 'created',
+						'setting' => $setting,
+						/* translators: 1: number of days, 2: number of entries, 3: where the setting is */
+						'text'    => sprintf( __( '%1$d days, at most %2$d entries (setting: %3$s).', 'lighthouse-connector' ), $activity, LHC_Activity::MAX_ROWS, $setting ),
+					),
+				'deletion'  => 0 === $activity
+					? $term( 'none', __( 'The period is set to “for good”; the oldest entries go when the limit is reached.', 'lighthouse-connector' ) . ' ' . $uninstall )
+					: $term( 'automatic', $uninstall ),
+				'access'    => array( __( 'Connected Lighthouse instances with the right “activity”', 'lighthouse-connector' ) ),
+				'transfer'  => $to( __( 'The entries, except the comparisons of texts; these only on request to an instance that also holds the right “content”', 'lighthouse-connector' ), __( 'Activity log and notifications in Lighthouse.', 'lighthouse-connector' ) ),
+				'note'      => LHC_Activity::enabled()
+					? __( 'A connection holds the right “activity”: the activity is noted.', 'lighthouse-connector' )
+					: __( 'No connection holds the right “activity”: nothing is noted.', 'lighthouse-connector' ),
 			),
 			array(
 				'id'        => 'sign_in',

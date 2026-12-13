@@ -93,8 +93,8 @@ export function settingsIndex() {
     ['mail', tr('settings.event_auto_updates')],
     ['mail', tr('settings.event_site_state')],
     ['mail', tr('settings.event_findings')],
-    ['mail', tr('settings.event_site_changes')],
     ['mail', tr('settings.event_site_mails')],
+    ['mail', tr('activity.rules_title')],
     ['coupling', tr('settings.remotes')],
     ['coupling', tr('settings.tokens')],
     ['coupling', tr('settings.repo_remotes')],
@@ -105,6 +105,7 @@ export function settingsIndex() {
     ['retention', tr('settings.retention_history_days')],
     ['retention', tr('mail_settings.log_days')],
     ['retention', tr('settings.retention_notification_days')],
+    ['retention', tr('settings.retention_activity_days')],
     ['retention', tr('settings.retention_fetched_days')],
     ['retention', tr('settings.retention_backup_days')],
     ['instance', tr('settings.instance_key_and_sites')]

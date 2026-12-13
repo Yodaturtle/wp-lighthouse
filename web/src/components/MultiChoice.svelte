@@ -3,7 +3,7 @@
   // Several choices out of a long list: the chosen ones as entries to remove, a search field to add more.
   import Combobox from './Combobox.svelte';
 
-  let { id, value = [], items = [], load = null, serverSearch = false, known = [], placeholder = tr('common.add_more'), onchange } = $props();
+  let { id, value = [], items = [], load = null, serverSearch = false, known = [], placeholder = tr('common.add_more'), allowCustom = false, onchange } = $props();
 
   let picked = $state(''); // the search field empties itself after every choice
   let entries = $state([]); // choices seen while searching, for names of new values
@@ -20,9 +20,21 @@
     picked = '';
   }
   const remove = (v) => onchange?.(value.filter((x) => x !== v));
+
+  // With allowCustom, Enter takes over what was typed when no entry of the list was chosen.
+  function custom(e) {
+    if (!allowCustom || e.key !== 'Enter' || e.defaultPrevented || e.target?.tagName !== 'INPUT') return;
+    const typed = e.target.value.trim();
+    if (!typed) return;
+    e.preventDefault();
+    add(typed);
+    e.target.value = '';
+    e.target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 </script>
 
-<div class="multi-choice">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="multi-choice" onkeydown={custom}>
   {#if value.length}
     <ul class="choice-chips">
       {#each value as v (v)}

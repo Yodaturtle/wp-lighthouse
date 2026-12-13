@@ -21,6 +21,8 @@ type Retention struct {
 	FetchedDays int `json:"fetched_days"`
 	// BackupDays is how long backups of sites are kept.
 	BackupDays int `json:"backup_days"`
+	// ActivityDays is how long the activity log of the sites is kept.
+	ActivityDays int `json:"activity_days"`
 }
 
 // Periods of a new installation, and the range that may be set.
@@ -34,8 +36,10 @@ const (
 	DefaultFetchedDays = 7
 	// DefaultBackupDays: a month of backups unless set otherwise.
 	DefaultBackupDays = 30
-	MinRetentionDays  = 1
-	MaxRetentionDays  = 3650
+	// DefaultActivityDays: a year of activity, for tracing changes.
+	DefaultActivityDays = 365
+	MinRetentionDays    = 1
+	MaxRetentionDays    = 3650
 	// KeepForever as a period: nothing is deleted on its own.
 	KeepForever = 0
 )
@@ -57,12 +61,12 @@ func (a *App) Retention() Retention {
 	return Retention{AuditDays: days("retention_audit_days", DefaultAuditDays), JobDays: days("retention_job_days", DefaultJobDays),
 		HistoryDays: days("retention_history_days", DefaultHistoryDays), MailLogDays: a.MailConfig().LogDays,
 		NotificationDays: days("retention_notification_days", DefaultNotificationDays), FetchedDays: days("retention_fetched_days", DefaultFetchedDays),
-		BackupDays: days("retention_backup_days", DefaultBackupDays)}
+		BackupDays: days("retention_backup_days", DefaultBackupDays), ActivityDays: days("retention_activity_days", DefaultActivityDays)}
 }
 
 // SaveRetention stores the retention periods; they take effect with the next clean-up.
 func (a *App) SaveRetention(in Retention) error {
-	for _, n := range []int{in.AuditDays, in.JobDays, in.HistoryDays, in.MailLogDays, in.NotificationDays, in.FetchedDays, in.BackupDays} {
+	for _, n := range []int{in.AuditDays, in.JobDays, in.HistoryDays, in.MailLogDays, in.NotificationDays, in.FetchedDays, in.BackupDays, in.ActivityDays} {
 		if !validRetention(n) {
 			return InvalidP("errors.retention_range", lang.Params{"min": MinRetentionDays, "max": MaxRetentionDays})
 		}
@@ -77,6 +81,9 @@ func (a *App) SaveRetention(in Retention) error {
 		return err
 	}
 	if err := a.Store.SetSetting("retention_backup_days", strconv.Itoa(in.BackupDays)); err != nil {
+		return err
+	}
+	if err := a.Store.SetSetting("retention_activity_days", strconv.Itoa(in.ActivityDays)); err != nil {
 		return err
 	}
 	if err := a.Store.SetSetting("retention_audit_days", strconv.Itoa(in.AuditDays)); err != nil {
@@ -114,6 +121,11 @@ func (a *App) EnforceRetention() {
 	if r.NotificationDays != KeepForever {
 		if _, err := a.Store.PruneNotifications(now.AddDate(0, 0, -r.NotificationDays).Unix()); err != nil {
 			a.Log.Error("retention: notifications not cleaned", "error", err.Error())
+		}
+	}
+	if r.ActivityDays != KeepForever {
+		if _, err := a.Store.PruneActivity(now.AddDate(0, 0, -r.ActivityDays).Unix()); err != nil {
+			a.Log.Error("retention: activity not cleaned", "error", err.Error())
 		}
 	}
 	a.PruneFetched(r.FetchedDays)

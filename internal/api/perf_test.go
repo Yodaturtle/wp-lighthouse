@@ -168,7 +168,7 @@ func perfHarness(t *testing.T) *harness {
 // statements: a list costs the same with three sites as with nine, and no request more than
 // its budget. A statement per row would show here before anybody notices it in use.
 func TestReadsDoNotGrowWithSites(t *testing.T) {
-	budget := map[string]int64{"/api/privacy": 72}
+	budget := map[string]int64{"/api/privacy": 76}
 	count := func(sites int) (map[string]int64, []string) {
 		h := perfHarness(t)
 		ids := perfSeed(t, h, sites, 6, 3)

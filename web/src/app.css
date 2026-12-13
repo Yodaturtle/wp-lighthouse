@@ -1054,3 +1054,17 @@ tr.drop-inside > td:first-child { box-shadow: inset 0 2px 0 var(--accent), inset
 .choice-list { display: grid; gap: 8px; }
 .choice-list .check { display: flex; align-items: center; gap: 8px; }
 .choice-list .check .grow { flex: 1 1 auto; }
+
+/* Activity log: changed values and the comparison of a text */
+.activity-changes { margin-top: 12px; }
+.activity-changes td { vertical-align: top; overflow-wrap: anywhere; }
+.activity-changes .removed-value { color: var(--error); }
+.activity-changes .added-value { color: var(--ok); }
+.activity-diff { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; max-height: 420px; overflow: auto; }
+.activity-diff > div { padding: 2px 10px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid transparent; }
+.activity-diff .mark { display: inline-block; width: 16px; color: var(--muted); user-select: none; }
+.activity-diff .add { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.activity-diff .del { border-left-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--error) 50%, transparent); }
+.activity-diff .same { color: var(--muted); }
+.activity-diff .skip { color: var(--muted); font-style: italic; font-family: inherit; }
+.activity-rules-area { padding: 0 18px 18px; border-top: 1px solid var(--border); }

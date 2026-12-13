@@ -28,7 +28,7 @@ func TestPrivacyReportAndExport(t *testing.T) {
 	h.must("GET", "/api/privacy", nil, &out)
 	report := out.Report
 	if report.Schema != "privacy-report/1" || report.Application != "WP Lighthouse (Test)" || report.Kind != "application" || report.Version != "test" || report.Created == "" ||
-		len(report.Categories) != 19 || len(report.Notices["unclassified"]) != 0 || len(out.View.Groups) < 6 || out.View.Categories != 19 {
+		len(report.Categories) != 20 || len(report.Notices["unclassified"]) != 0 || len(out.View.Groups) < 6 || out.View.Categories != 20 {
 		t.Fatalf("report: %+v", report)
 	}
 	text := map[string]string{}
@@ -85,7 +85,7 @@ func TestPrivacyReportAndExport(t *testing.T) {
 	}
 	body, _ = io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if parsed, problems, err := privacyreport.Parse(body); err != nil || len(problems) != 0 || len(parsed.Categories) != 19 || !strings.Contains(resp.Header.Get("Content-Disposition"), ".json") {
+	if parsed, problems, err := privacyreport.Parse(body); err != nil || len(problems) != 0 || len(parsed.Categories) != 20 || !strings.Contains(resp.Header.Get("Content-Disposition"), ".json") {
 		t.Fatalf("json export: %v %v", err, problems)
 	}
 

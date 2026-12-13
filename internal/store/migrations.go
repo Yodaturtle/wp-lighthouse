@@ -916,4 +916,56 @@ ALTER TABLE backups ADD COLUMN place_error TEXT NOT NULL DEFAULT '';
 -- The storage the backups of a group go to ('': this instance), and of a site ('group': as its group, 'local').
 ALTER TABLE site_groups ADD COLUMN backup_storage TEXT NOT NULL DEFAULT '';
 ALTER TABLE site_backup_settings ADD COLUMN storage TEXT NOT NULL DEFAULT 'group';
+`, `
+-- What people did on a site, as its connector noted it (connector 1.5.0). seq is the number of the
+-- entry on the site; changes reported by older connectors have seq 0 and their ref.
+CREATE TABLE site_activity (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	site_id TEXT NOT NULL,
+	site_name TEXT NOT NULL DEFAULT '',
+	seq INTEGER NOT NULL DEFAULT 0,
+	ref TEXT NOT NULL DEFAULT '',
+	ts INTEGER NOT NULL,
+	kind TEXT NOT NULL,
+	cat TEXT NOT NULL,
+	actor TEXT NOT NULL DEFAULT '',
+	via TEXT NOT NULL DEFAULT '',
+	object_type TEXT NOT NULL DEFAULT '',
+	object_id INTEGER NOT NULL DEFAULT 0,
+	object TEXT NOT NULL DEFAULT '',
+	data TEXT NOT NULL DEFAULT '{}',
+	diff INTEGER NOT NULL DEFAULT 0,
+	fetched_at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX site_activity_entry ON site_activity(site_id, seq, ref);
+CREATE INDEX site_activity_site_ts ON site_activity(site_id, ts);
+CREATE INDEX site_activity_ts ON site_activity(ts);
+-- How far the activity of a site was fetched, and what the site last said it has.
+CREATE TABLE site_activity_state (
+	site_id TEXT PRIMARY KEY,
+	seq INTEGER NOT NULL DEFAULT 0,
+	head INTEGER NOT NULL DEFAULT 0,
+	fetched_at INTEGER NOT NULL DEFAULT 0,
+	error TEXT NOT NULL DEFAULT ''
+);
+-- Rules that turn activity into notifications: which sites, areas and accounts, how and to whom.
+CREATE TABLE activity_rules (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	name TEXT NOT NULL,
+	enabled INTEGER NOT NULL DEFAULT 1,
+	scope TEXT NOT NULL DEFAULT 'all',
+	groups TEXT NOT NULL DEFAULT '[]',
+	sites TEXT NOT NULL DEFAULT '[]',
+	cats TEXT NOT NULL DEFAULT '[]',
+	users_mode TEXT NOT NULL DEFAULT '',
+	users TEXT NOT NULL DEFAULT '[]',
+	skip_lighthouse INTEGER NOT NULL DEFAULT 1,
+	delivery TEXT NOT NULL DEFAULT 'now',
+	hour INTEGER NOT NULL DEFAULT 7,
+	recipients TEXT NOT NULL DEFAULT '',
+	digest_from INTEGER NOT NULL DEFAULT 0,
+	digest_at INTEGER NOT NULL DEFAULT 0,
+	created_by TEXT NOT NULL DEFAULT '',
+	created_at INTEGER NOT NULL
+);
 `}

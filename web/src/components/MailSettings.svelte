@@ -12,6 +12,7 @@
   import SecretField from './SecretField.svelte';
   import Dialog from './Dialog.svelte';
   import DataTable from './DataTable.svelte';
+  import ActivityRules from './ActivityRules.svelte';
 
   let { view: given } = $props();
   // The form starts from the settings it was opened with and keeps its own state after that.
@@ -406,10 +407,13 @@
     <label class="check"><input type="checkbox" bind:checked={notify.auto} /> {tr('settings.event_auto_updates')}</label>
     <label class="check"><input type="checkbox" bind:checked={notify.reach} /> {tr('settings.event_site_state')}</label>
     <label class="check"><input type="checkbox" bind:checked={notify.findings} /> {tr('settings.event_findings')}</label>
-    <label class="check"><input type="checkbox" id="ml-changes" bind:checked={notify.changes} /> {tr('settings.event_site_changes')}</label>
     <label class="check"><input type="checkbox" id="ml-site-mail" bind:checked={notify.site_mail} /> {tr('settings.event_site_mails')}</label>
     <div class="row"><button class="btn primary" type="submit">{tr('common.save')}</button></div>
   </form>
+</div>
+
+<div class="activity-rules-area">
+  <ActivityRules />
 </div>
 
 {#if testDialog}

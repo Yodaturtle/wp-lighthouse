@@ -6,8 +6,9 @@ import (
 	"time"
 )
 
-// What a site reports as changed without Lighthouse becomes notifications: once each, from
-// fixed texts, without staying in the stored report.
+// What a site reports as changed without Lighthouse goes to the activity log and, through the
+// rule taken over from the former switch, becomes notifications: once each, from fixed texts,
+// without staying in the stored report.
 func TestSiteEventsBecomeNotifications(t *testing.T) {
 	h := newHarness(t)
 	h.setupAndLogin()
@@ -51,13 +52,13 @@ func TestSiteEventsBecomeNotifications(t *testing.T) {
 			t.Fatalf("site of the notification: %+v", n)
 		}
 	}
-	plugin, okP := bySubject["Plugin aktiviert: Demo Filter 5.3"]
-	admin, okA := bySubject["Neuer Administrator: max<script>"]
+	plugin, okP := bySubject["Neu: Plugin aktiviert (5.3): Demo Filter"]
+	admin, okA := bySubject["Neu: Administrator hinzugefügt: max<script>"]
 	mail, okM := bySubject["E-Mail der Seite (Updates): Deine Website wurde aktualisiert"]
 	if !okP || !okA || !okM {
 		t.Fatalf("subjects: %+v", bySubject)
 	}
-	if n := list.Items[plugin]; n.Event != "site_change" || n.Actor != "erika" || !strings.Contains(n.Body, "erika") {
+	if n := list.Items[plugin]; n.Event != "site_activity" || n.Actor != "erika" || !strings.Contains(n.Body, "erika") {
 		t.Fatalf("change: %+v", n)
 	}
 	if n := list.Items[admin]; n.Actor != "" || strings.Contains(n.Body, "von") {
@@ -81,7 +82,22 @@ func TestSiteEventsBecomeNotifications(t *testing.T) {
 	f.events = append(f.events, map[string]any{"id": "aaaaaaaaaaaa0009", "t": now, "kind": "theme_switched", "object": "Example Theme"})
 	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
 	h.must("GET", "/api/notifications", nil, &list)
-	if list.Unread != 1 || list.Items[0].Subject != "Theme gewechselt: Example Theme" {
+	if list.Unread != 1 || list.Items[0].Subject != "Neu: Theme gewechselt: Example Theme" {
 		t.Fatalf("a further event: %+v", list.Items[0])
+	}
+	// Each change stands once in the activity log of the site, the e-mail does not.
+	var act struct {
+		Items []struct {
+			Kind  string `json:"kind"`
+			Cat   string `json:"cat"`
+			Actor string `json:"actor"`
+			Text  string `json:"text"`
+		} `json:"items"`
+		Total int `json:"total"`
+	}
+	h.must("GET", "/api/sites/"+id+"/activity", nil, &act)
+	// The site lists its notes newest first: the first in its list happened last.
+	if act.Total != 3 || act.Items[0].Kind != "theme_switched" || act.Items[1].Kind != "plugin_activated" || act.Items[1].Actor != "erika" || act.Items[1].Cat != "extensions" || act.Items[2].Kind != "admin_added" {
+		t.Fatalf("activity: %+v", act)
 	}
 }

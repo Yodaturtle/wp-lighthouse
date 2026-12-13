@@ -72,6 +72,15 @@ class LHC_Events {
 	}
 
 	/**
+	 * Whether a command of Lighthouse runs right now.
+	 *
+	 * @return bool
+	 */
+	public static function in_command() {
+		return self::$commands > 0;
+	}
+
+	/**
 	 * Notes an event.
 	 *
 	 * @param string $kind   What happened.
@@ -82,6 +91,7 @@ class LHC_Events {
 		if ( self::$commands > 0 || ! LHC_State::any_paired() || lhc_is_disabled() ) {
 			return;
 		}
+		LHC_Activity::from_event( (string) $kind, (string) $object, isset( $more['version'] ) ? (string) $more['version'] : '' );
 		$user  = function_exists( 'wp_get_current_user' ) ? wp_get_current_user() : null;
 		$actor = $user && $user->exists() ? (string) $user->user_login : ( defined( 'WP_CLI' ) && WP_CLI ? 'wp-cli' : '' );
 		$entry = array(

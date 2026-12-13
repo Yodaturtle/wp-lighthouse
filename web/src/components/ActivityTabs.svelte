@@ -2,15 +2,21 @@
   import { tr } from '../lib/i18n.js';
   // Header of the activity area: what Lighthouse did on the sites (the history) and who changed
   // what in Lighthouse (the log) share one menu entry.
-  import { isAdmin } from '../lib/app.svelte.js';
+  import { isAdmin, canManageAny } from '../lib/app.svelte.js';
 
   let { current, actions = null } = $props();
 
-  const tabs = $derived([{ name: 'jobs', label: tr('common.history') }, { name: 'notifications', label: tr('notifications.title') }, ...(isAdmin() ? [{ name: 'audit', label: tr('common.log') }] : [])]);
+  const tabs = $derived([
+    { name: 'jobs', label: tr('common.history') },
+    ...(canManageAny() ? [{ name: 'site-activity', label: tr('activity.tab_sites') }] : []),
+    { name: 'notifications', label: tr('notifications.title') },
+    ...(isAdmin() ? [{ name: 'audit', label: tr('common.log') }] : [])
+  ]);
+  const HINTS = { audit: 'activity_tabs.audit_hint', notifications: 'activity_tabs.notifications_hint', 'site-activity': 'activity_tabs.sites_hint' };
 </script>
 
 <div class="page-head">
-  <div class="title-block"><h1>{tr('common.activity')}</h1><div class="sub">{current === 'audit' ? tr('activity_tabs.audit_hint') : current === 'notifications' ? tr('activity_tabs.notifications_hint') : tr('activity_tabs.jobs_hint')}</div></div>
+  <div class="title-block"><h1>{tr('common.activity')}</h1><div class="sub">{tr(HINTS[current] || 'activity_tabs.jobs_hint')}</div></div>
   {#if actions}<div class="page-actions">{@render actions()}</div>{/if}
 </div>
 {#if tabs.length > 1}

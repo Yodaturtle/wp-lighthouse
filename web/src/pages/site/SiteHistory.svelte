@@ -7,6 +7,7 @@
   import { jobPartMenu } from '../../lib/menus.js';
   import { get } from '../../lib/api.js';
   import NotificationDialog from '../../components/NotificationDialog.svelte';
+  import ActivityList from '../../components/ActivityList.svelte';
 
   let { data, historyView = $bindable() } = $props();
 
@@ -60,7 +61,9 @@
   ];
 </script>
 
-{#if historyView === 'notes'}
+{#if historyView === 'activity'}
+  <ActivityList site={data.site} />
+{:else if historyView === 'notes'}
   <div id="site-notes">
     <DataTable rows={notes || []} columns={noteColumns} sortKey="ts" sortDir={-1} loading={notes === null} searchPlaceholder={tr('notifications.search')} empty={tr('notifications.none')} onrow={(r) => (note = r)}>
       {#snippet cell(row)}

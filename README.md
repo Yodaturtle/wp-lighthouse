@@ -26,6 +26,7 @@ Lighthouse delivers both plugins itself in the matching version; they do not hav
 - **Security:** hardening checks, protection switches, security headers, file check, vulnerability advisories (CERT-Bund, WPVulnerability)
 - **Backups:** incremental – only changed files and tables travel, every content is stored once, every backup is complete on its own; downloaded as ordinary ZIP archives; per site with schedule, encryption and regular checks; optionally on external storages (WebDAV/Nextcloud, SFTP, S3, Google Drive, Dropbox, OneDrive/SharePoint, a gateway) – central or per site group; restore, staging copy, move to another address
 - **Monitoring:** availability, certificates, notifications in the interface and by email (SMTP, Microsoft 365)
+- **Activity log:** who did what on the sites – sign-ins, content, media, users, settings, plugins and themes –, the changed text on request, rules for notifications (at once or as a daily summary), CSV export
 - **Sign-in:** local accounts with passkeys and second factor, OpenID Connect (generic, Keycloak, Microsoft Entra ID)
 - **Several instances:** instances can be coupled in one direction (use the sites and the repository of another instance); a site can belong to several instances
 - **Privacy:** privacy report with retention periods, also for the plugins of the sites; per site a complete report of WordPress, all plugins and themes with their makers, the settings that matter and the reports of the plugins; export as PDF and Markdown

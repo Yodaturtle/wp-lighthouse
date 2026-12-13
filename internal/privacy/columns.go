@@ -194,6 +194,17 @@ var columns = map[string]map[string]string{
 		"file": Fetched, "created_by": Fetched, "created_at": Fetched,
 	},
 	"notification_seen": {"user_id": Accounts, "seen_id": Accounts},
+	"site_activity": {
+		"id": NotPersonal, "site_id": NotPersonal, "site_name": Activity, "seq": NotPersonal, "ref": NotPersonal, "ts": Activity, "kind": Activity,
+		"cat": Activity, "actor": Activity, "via": Activity, "object_type": Activity, "object_id": Activity, "object": Activity, "data": Activity,
+		"diff": NotPersonal, "fetched_at": Activity,
+	},
+	"site_activity_state": {"site_id": NotPersonal, "seq": NotPersonal, "head": NotPersonal, "fetched_at": NotPersonal, "error": NotPersonal},
+	"activity_rules": {
+		"id": NotPersonal, "name": Configuration, "enabled": Configuration, "scope": Configuration, "groups": Configuration, "sites": Configuration,
+		"cats": Configuration, "users_mode": Configuration, "users": Activity, "skip_lighthouse": Configuration, "delivery": Configuration,
+		"hour": Configuration, "recipients": Configuration, "digest_from": NotPersonal, "digest_at": NotPersonal, "created_by": Configuration, "created_at": Configuration,
+	},
 	"notifications": {
 		"id": NotPersonal, "ts": Notifications, "event": Notifications, "level": Notifications, "site_id": Notifications, "site_name": Notifications,
 		"subject": Notifications, "body": Notifications, "actor": Notifications, "ref": NotPersonal, "group_ref": NotPersonal,

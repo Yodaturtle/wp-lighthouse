@@ -18,11 +18,14 @@ class LHC_Heartbeat {
 
 	const HOOK = 'lhc_heartbeat';
 
+	const ACTIVITY_HOOK = 'lhc_activity_ping';
+
 	/**
 	 * Registers the hooks.
 	 */
 	public static function init() {
 		add_action( self::HOOK, array( __CLASS__, 'send_all' ) );
+		add_action( self::ACTIVITY_HOOK, array( __CLASS__, 'activity_all' ) );
 		foreach ( array( 'upgrader_process_complete', 'activated_plugin', 'deactivated_plugin', 'deleted_plugin', 'switch_theme' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'soon' ), 99, 0 );
 		}
@@ -56,6 +59,62 @@ class LHC_Heartbeat {
 		if ( ! $next || $next > time() + 2 * MINUTE_IN_SECONDS ) {
 			wp_schedule_single_event( time() + 30, self::HOOK );
 		}
+	}
+
+	/**
+	 * Schedules a short message after new activity, so Lighthouse fetches the entries soon; also
+	 * after changes made through the REST API of WordPress, which the block editor uses.
+	 */
+	public static function activity_soon() {
+		if ( LHC_Rest::running() || wp_next_scheduled( self::ACTIVITY_HOOK ) ) {
+			return;
+		}
+		wp_schedule_single_event( time() + 20, self::ACTIVITY_HOOK );
+	}
+
+	/**
+	 * Scheduled run: every connection with the capability "activity" learns where the log stands.
+	 */
+	public static function activity_all() {
+		foreach ( LHC_State::paired_slots( true ) as $slot ) {
+			LHC_State::in_slot( $slot, array( __CLASS__, 'activity' ) );
+		}
+	}
+
+	/**
+	 * Tells the instance of the connection in use where the activity log stands. The message
+	 * carries no entries; Lighthouse fetches them with a signed command. Best effort.
+	 */
+	public static function activity() {
+		if ( ! LHC_State::is_paired() || lhc_is_disabled() || ! LHC_State::is_approved() || ! LHC_State::has_cap( 'activity' ) ) {
+			return;
+		}
+		$state = LHC_Activity::report();
+		if ( ! $state ) {
+			return;
+		}
+		$body = wp_json_encode(
+			array(
+				'v'     => LHC_PROTOCOL,
+				'site'  => (string) LHC_State::value( 'site_id' ),
+				'type'  => 'activity',
+				'iat'   => time(),
+				'nonce' => LHC_Crypto::token( 16 ),
+				'data'  => array( 'head' => (int) $state['head'] ),
+			)
+		);
+		wp_remote_post(
+			untrailingslashit( (string) LHC_State::value( 'url' ) ) . '/connector/v1/heartbeat',
+			array(
+				'timeout'  => 5,
+				'blocking' => false,
+				'headers'  => array(
+					'Content-Type'      => 'application/json',
+					LHC_Rest::SIGNATURE => LHC_Crypto::sign( $body ),
+				),
+				'body'     => $body,
+			)
+		);
 	}
 
 	/**

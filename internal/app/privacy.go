@@ -40,7 +40,7 @@ func (a *App) PrivacyReport() (privacyreport.Report, error) {
 	adv := a.AdvisorySettings()
 	sources, _ := a.Store.SourceURLs()
 	v := privacy.Values{
-		AuditDays: r.AuditDays, JobDays: r.JobDays, HistoryDays: r.HistoryDays, MailLogDays: mail.LogDays, NotificationDays: r.NotificationDays, FetchedDays: r.FetchedDays, BackupDays: r.BackupDays,
+		AuditDays: r.AuditDays, JobDays: r.JobDays, HistoryDays: r.HistoryDays, MailLogDays: mail.LogDays, NotificationDays: r.NotificationDays, ActivityDays: r.ActivityDays, FetchedDays: r.FetchedDays, BackupDays: r.BackupDays,
 		SessionHours: int(a.SessionMaxAge().Hours()), IdleHours: int(SessionIdle.Hours()),
 		MailMode: mail.Mode, SignIn: oidc.Enabled, Directory: a.DirectoryEnabled(), LoginLog: a.Cfg.LoginLog != "",
 		Advisories: adv.Enabled, PluginVulns: adv.Plugins, Sources: len(sources) > 0,

@@ -101,6 +101,16 @@ func (s *Server) connectorHeartbeat(w http.ResponseWriter, r *http.Request) {
 		s.writeSigned(w, map[string]any{"ok": true, "site": site.ID, "nonce": msg.Nonce, "time": now})
 		return
 	}
+	if msg.Type == "activity" {
+		// New activity on the site (connector 1.5.0): the entries are fetched with a signed command.
+		var data struct {
+			Head int64 `json:"head"`
+		}
+		json.Unmarshal(msg.Data, &data)
+		s.app.ActivityPing(site, data.Head)
+		s.writeSigned(w, map[string]any{"ok": true, "site": site.ID, "nonce": msg.Nonce, "time": now})
+		return
+	}
 	if msg.Type == "report" && len(msg.Data) > 0 {
 		if err := s.app.ProcessReport(site, msg.Data); err != nil {
 			writeError(w, app.Invalid("errors.report_incomplete"))

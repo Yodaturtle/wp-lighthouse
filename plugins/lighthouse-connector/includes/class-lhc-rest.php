@@ -603,7 +603,9 @@ class LHC_Rest {
 			}
 			wp_clear_auth_cookie();
 			wp_set_current_user( (int) $tech );
+			LHC_Activity::$lighthouse_by = (string) $actor;
 			wp_set_auth_cookie( (int) $tech, false, is_ssl() );
+			LHC_Activity::signed_in_from_lighthouse( get_userdata( (int) $tech ), $actor, $embed );
 			LHC_State::log( 'login', $actor, true, $embed ? __( 'Backend session opened in Lighthouse as the Lighthouse user', 'lighthouse-connector' ) : __( 'Backend session opened as the Lighthouse user', 'lighthouse-connector' ) );
 			wp_safe_redirect( $target );
 			exit;
@@ -617,7 +619,9 @@ class LHC_Rest {
 		}
 		wp_clear_auth_cookie();
 		wp_set_current_user( $own->ID );
+		LHC_Activity::$lighthouse_by = (string) $actor;
 		wp_set_auth_cookie( $own->ID, false, is_ssl() );
+		LHC_Activity::signed_in_from_lighthouse( $own, $actor, $embed );
 		LHC_State::log( 'login', $actor, true, sprintf( $embed ? __( 'Backend session opened in Lighthouse as %s', 'lighthouse-connector' ) : __( 'Backend session opened as %s', 'lighthouse-connector' ), $own->user_login ) );
 		wp_safe_redirect( $target );
 		exit;

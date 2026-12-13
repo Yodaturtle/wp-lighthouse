@@ -32,6 +32,7 @@
   import Privacy from './pages/Privacy.svelte';
   import Users from './pages/Users.svelte';
   import Audit from './pages/Audit.svelte';
+  import SiteActivity from './pages/SiteActivity.svelte';
   import Settings from './pages/Settings.svelte';
   import Handoff from './pages/Handoff.svelte';
   import JobDialog from './pages/JobDialog.svelte';
@@ -151,7 +152,7 @@
     { name: 'plugins', label: tr('common.plugins'), also: ['repo', 'bundles', 'store'] },
     { name: 'security', label: tr('common.security') },
     ...(canManageAny() ? [{ name: 'backups', label: tr('site_backups.title') }, { name: 'users', label: tr('common.users') }] : []),
-    { name: 'jobs', label: tr('common.activity'), also: ['audit', 'notifications'] },
+    { name: 'jobs', label: tr('common.activity'), also: ['audit', 'notifications', 'site-activity'] },
     ...(isAdmin() ? [{ name: 'privacy', label: tr('common.privacy') }, { name: 'settings', label: tr('common.settings') }] : [])
   ]);
 
@@ -393,6 +394,8 @@
         <Jobs />
       {:else if app.route.name === 'notifications'}
         <Notifications />
+      {:else if app.route.name === 'site-activity' && canManageAny()}
+        <SiteActivity />
       {:else if app.route.name === 'privacy' && isAdmin()}
         <Privacy />
       {:else if app.route.name === 'audit' && isAdmin()}

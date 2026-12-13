@@ -173,6 +173,7 @@ class LHC_Inventory {
 			'admin_menu_at'       => LHC_Menu::noted_at(),
 			'staging'             => LHC_Staging::info(),
 			'events'              => LHC_Events::for_report(),
+			'activity'            => LHC_Activity::report(),
 			'health'              => LHC_Health::for_report(),
 			'rest'                => array(
 				'only_signed_in' => LHC_Features::is_on( 'rest_guests' ),

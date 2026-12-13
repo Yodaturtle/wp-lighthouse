@@ -244,9 +244,13 @@ func clipText(s string, limit int) string {
 // siteEvents turns the events of a report into notifications. Everything a site says is taken
 // as untrusted text: bounded, without control characters, and only as a parameter of fixed
 // texts. Events from before the site came to Lighthouse are left out.
-func (a *App) siteEvents(site store.Site, events []ReportEvent) {
+// Changes go to the activity log; a site that keeps one of its own (activity) delivers them there.
+func (a *App) siteEvents(site store.Site, events []ReportEvent, activity bool) {
 	if len(events) > maxReportEvents {
 		events = events[:maxReportEvents]
+	}
+	if !activity {
+		a.legacyActivity(site, events)
 	}
 	now := a.Clock().Unix()
 	// The site lists its notes newest first; they are taken in the order they happened.
@@ -255,31 +259,17 @@ func (a *App) siteEvents(site store.Site, events []ReportEvent) {
 		if !eventID.MatchString(e.ID) || e.Time < site.CreatedAt || e.Time > now+int64(time.Hour/time.Second) {
 			continue
 		}
-		object, version, actor := reportText(e.Object, 150), reportText(e.Version, 40), reportText(e.Actor, 60)
-		note := Note{Site: &site, Ref: e.ID, At: e.Time, Actor: actor}
-		if e.Kind == "mail" {
-			kind := mailKind(object)
-			if kind == "" {
-				continue
-			}
-			note.Event = EventSiteMail
-			note.Subject = lang.T("notifications.mail_subject", lang.Params{"kind": kind, "subject": reportText(e.Subject, 200)})
-			note.Body = multilineText(e.Text, 3000)
-		} else {
-			if version != "" {
-				object += " " + version
-			}
-			note.Event = EventSiteChange
-			note.Subject = changeSubject(e.Kind, lang.Params{"object": object})
-			if note.Subject == "" || object == "" {
-				continue
-			}
-			if actor != "" {
-				note.Body = lang.T("notifications.changed_by", lang.Params{"actor": actor, "site": site.Name})
-			} else {
-				note.Body = lang.T("notifications.changed_on", lang.Params{"site": site.Name})
-			}
+		// Changes become notifications through the rules of the activity log.
+		if e.Kind != "mail" {
+			continue
 		}
+		kind := mailKind(reportText(e.Object, 150))
+		if kind == "" {
+			continue
+		}
+		note := Note{Site: &site, Ref: e.ID, At: e.Time, Actor: reportText(e.Actor, 60), Event: EventSiteMail,
+			Subject: lang.T("notifications.mail_subject", lang.Params{"kind": kind, "subject": reportText(e.Subject, 200)}),
+			Body:    multilineText(e.Text, 3000)}
 		a.announce(note)
 	}
 }

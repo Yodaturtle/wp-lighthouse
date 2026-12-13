@@ -22,12 +22,14 @@ type Report struct {
 	Shared []SharedEntry `json:"shared_security"`
 	// Events are changes made on the site without Lighthouse and e-mails it reports instead of
 	// sending them. They become notifications and are not kept with the report.
-	Events           []ReportEvent `json:"events"`
-	WPVersion        string        `json:"wp_version"`
-	PHPVersion       string        `json:"php_version"`
-	ConnectorVersion string        `json:"connector_version"`
-	Capabilities     []string      `json:"capabilities"`
-	CapsLocked       bool          `json:"caps_locked"`
+	Events []ReportEvent `json:"events"`
+	// Activity says where the activity log of the site stands (connector 1.5.0); nil without the capability.
+	Activity         *ActivityReport `json:"activity"`
+	WPVersion        string          `json:"wp_version"`
+	PHPVersion       string          `json:"php_version"`
+	ConnectorVersion string          `json:"connector_version"`
+	Capabilities     []string        `json:"capabilities"`
+	CapsLocked       bool            `json:"caps_locked"`
 	// Role is "secondary" when another instance is the primary one on the site. Connectors before
 	// 0.13 know one instance only and report nothing.
 	Role         string          `json:"role"`
@@ -224,7 +226,10 @@ func (a *App) ProcessReport(site store.Site, raw json.RawMessage) error {
 	if err := a.Store.SaveReport(site.ID, string(storedReport(raw)), meta, plugins, themes); err != nil {
 		return err
 	}
-	a.siteEvents(site, rep.Events)
+	a.siteEvents(site, rep.Events, rep.Activity != nil)
+	if rep.Activity != nil {
+		a.activityHead(site, rep.Activity.Head)
+	}
 	// The capabilities may have changed, and with them the sites that may be shown in a frame.
 	a.forgetFrameSources()
 	a.RecomputeSecurity(site.ID)

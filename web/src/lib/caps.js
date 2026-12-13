@@ -2,7 +2,7 @@
 // depend on each other.
 
 // Restoring goes with backing up: both are one right under the name of the backup.
-export const REQUESTABLE_CAPS = ['updates', 'plugins', 'settings', 'content', 'users', 'login', 'login_tech', 'embed', 'staging', 'files', 'backup'];
+export const REQUESTABLE_CAPS = ['updates', 'plugins', 'settings', 'content', 'users', 'login', 'login_tech', 'embed', 'staging', 'files', 'backup', 'activity'];
 
 // Rights that build on the backend sign-in.
 const NEEDS_LOGIN = ['login_tech', 'embed'];

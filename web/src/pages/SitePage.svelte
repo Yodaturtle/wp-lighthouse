@@ -134,15 +134,19 @@
   const setPart = (key) => go(`${base}/${key}`);
 
   // The history has several views; an address names one of them.
-  let historyView = $state(['versions', 'notes'].includes(app.route.params[2]) ? app.route.params[2] : app.route.params[1] === 'log' ? 'log' : 'jobs');
+  let historyView = $state(['versions', 'notes', 'activity'].includes(app.route.params[2]) ? app.route.params[2] : app.route.params[1] === 'log' ? 'log' : 'jobs');
   // The parts of the history: jobs, versions of the extensions, notifications and the log of the site.
   const historyParts = $derived([
-    ...(data?.history ? [{ key: 'jobs', label: tr('site_page.history_jobs') }, { key: 'versions', label: tr('site_page.versions') }] : []),
+    ...(data?.history ? [{ key: 'jobs', label: tr('site_page.history_jobs') }] : []),
+    ...(manager ? [{ key: 'activity', label: tr('activity.tab') }] : []),
+    ...(data?.history ? [{ key: 'versions', label: tr('site_page.versions') }] : []),
     { key: 'notes', label: tr('notifications.title') },
     { key: 'log', label: tr('common.log') }
   ]);
   $effect(() => {
+    const view = app.route.params[2];
     if (app.route.params[1] === 'log') historyView = 'log';
+    else if (app.route.params[1] === 'history' && ['versions', 'notes', 'activity'].includes(view)) historyView = view;
   });
 
   async function run(fn, done) {

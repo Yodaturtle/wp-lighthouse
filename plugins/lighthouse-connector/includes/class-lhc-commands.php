@@ -101,6 +101,9 @@ class LHC_Commands {
 			case 'files.delete':
 			case 'files.mkdir':
 				return 'files';
+			case 'activity.read':
+			case 'activity.diff':
+				return 'activity';
 		}
 		$manage = LHC_Manage::commands();
 		return isset( $manage[ $command ] ) ? $manage[ $command ] : null;
@@ -152,6 +155,12 @@ class LHC_Commands {
 		switch ( $command ) {
 			case 'ping':
 				return array( 'pong' => true );
+
+			case 'activity.read':
+				return LHC_Activity::read( $args );
+
+			case 'activity.diff':
+				return LHC_Activity::diff( $args );
 
 			case 'report':
 				if ( ! empty( $args['scan'] ) ) {

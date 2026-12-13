@@ -43,10 +43,12 @@ const (
 	CapBackup = "backup"
 	// CapRestore lets an instance replace the database and the files of a site by a backup.
 	CapRestore = "restore"
+	// CapActivity lets an instance read the activity log of the site (connector 1.5.0).
+	CapActivity = "activity"
 )
 
 // AllCapabilities lists every known capability in display order.
-var AllCapabilities = []string{CapInventory, CapUpdates, CapPlugins, CapLogin, CapLoginTech, CapSettings, CapContent, CapUsers, CapEmbed, CapStaging, CapFiles, CapBackup, CapRestore}
+var AllCapabilities = []string{CapInventory, CapUpdates, CapPlugins, CapLogin, CapLoginTech, CapSettings, CapContent, CapUsers, CapEmbed, CapStaging, CapFiles, CapBackup, CapRestore, CapActivity}
 
 // Command is the signed envelope sent from Lighthouse to a site.
 type Command struct {

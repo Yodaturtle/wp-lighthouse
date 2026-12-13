@@ -155,6 +155,9 @@ type App struct {
 	storages    storageCache
 	storageAuth sync.Map
 	poolSync    sync.Map
+	// activityBusy: sites whose activity is being fetched; activityAgain: fetch once more after.
+	activityBusy  sync.Map
+	activityAgain sync.Map
 }
 
 // New creates the application services.
@@ -217,6 +220,7 @@ func (a *App) Start() {
 		go a.jobWorker(i)
 	}
 	a.pruneBuilt(true)
+	a.migrateActivityRules()
 	a.workers.Add(1)
 	go func() {
 		defer a.workers.Done()
@@ -279,6 +283,7 @@ func (a *App) housekeeping() {
 			a.pruneBuilt(false)
 			a.checkBackupsTick()
 			a.syncPendingPools()
+			a.activityDigestTick()
 		}
 	}
 }

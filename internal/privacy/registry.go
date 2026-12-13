@@ -35,6 +35,7 @@ const (
 	Notifications = "notifications"
 	Fetched       = "fetched"
 	Backups       = "backups"
+	Activity      = "activity"
 )
 
 // Values are the settings in force that the report shows instead of fixed texts.
@@ -45,6 +46,8 @@ type Values struct {
 	MailLogDays int
 	// NotificationDays is how long notifications are kept.
 	NotificationDays int
+	// ActivityDays is how long the activity log of the sites is kept.
+	ActivityDays int
 	// FetchedDays is how long archives fetched from sites are kept.
 	FetchedDays int
 	// BackupDays is how long backups of sites are kept.
@@ -236,6 +239,13 @@ func Categories(v Values) []rp.Category {
 	notes.Retention = days(v.NotificationDays, "created", tx(Notifications, "retention", lang.Params{"days": v.NotificationDays, "where": where["where"]}), lang.T("privacy.retention_forever", where))
 	notes.Deletion = deletionFor(v.NotificationDays, lang.T("privacy.deletion_daily", nil))
 
+	activity := base(Activity, "logs")
+	activity.Origin = terms("external", lang.T("privacy.origin_sites", nil))
+	activity.Storage = terms("database", "")
+	activity.Retention = days(v.ActivityDays, "created", tx(Activity, "retention", lang.Params{"days": v.ActivityDays, "where": where["where"]}), lang.T("privacy.retention_forever", where))
+	activity.Deletion = deletionFor(v.ActivityDays, lang.T("privacy.deletion_daily", nil))
+	activity.Note = tx(Activity, "note")
+
 	mail := base(Mail, "communication")
 	mail.Origin = terms("admin", "", "system", "")
 	mail.Storage = terms("database", "")
@@ -375,5 +385,5 @@ func Categories(v Values) []rp.Category {
 	environment.Retention = rp.Retention{Kind: "environment", Text: lang.T("privacy.retention_environment", nil)}
 	environment.Deletion = rp.Term{Term: "environment", Text: ""}
 
-	return []rp.Category{managed, backups, passthrough, accounts, credentials, mail, repository, fetched, audit, jobs, notes, appLog, loginLog, sessions, browser, configuration, coupling, external, environment}
+	return []rp.Category{managed, backups, passthrough, accounts, credentials, mail, repository, fetched, audit, jobs, notes, activity, appLog, loginLog, sessions, browser, configuration, coupling, external, environment}
 }

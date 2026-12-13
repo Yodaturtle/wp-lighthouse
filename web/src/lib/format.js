@@ -44,7 +44,8 @@ export const CAP_LABELS = {
   staging: tr('format.staging_copies'),
   files: tr('format.files_access'),
   backup: tr('format.backup_access'),
-  restore: tr('format.restore_access')
+  restore: tr('format.restore_access'),
+  activity: tr('format.activity_access')
 };
 
 export const CHANNELS = [
@@ -277,6 +278,7 @@ export const NOTE_EVENTS = {
   findings: tr('notifications.event_findings'),
   advisory: tr('notifications.event_advisory'),
   site_change: tr('notifications.event_site_change'),
-  site_mail: tr('notifications.event_site_mail')
+  site_mail: tr('notifications.event_site_mail'),
+  site_activity: tr('notifications.event_site_activity')
 };
 export const NOTE_LEVELS = { info: tr('notifications.level_info'), ok: tr('notifications.level_ok'), warn: tr('notifications.level_warn'), error: tr('notifications.level_error') };

@@ -342,10 +342,15 @@ type fakeSite struct {
 	secInfo map[string]any
 	// reportExtra: further fields of the inventory report.
 	reportExtra map[string]any
-	scan        map[string]any
-	reportArgs  map[string]any
-	scansAsked  int // reports that asked for the file check; a later plain report must not hide one
-	pages       map[string]fakePage
+	// activity: the entries of the activity log of the site, oldest first; activityDiff the
+	// comparisons by id; activityReads counts activity.read.
+	activity      []map[string]any
+	activityDiff  map[int64]any
+	activityReads int
+	scan          map[string]any
+	reportArgs    map[string]any
+	scansAsked    int // reports that asked for the file check; a later plain report must not hide one
+	pages         map[string]fakePage
 	// reports counts inventory commands. With staleResults a changing command answers with
 	// the inventory from before the change, like a site whose old code is still loaded.
 	reports      int
@@ -496,6 +501,13 @@ func (f *fakeSite) report() map[string]any {
 	}
 	for k, v := range f.reportExtra {
 		rep[k] = v
+	}
+	if f.activity != nil {
+		head, oldest := int64(0), int64(0)
+		if n := len(f.activity); n > 0 {
+			head, oldest = f.activity[n-1]["id"].(int64), f.activity[0]["id"].(int64)
+		}
+		rep["activity"] = map[string]any{"head": head, "oldest": oldest, "days": 30}
 	}
 	if f.scan != nil {
 		rep["security_scan"] = f.scan
@@ -662,6 +674,31 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 			status = "done"
 		}
 		f.answer(w, cmd, true, "", "", map[string]any{"status": status, "table": 2 - f.moveLeft, "tables": 2, "rewritten": 7, "home": f.movedTo})
+	case "activity.read":
+		f.activityReads++
+		after, _ := cmd.Args["after"].(float64)
+		limit, _ := cmd.Args["limit"].(float64)
+		items := []map[string]any{}
+		head, oldest := int64(0), int64(0)
+		for _, e := range f.activity {
+			id := e["id"].(int64)
+			if oldest == 0 {
+				oldest = id
+			}
+			head = id
+			if id > int64(after) && len(items) < int(limit) {
+				items = append(items, e)
+			}
+		}
+		f.answer(w, cmd, true, "", "", map[string]any{"quiet": true, "head": head, "oldest": oldest, "items": items})
+	case "activity.diff":
+		id, _ := cmd.Args["id"].(float64)
+		d, ok := f.activityDiff[int64(id)]
+		if !ok {
+			f.answer(w, cmd, false, "NOT_FOUND", "gone", nil)
+			return
+		}
+		f.answer(w, cmd, true, "", "", map[string]any{"quiet": true, "diff": d})
 	case "report":
 		f.reports++
 		f.reportArgs = cmd.Args

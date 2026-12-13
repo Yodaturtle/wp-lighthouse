@@ -255,7 +255,7 @@ func TestInventoryOfCoupledSites(t *testing.T) {
 func TestRetentionForGood(t *testing.T) {
 	h := newHarness(t)
 	h.setupAndLogin()
-	h.must("PUT", "/api/settings/retention", map[string]any{"audit_days": 0, "job_days": 0, "history_days": 0, "mail_log_days": 0, "notification_days": 0, "fetched_days": 0, "backup_days": 0}, nil)
+	h.must("PUT", "/api/settings/retention", map[string]any{"audit_days": 0, "job_days": 0, "history_days": 0, "mail_log_days": 0, "notification_days": 0, "fetched_days": 0, "backup_days": 0, "activity_days": 0}, nil)
 	var settings struct {
 		Retention app.Retention `json:"retention"`
 	}

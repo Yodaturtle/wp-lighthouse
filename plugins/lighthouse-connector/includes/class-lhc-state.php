@@ -30,7 +30,7 @@ class LHC_State {
 	 * Known capabilities in display order. Reading them needs no translation, because the check
 	 * of a session runs before the language of the user is known.
 	 */
-	const CAP_KEYS       = array( 'inventory', 'updates', 'plugins', 'login', 'login_tech', 'settings', 'content', 'users', 'embed', 'staging', 'files', 'backup', 'restore' );
+	const CAP_KEYS       = array( 'inventory', 'updates', 'plugins', 'login', 'login_tech', 'settings', 'content', 'users', 'embed', 'staging', 'files', 'backup', 'restore', 'activity' );
 	const OPTION_MANAGED = 'lhc_managed';
 	const OPTION_SLOTS   = 'lhc_slots';
 	const OPTION_GLOBAL  = 'lhc_global';
@@ -60,6 +60,8 @@ class LHC_State {
 		'rest_open'         => array(),
 		// Days the log of commands and the notes about embedded sessions are kept.
 		'log_days'          => 90,
+		// Days the entries of the activity log stay on the site until Lighthouse has fetched them.
+		'activity_days'     => 30,
 	);
 
 	const LOG_DAYS_MIN = 1;
@@ -437,6 +439,7 @@ class LHC_State {
 			'files'      => __( 'Read, change and delete the files of the WordPress folder', 'lighthouse-connector' ),
 			'backup'     => __( 'Back up the database and the files of the site', 'lighthouse-connector' ),
 			'restore'    => __( 'Restore a backup onto the site, replacing its database and files', 'lighthouse-connector' ),
+			'activity'   => __( 'Read the activity of the site: sign-ins and changes, with the account that made them', 'lighthouse-connector' ),
 		);
 	}
 
@@ -577,6 +580,9 @@ class LHC_State {
 		}
 		$caps = array_values( array_intersect( self::CAP_KEYS, array_unique( $caps ) ) );
 		self::put( self::name( self::OPTION_CAPS ), $caps );
+		if ( class_exists( 'LHC_Activity' ) ) {
+			LHC_Activity::recheck();
+		}
 		// Without the capability no browser session of the Lighthouse user may stay open.
 		if ( ! in_array( 'login_tech', $caps, true ) && class_exists( 'LHC_Tech_User' ) ) {
 			LHC_Tech_User::destroy_sessions();
@@ -710,6 +716,7 @@ class LHC_State {
 	 */
 	public static function prune_logs() {
 		LHC_Events::prune();
+		LHC_Activity::prune();
 		LHC_Pack::prune();
 		LHC_Files::prune();
 		LHC_Backup::prune();

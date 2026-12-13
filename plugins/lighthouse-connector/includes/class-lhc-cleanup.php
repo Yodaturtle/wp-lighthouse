@@ -28,12 +28,12 @@ class LHC_Cleanup {
 	/**
 	 * Options of the site as a whole.
 	 */
-	const SITE_OPTIONS = array( 'lhc_events', 'lhc_health', 'lhc_packs', 'lhc_parts', 'lhc_backup', 'lhc_managed', 'lhc_queue', 'lhc_poll_lock', 'lhc_scan', 'lhc_harden', 'lhc_features', 'lhc_slots', 'lhc_global', 'lhc_recovery', 'lhc_owners', 'lhc_admin_menu', 'lhc_staging', 'lhc_embed_log', 'lhc_embed_origins', 'lhc_embed_header', 'lhc_trusted_proxies', 'lhc_proxy_seen', 'lhc_tech_sessions_ended', 'lhc_shared_security', 'lhc_site_uid', 'lhc_custom_caps', 'lhc_headers', 'lhc_headers_state', 'lhc_headers_backup', 'lhc_boot' );
+	const SITE_OPTIONS = array( 'lhc_events', 'lhc_health', 'lhc_packs', 'lhc_parts', 'lhc_backup', 'lhc_managed', 'lhc_queue', 'lhc_poll_lock', 'lhc_scan', 'lhc_harden', 'lhc_features', 'lhc_slots', 'lhc_global', 'lhc_recovery', 'lhc_owners', 'lhc_admin_menu', 'lhc_staging', 'lhc_embed_log', 'lhc_embed_origins', 'lhc_embed_header', 'lhc_trusted_proxies', 'lhc_proxy_seen', 'lhc_tech_sessions_ended', 'lhc_shared_security', 'lhc_site_uid', 'lhc_custom_caps', 'lhc_headers', 'lhc_headers_state', 'lhc_headers_backup', 'lhc_boot', 'lhc_activity_db', 'lhc_activity_fails' );
 
 	/**
 	 * Scheduled events.
 	 */
-	const HOOKS = array( 'lhc_heartbeat', 'lhc_poll', 'lhc_poll_now', 'lhc_queue_run', 'lhc_health_check' );
+	const HOOKS = array( 'lhc_heartbeat', 'lhc_poll', 'lhc_poll_now', 'lhc_queue_run', 'lhc_health_check', 'lhc_activity_ping' );
 
 	/**
 	 * The option of a connection.
@@ -65,6 +65,10 @@ class LHC_Cleanup {
 		foreach ( self::SITE_OPTIONS as $option ) {
 			delete_option( $option );
 		}
+		// The activity log has a table of its own.
+		$table = $wpdb->prefix . 'lhc_activity';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table.
+		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- transients with generated names.
 		$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%lhc%'" );
 		foreach ( (array) $names as $name ) {

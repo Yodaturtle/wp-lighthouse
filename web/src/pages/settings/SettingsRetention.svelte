@@ -22,6 +22,7 @@
       <RetentionField row id="r-history" label={tr('settings.retention_history_days')} bind:value={retention.history_days} fallback={730} />
       <RetentionField row id="r-mail" label={tr('mail_settings.log_days')} bind:value={retention.mail_log_days} fallback={90} />
       <RetentionField row id="r-notes" label={tr('settings.retention_notification_days')} bind:value={retention.notification_days} fallback={90} />
+      <RetentionField row id="r-activity" label={tr('settings.retention_activity_days')} bind:value={retention.activity_days} fallback={365} />
       <RetentionField row id="r-fetched" label={tr('settings.retention_fetched_days')} bind:value={retention.fetched_days} fallback={7} />
       <RetentionField row id="r-backups" label={tr('settings.retention_backup_days')} bind:value={retention.backup_days} fallback={30} />
     </div>
