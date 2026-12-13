@@ -339,11 +339,13 @@ type fakeSite struct {
 	mediaBytes []byte
 	// Security: further reported facts, the file check, the arguments of the last report
 	// command and public pages by path and query for the checks from outside.
-	secInfo    map[string]any
-	scan       map[string]any
-	reportArgs map[string]any
-	scansAsked int // reports that asked for the file check; a later plain report must not hide one
-	pages      map[string]fakePage
+	secInfo map[string]any
+	// reportExtra: further fields of the inventory report.
+	reportExtra map[string]any
+	scan        map[string]any
+	reportArgs  map[string]any
+	scansAsked  int // reports that asked for the file check; a later plain report must not hide one
+	pages       map[string]fakePage
 	// reports counts inventory commands. With staleResults a changing command answers with
 	// the inventory from before the change, like a site whose old code is still loaded.
 	reports      int
@@ -491,6 +493,9 @@ func (f *fakeSite) report() map[string]any {
 	}
 	if f.secInfo != nil {
 		rep["security_info"] = f.secInfo
+	}
+	for k, v := range f.reportExtra {
+		rep[k] = v
 	}
 	if f.scan != nil {
 		rep["security_scan"] = f.scan

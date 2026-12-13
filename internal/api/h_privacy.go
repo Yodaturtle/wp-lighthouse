@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"lighthouse/internal/app"
+	"lighthouse/internal/auth"
 	"lighthouse/internal/lang"
 	"lighthouse/internal/pdfdoc"
 	"lighthouse/internal/privacy"
@@ -223,4 +224,41 @@ func (s *Server) privacyCenterExport(c *reqCtx) (any, error) {
 	}
 	s.app.Store.Audit(c.actor(), c.ip, "export", "", lang.Ref("auditlog.privacy_center_export", lang.Params{"count": len(in.Picks)}))
 	return nil, errHandled
+}
+
+// siteGDPR returns the privacy report of a whole site; with refresh=1 the reports of its
+// plugins are read anew first.
+func (s *Server) siteGDPR(c *reqCtx) (any, error) {
+	site, err := s.loadSite(c, auth.LevelManage)
+	if err != nil {
+		return nil, err
+	}
+	return s.app.SiteGDPR(c.r.Context(), site, c.actor(), c.r.URL.Query().Get("refresh") == "1")
+}
+
+// siteGDPRExport sends the privacy report of a whole site as PDF or Markdown.
+func (s *Server) siteGDPRExport(format string) func(c *reqCtx) (any, error) {
+	return func(c *reqCtx) (any, error) {
+		site, err := s.loadSite(c, auth.LevelManage)
+		if err != nil {
+			return nil, err
+		}
+		doc, err := s.app.SiteGDPRDocument(c.r.Context(), site, c.actor())
+		if err != nil {
+			return nil, err
+		}
+		name := lang.T("gdpr.file_name", nil) + "-" + fileWord(site.Name) + "-" + time.Now().Format("2006-01-02")
+		if format == "pdf" {
+			if err := sendPDF(c, doc, name+".pdf"); err != nil {
+				return nil, err
+			}
+		} else {
+			c.w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+			c.w.Header().Set("Content-Disposition", `attachment; filename="`+name+`.md"`)
+			c.w.Header().Set("Cache-Control", "no-store")
+			c.w.Write([]byte(pdfdoc.Markdown(doc)))
+		}
+		s.app.Store.Audit(c.actor(), c.ip, "site.privacy_export", site.Name, "@auditlog.site_gdpr_export")
+		return nil, errHandled
+	}
 }

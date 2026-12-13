@@ -70,6 +70,9 @@ class LHC_Inventory {
 				'modified' => self::modified( $file ),
 				// The page the plugin names for itself in its header.
 				'uri'      => isset( $data['PluginURI'] ) ? esc_url_raw( (string) $data['PluginURI'], array( 'http', 'https' ) ) : '',
+				// Who makes it and what it does, as its header says.
+				'author'   => self::header_text( isset( $data['Author'] ) ? $data['Author'] : '', 200 ),
+				'about'    => self::header_text( isset( $data['Description'] ) ? $data['Description'] : '', 400 ),
 			);
 		}
 
@@ -91,6 +94,9 @@ class LHC_Inventory {
 				'active'  => $slug === $active_theme,
 				'update'  => isset( $theme_updates->response[ $slug ]['new_version'] ) ? (string) $theme_updates->response[ $slug ]['new_version'] : '',
 				'source'  => $source,
+				'author'  => self::header_text( $theme->get( 'Author' ), 200 ),
+				'about'   => self::header_text( $theme->get( 'Description' ), 400 ),
+				'uri'     => esc_url_raw( (string) $theme->get( 'ThemeURI' ), array( 'http', 'https' ) ),
 			);
 		}
 
@@ -181,9 +187,91 @@ class LHC_Inventory {
 			'cron'                => ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? 'system' : 'wp',
 			'plugins'             => $plugins,
 			'themes'              => $themes,
+			'mu_plugins'          => self::mu_plugins(),
+			'dropins'             => self::dropins(),
+			'privacy_facts'       => self::privacy_facts(),
 			// Updates other code hides from WordPress, and how old the update data is.
 			'update_watch'        => LHC_Update_Watch::report(),
 			'time'                => time(),
+		);
+	}
+
+	/**
+	 * A text from the header of a plugin or theme: without markup, shortened.
+	 *
+	 * @param mixed $text Header value.
+	 * @param int   $max  Most characters.
+	 * @return string
+	 */
+	private static function header_text( $text, $max ) {
+		$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) ) ) );
+		return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $max ) : substr( $text, 0, $max );
+	}
+
+	/**
+	 * The must-use plugins: they run without being switched on and are not in the plugin list.
+	 *
+	 * @return array
+	 */
+	private static function mu_plugins() {
+		$out = array();
+		foreach ( get_mu_plugins() as $file => $data ) {
+			$out[] = array(
+				'file'    => (string) $file,
+				'name'    => self::header_text( '' !== $data['Name'] ? $data['Name'] : $file, 200 ),
+				'version' => (string) $data['Version'],
+				'author'  => self::header_text( $data['Author'], 200 ),
+				'about'   => self::header_text( $data['Description'], 400 ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * The drop-ins in wp-content that replace parts of WordPress (cache, database, errors).
+	 *
+	 * @return array
+	 */
+	private static function dropins() {
+		$out = array();
+		foreach ( get_dropins() as $file => $data ) {
+			$out[] = array(
+				'file'    => (string) $file,
+				'name'    => self::header_text( isset( $data['Name'] ) && '' !== $data['Name'] ? $data['Name'] : $file, 200 ),
+				'version' => isset( $data['Version'] ) ? (string) $data['Version'] : '',
+				'author'  => self::header_text( isset( $data['Author'] ) ? $data['Author'] : '', 200 ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Settings of WordPress that matter for a privacy statement. Counts only, no persons.
+	 *
+	 * @return array
+	 */
+	private static function privacy_facts() {
+		$roles = array();
+		$users = count_users();
+		foreach ( isset( $users['avail_roles'] ) && is_array( $users['avail_roles'] ) ? $users['avail_roles'] : array() as $role => $count ) {
+			if ( $count > 0 && 'none' !== $role ) {
+				$roles[ (string) $role ] = (int) $count;
+			}
+		}
+		$policy = (int) get_option( 'wp_page_for_privacy_policy' );
+		return array(
+			'registration'        => (bool) get_option( 'users_can_register' ),
+			'default_role'        => (string) get_option( 'default_role' ),
+			'comments_open'       => 'open' === get_option( 'default_comment_status' ),
+			'comments_signed_in'  => (bool) get_option( 'comment_registration' ),
+			'comments_name_email' => (bool) get_option( 'require_name_email' ),
+			'comments_cookies'    => (bool) get_option( 'show_comments_cookies_opt_in' ),
+			'comments_count'      => (int) wp_count_comments()->total_comments,
+			'avatars'             => (bool) get_option( 'show_avatars' ),
+			'emoji_cdn'           => false !== has_action( 'wp_head', 'print_emoji_detection_script' ),
+			'search_engines'      => (bool) get_option( 'blog_public' ),
+			'privacy_page'        => $policy && 'publish' === get_post_status( $policy ) ? (string) get_permalink( $policy ) : '',
+			'roles'               => $roles,
 		);
 	}
 

@@ -195,7 +195,7 @@ class LHC_Privacy {
 				'type'      => 'content',
 				'persons'   => array( __( 'Users and authors of the site', 'lighthouse-connector' ) ),
 				'fields'    => array(
-					$field( __( 'Versions, plugins, themes, number of users and security facts of the site (regularly)', 'lighthouse-connector' ) ),
+					$field( __( 'Versions, plugins and themes with their makers, number of users per role and of comments, settings that matter for privacy and security facts of the site (regularly)', 'lighthouse-connector' ) ),
 					$field( __( 'User accounts: login name, name, e-mail address, roles, time of registration (on request)', 'lighthouse-connector' ), 'identifier' ),
 					$field( __( 'Content (on request)', 'lighthouse-connector' ), 'free_text' ),
 					$field( __( 'Media (on request)', 'lighthouse-connector' ) ),

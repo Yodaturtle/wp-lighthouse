@@ -22,6 +22,7 @@
   import SiteSecurity from './site/SiteSecurity.svelte';
   import SiteHistory from './site/SiteHistory.svelte';
   import SiteFiles from './site/SiteFiles.svelte';
+  import SiteGDPR from './site/SiteGDPR.svelte';
   import SiteBackups from './site/SiteBackups.svelte';
   import SiteMenus from './site/SiteMenus.svelte';
 
@@ -119,6 +120,7 @@
     // Backups and files are reached where the site grants the right and is called directly.
     ...(canBackups ? [{ key: 'backups', label: tr('site_backups.title') }] : []),
     ...(canFiles ? [{ key: 'files', label: tr('site_files.title') }] : []),
+    ...(manager ? [{ key: 'privacy', label: tr('gdpr.tab') }] : []),
     { key: 'history', label: tr('common.history') }
   ]);
   const param = $derived(app.route.params[1] || 'overview');
@@ -327,6 +329,8 @@
     {/key}
   {:else if tab === 'files'}
     <SiteFiles {site} />
+  {:else if tab === 'privacy'}
+    <SiteGDPR {site} />
   {:else if tab === 'backups'}
     <SiteBackups {site} />
   {:else}

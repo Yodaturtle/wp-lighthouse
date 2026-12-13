@@ -940,7 +940,7 @@ return array (
     'Version %s installed again.' => 'Version %s erneut installiert.',
     'Version %s installed and activated.' => 'Version %s installiert und aktiviert.',
     'Version %s installed.' => 'Version %s installiert.',
-    'Versions, plugins, themes, number of users and security facts of the site (regularly)' => 'Versionen, Plugins, Themes, Anzahl der Benutzer und Sicherheitsmerkmale der Seite (regelmäßig)',
+    'Versions, plugins and themes with their makers, number of users per role and of comments, settings that matter for privacy and security facts of the site (regularly)' => 'Versionen, Plugins und Themes mit ihren Herstellern, Anzahl der Benutzer je Rolle und der Kommentare, Einstellungen mit Datenschutzbezug und Sicherheitsangaben der Seite (regelmäßig)',
     'Visitor address' => 'Besucheradresse',
     'Visitors and users of the site' => 'Besucher und Benutzer der Seite',
     'Visitors no longer read user names at /wp-json/wp/v2/users. Author names on posts stay visible.' => 'Besucher lesen unter /wp-json/wp/v2/users keine Benutzernamen mehr aus. Autorennamen an Beiträgen bleiben sichtbar.',

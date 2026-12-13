@@ -3840,7 +3840,7 @@ msgid "Version %s installed."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:198
-msgid "Versions, plugins, themes, number of users and security facts of the site (regularly)"
+msgid "Versions, plugins and themes with their makers, number of users per role and of comments, settings that matter for privacy and security facts of the site (regularly)"
 msgstr ""
 
 #: includes/class-lhc-admin.php:165 includes/class-lhc-admin.php:1613

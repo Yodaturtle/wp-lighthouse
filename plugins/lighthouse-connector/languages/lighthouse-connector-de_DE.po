@@ -3841,8 +3841,8 @@ msgid "Version %s installed."
 msgstr "Version %s installiert."
 
 #: includes/class-lhc-privacy.php:198
-msgid "Versions, plugins, themes, number of users and security facts of the site (regularly)"
-msgstr "Versionen, Plugins, Themes, Anzahl der Benutzer und Sicherheitsmerkmale der Seite (regelmäßig)"
+msgid "Versions, plugins and themes with their makers, number of users per role and of comments, settings that matter for privacy and security facts of the site (regularly)"
+msgstr "Versionen, Plugins und Themes mit ihren Herstellern, Anzahl der Benutzer je Rolle und der Kommentare, Einstellungen mit Datenschutzbezug und Sicherheitsangaben der Seite (regelmäßig)"
 
 #: includes/class-lhc-admin.php:165 includes/class-lhc-admin.php:1613
 msgid "Visitor address"

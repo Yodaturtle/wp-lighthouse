@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,9 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.4.0 =
+* The inventory names the makers and the purpose of plugins and themes, the must-use plugins, the drop-ins and the settings of WordPress that matter for a privacy statement (counts only, no persons), for the privacy report of the whole site in Lighthouse.
 
 = 1.3.0 =
 * Themes from the Lighthouse repository show their updates in the theme updates of WordPress and can be updated there.

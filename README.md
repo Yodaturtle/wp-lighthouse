@@ -28,7 +28,7 @@ Lighthouse delivers both plugins itself in the matching version; they do not hav
 - **Monitoring:** availability, certificates, notifications in the interface and by email (SMTP, Microsoft 365)
 - **Sign-in:** local accounts with passkeys and second factor, OpenID Connect (generic, Keycloak, Microsoft Entra ID)
 - **Several instances:** instances can be coupled in one direction (use the sites and the repository of another instance); a site can belong to several instances
-- **Privacy:** privacy report with retention periods, also for the plugins of the sites; export as PDF
+- **Privacy:** privacy report with retention periods, also for the plugins of the sites; per site a complete report of WordPress, all plugins and themes with their makers, the settings that matter and the reports of the plugins; export as PDF and Markdown
 - **Languages:** English and German; the language of the instance is chosen at setup, every account can set another one for itself. The plugins follow the language of the WordPress site
 - Light and dark mode
 
