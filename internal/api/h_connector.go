@@ -134,9 +134,11 @@ func (s *Server) connectorCatalog(w http.ResponseWriter, r *http.Request) {
 	}
 	var data struct {
 		Plugins []app.InstalledPlugin `json:"plugins"`
+		Themes  []app.InstalledTheme  `json:"themes"`
 	}
 	json.Unmarshal(msg.Data, &data)
-	s.writeSigned(w, map[string]any{"ok": true, "site": site.ID, "nonce": msg.Nonce, "stamp": s.app.CatalogStamp(site), "plugins": s.app.Catalog(site, data.Plugins)})
+	s.writeSigned(w, map[string]any{"ok": true, "site": site.ID, "nonce": msg.Nonce, "stamp": s.app.CatalogStamp(site),
+		"plugins": s.app.Catalog(site, data.Plugins), "themes": s.app.CatalogThemes(site, data.Themes)})
 }
 
 // connectorPackage hands out a repository package for an update a site starts itself.
@@ -148,13 +150,14 @@ func (s *Server) connectorPackage(w http.ResponseWriter, r *http.Request) {
 	var data struct {
 		Slug    string `json:"slug"`
 		Version string `json:"version"`
+		Kind    string `json:"kind"`
 	}
 	json.Unmarshal(msg.Data, &data)
 	if s.app.Paused() {
 		writeError(w, app.Fail(http.StatusConflict, "PAUSED", "errors.packages_paused"))
 		return
 	}
-	pkg, err := s.app.PackageForSite(site, data.Slug, data.Version)
+	pkg, err := s.app.PackageForSite(site, data.Slug, data.Version, data.Kind)
 	if err != nil {
 		writeError(w, err)
 		return

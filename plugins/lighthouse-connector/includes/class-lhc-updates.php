@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Plugins that come from the Lighthouse repository show their updates in the normal
- * plugin list and can be updated there like any other plugin. The list of available
+ * Plugins and themes that come from the Lighthouse repository show their updates in the normal
+ * lists of WordPress and can be updated there like any other plugin or theme. The list of available
  * versions is signed by Lighthouse; the package is requested only when an update starts
  * and is checked like a package that Lighthouse distributes (size, hash, signature).
  * For these plugins Lighthouse is authoritative: updates from WordPress.org are hidden.
@@ -30,7 +30,8 @@ class LHC_Updates {
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'on_check' ) );
 		add_filter( 'upgrader_pre_download', array( __CLASS__, 'pre_download' ), 10, 3 );
 		add_filter( 'plugins_api', array( __CLASS__, 'info' ), 10, 3 );
-		add_filter( 'site_transient_update_themes', array( __CLASS__, 'hold_themes' ) );
+		add_filter( 'site_transient_update_themes', array( __CLASS__, 'themes' ) );
+		add_filter( 'pre_set_site_transient_update_themes', array( __CLASS__, 'on_check_themes' ) );
 	}
 
 	/**
@@ -45,7 +46,7 @@ class LHC_Updates {
 	/**
 	 * Stored catalog.
 	 *
-	 * @return array{stamp:string,fetched:int,plugins:array}
+	 * @return array{stamp:string,fetched:int,plugins:array,themes:array}
 	 */
 	private static function catalog() {
 		$catalog = get_option( LHC_State::name( self::CATALOG ), array() );
@@ -54,6 +55,7 @@ class LHC_Updates {
 			'stamp'   => isset( $catalog['stamp'] ) ? (string) $catalog['stamp'] : '',
 			'fetched' => isset( $catalog['fetched'] ) ? (int) $catalog['fetched'] : 0,
 			'plugins' => isset( $catalog['plugins'] ) && is_array( $catalog['plugins'] ) ? $catalog['plugins'] : array(),
+			'themes'  => isset( $catalog['themes'] ) && is_array( $catalog['themes'] ) ? $catalog['themes'] : array(),
 		);
 	}
 
@@ -89,8 +91,41 @@ class LHC_Updates {
 	}
 
 	/**
-	 * Asks Lighthouse which installed plugins come from its repository and which version
-	 * this site may get.
+	 * Installed themes with their versions, by folder.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function installed_themes() {
+		$out = array();
+		foreach ( wp_get_themes() as $stylesheet => $theme ) {
+			$out[ (string) $stylesheet ] = (string) $theme->get( 'Version' );
+		}
+		return $out;
+	}
+
+	/**
+	 * An entry of the catalog as the site keeps it.
+	 *
+	 * @param array  $entry Entry from Lighthouse.
+	 * @param string $slug  Slug or folder.
+	 * @return array
+	 */
+	private static function entry( array $entry, $slug ) {
+		return array(
+			'slug'         => (string) $slug,
+			'name'         => sanitize_text_field( (string) ( isset( $entry['name'] ) ? $entry['name'] : $slug ) ),
+			'version'      => sanitize_text_field( (string) $entry['version'] ),
+			'requires'     => sanitize_text_field( (string) ( isset( $entry['requires'] ) ? $entry['requires'] : '' ) ),
+			'requires_php' => sanitize_text_field( (string) ( isset( $entry['requires_php'] ) ? $entry['requires_php'] : '' ) ),
+			'author'       => sanitize_text_field( (string) ( isset( $entry['author'] ) ? $entry['author'] : '' ) ),
+			'description'  => sanitize_textarea_field( (string) ( isset( $entry['description'] ) ? $entry['description'] : '' ) ),
+			'changelog'    => sanitize_textarea_field( (string) ( isset( $entry['changelog'] ) ? $entry['changelog'] : '' ) ),
+		);
+	}
+
+	/**
+	 * Asks Lighthouse which installed plugins and themes come from its repository and which
+	 * version this site may get.
 	 *
 	 * @return true|WP_Error
 	 */
@@ -106,31 +141,44 @@ class LHC_Updates {
 				'version' => $p['version'],
 			);
 		}
-		$answer = self::request( 'catalog', array( 'plugins' => $plugins ) );
+		$themes = array();
+		foreach ( self::installed_themes() as $stylesheet => $version ) {
+			$themes[] = array(
+				'stylesheet' => $stylesheet,
+				'version'    => $version,
+			);
+		}
+		$answer = self::request(
+			'catalog',
+			array(
+				'plugins' => $plugins,
+				'themes'  => $themes,
+			)
+		);
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
-		$list = array();
+		$slug_pattern = '/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/';
+		$list         = array();
 		foreach ( isset( $answer['plugins'] ) && is_array( $answer['plugins'] ) ? $answer['plugins'] : array() as $entry ) {
 			if ( ! is_array( $entry ) || empty( $entry['file'] ) || empty( $entry['slug'] ) || empty( $entry['version'] )
-				|| ! preg_match( '/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/', (string) $entry['slug'] ) ) {
+				|| ! preg_match( $slug_pattern, (string) $entry['slug'] ) ) {
 				continue;
 			}
-			$list[ (string) $entry['file'] ] = array(
-				'slug'         => (string) $entry['slug'],
-				'name'         => sanitize_text_field( (string) ( isset( $entry['name'] ) ? $entry['name'] : $entry['slug'] ) ),
-				'version'      => sanitize_text_field( (string) $entry['version'] ),
-				'requires'     => sanitize_text_field( (string) ( isset( $entry['requires'] ) ? $entry['requires'] : '' ) ),
-				'requires_php' => sanitize_text_field( (string) ( isset( $entry['requires_php'] ) ? $entry['requires_php'] : '' ) ),
-				'author'       => sanitize_text_field( (string) ( isset( $entry['author'] ) ? $entry['author'] : '' ) ),
-				'description'  => sanitize_textarea_field( (string) ( isset( $entry['description'] ) ? $entry['description'] : '' ) ),
-				'changelog'    => sanitize_textarea_field( (string) ( isset( $entry['changelog'] ) ? $entry['changelog'] : '' ) ),
-			);
+			$list[ (string) $entry['file'] ] = self::entry( $entry, (string) $entry['slug'] );
+		}
+		$theme_list = array();
+		foreach ( isset( $answer['themes'] ) && is_array( $answer['themes'] ) ? $answer['themes'] : array() as $entry ) {
+			if ( ! is_array( $entry ) || empty( $entry['stylesheet'] ) || empty( $entry['version'] ) || ! preg_match( $slug_pattern, (string) $entry['stylesheet'] ) ) {
+				continue;
+			}
+			$theme_list[ (string) $entry['stylesheet'] ] = self::entry( $entry, (string) $entry['stylesheet'] );
 		}
 		$value = array(
 			'stamp'   => isset( $answer['stamp'] ) ? (string) $answer['stamp'] : '',
 			'fetched' => time(),
 			'plugins' => $list,
+			'themes'  => $theme_list,
 		);
 		$name  = LHC_State::name( self::CATALOG );
 		if ( false === get_option( $name, false ) ) {
@@ -164,6 +212,34 @@ class LHC_Updates {
 				}
 				$entry['slot'] = $slot;
 				$out[ $file ]  = $entry;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * What the connected instances offer for the installed themes: folder => entry with the slot
+	 * it comes from. A theme an instance delivered is only ever taken from that instance; for the
+	 * others the primary instance comes first.
+	 *
+	 * @return array<string,array>
+	 */
+	public static function theme_offers() {
+		$out = array();
+		foreach ( LHC_State::paired_slots( true ) as $slot ) {
+			$catalog = LHC_State::in_slot(
+				$slot,
+				function () {
+					return self::catalog()['themes'];
+				}
+			);
+			foreach ( $catalog as $stylesheet => $entry ) {
+				$owner = LHC_State::owner( LHC_Installer::theme_key( $stylesheet ) );
+				if ( isset( $out[ $stylesheet ] ) || ( $owner && $owner !== $slot && in_array( $owner, LHC_State::paired_slots(), true ) ) ) {
+					continue;
+				}
+				$entry['slot']      = $slot;
+				$out[ $stylesheet ] = $entry;
 			}
 		}
 		return $out;
@@ -253,6 +329,72 @@ class LHC_Updates {
 	}
 
 	/**
+	 * Keeps entries of Lighthouse out of the stored theme updates; they are added when read.
+	 *
+	 * @param mixed $transient Update data being stored.
+	 * @return mixed
+	 */
+	public static function on_check_themes( $transient ) {
+		if ( is_object( $transient ) ) {
+			foreach ( array( 'response', 'no_update' ) as $list ) {
+				if ( isset( $transient->$list ) && is_array( $transient->$list ) ) {
+					foreach ( $transient->$list as $stylesheet => $item ) {
+						if ( is_array( $item ) && isset( $item['package'] ) && 0 === strpos( (string) $item['package'], self::SCHEME ) ) {
+							unset( $transient->{$list}[ $stylesheet ] );
+						}
+					}
+				}
+			}
+		}
+		return $transient;
+	}
+
+	/**
+	 * The theme updates WordPress reads: offers of WordPress.org for themes a paired instance
+	 * delivered are held back, and the repository versions are put in.
+	 *
+	 * @param mixed $transient Update data of the themes.
+	 * @return mixed
+	 */
+	public static function themes( $transient ) {
+		$transient = self::hold_themes( $transient );
+		if ( ! is_object( $transient ) || ! self::enabled() ) {
+			return $transient;
+		}
+		$offers = self::theme_offers();
+		if ( ! $offers ) {
+			return $transient;
+		}
+		$installed = self::installed_themes();
+		if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
+			$transient->response = array();
+		}
+		if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+			$transient->no_update = array();
+		}
+		foreach ( $offers as $stylesheet => $entry ) {
+			if ( ! isset( $installed[ $stylesheet ] ) ) {
+				continue;
+			}
+			$item = array(
+				'theme'        => $stylesheet,
+				'new_version'  => $entry['version'],
+				'url'          => '',
+				'package'      => self::SCHEME . 'theme/' . rawurlencode( $stylesheet ) . '/' . rawurlencode( $entry['version'] ),
+				'requires'     => $entry['requires'],
+				'requires_php' => $entry['requires_php'],
+			);
+			unset( $transient->response[ $stylesheet ], $transient->no_update[ $stylesheet ] );
+			if ( version_compare( $entry['version'], $installed[ $stylesheet ], '>' ) ) {
+				$transient->response[ $stylesheet ] = $item;
+			} else {
+				$transient->no_update[ $stylesheet ] = $item;
+			}
+		}
+		return $transient;
+	}
+
+	/**
 	 * Keeps WordPress from offering a theme of the same name from WordPress.org in place of a
 	 * theme that a paired Lighthouse instance delivered; that theme is updated from there.
 	 *
@@ -288,15 +430,19 @@ class LHC_Updates {
 			return new WP_Error( 'lhc_off', __( 'Updates from Lighthouse are switched off on this site.', 'lighthouse-connector' ) );
 		}
 		$parts = explode( '/', substr( $package, strlen( self::SCHEME ) ) );
+		$theme = 3 === count( $parts ) && 'theme' === $parts[0];
+		if ( $theme ) {
+			array_shift( $parts );
+		}
 		if ( 2 !== count( $parts ) ) {
 			return new WP_Error( 'lhc_package', __( 'The package details are invalid.', 'lighthouse-connector' ) );
 		}
 		$slug    = rawurldecode( $parts[0] );
 		$version = rawurldecode( $parts[1] );
-		// The package comes from the instance that offers this plugin for the site, whoever
-		// started the update: the site asks that instance itself, with its own key for it.
+		// The package comes from the instance that offers this plugin or theme for the site,
+		// whoever started the update: the site asks that instance itself, with its own key for it.
 		$source = 0;
-		foreach ( self::offers() as $entry ) {
+		foreach ( $theme ? self::theme_offers() : self::offers() as $entry ) {
 			if ( $entry['slug'] === $slug && $entry['version'] === $version ) {
 				$source = (int) $entry['slot'];
 				break;
@@ -308,12 +454,13 @@ class LHC_Updates {
 		$asking = LHC_State::slot();
 		return LHC_State::in_slot(
 			$source,
-			function () use ( $slug, $version, $asking, $source ) {
+			function () use ( $slug, $version, $asking, $source, $theme ) {
 				$answer = self::request(
 					'package',
 					array(
 						'slug'    => $slug,
 						'version' => $version,
+						'kind'    => $theme ? 'theme' : 'plugin',
 					)
 				);
 				if ( is_wp_error( $answer ) ) {
@@ -322,13 +469,18 @@ class LHC_Updates {
 				if ( ! isset( $answer['slug'], $answer['version'] ) || $answer['slug'] !== $slug || $answer['version'] !== $version ) {
 					return new WP_Error( 'lhc_package', __( 'Lighthouse delivered a different package.', 'lighthouse-connector' ) );
 				}
-				$tmp = LHC_Installer::fetch_verified( $answer );
+				$tmp = LHC_Installer::fetch_verified( $answer, $theme ? 'theme' : 'plugin' );
 				if ( is_wp_error( $tmp ) ) {
 					return $tmp;
 				}
-				LHC_State::set_owner( $slug );
-				$by = LHC_Rest::running() ? ( $asking === $source ? __( '%1$s %2$s loaded from Lighthouse, on command from Lighthouse', 'lighthouse-connector' ) : __( '%1$s %2$s loaded from Lighthouse, triggered by another instance', 'lighthouse-connector' ) ) : __( '%1$s %2$s loaded from Lighthouse, through the plugin list', 'lighthouse-connector' );
-				LHC_State::log( 'plugin.update', LHC_Rest::running() ? '' : wp_get_current_user()->user_login, true, sprintf( $by, $slug, $version ) );
+				LHC_State::set_owner( $theme ? LHC_Installer::theme_key( $slug ) : $slug );
+				if ( $theme ) {
+					/* translators: 1: theme folder, 2: version */
+					$by = __( '%1$s %2$s loaded from Lighthouse, through the theme updates', 'lighthouse-connector' );
+				} else {
+					$by = LHC_Rest::running() ? ( $asking === $source ? __( '%1$s %2$s loaded from Lighthouse, on command from Lighthouse', 'lighthouse-connector' ) : __( '%1$s %2$s loaded from Lighthouse, triggered by another instance', 'lighthouse-connector' ) ) : __( '%1$s %2$s loaded from Lighthouse, through the plugin list', 'lighthouse-connector' );
+				}
+				LHC_State::log( $theme ? 'theme.update' : 'plugin.update', LHC_Rest::running() ? '' : wp_get_current_user()->user_login, true, sprintf( $by, $slug, $version ) );
 				return $tmp;
 			}
 		);

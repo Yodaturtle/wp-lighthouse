@@ -21,7 +21,7 @@ Lighthouse delivers both plugins itself in the matching version; they do not hav
 
 - **Sites and groups:** pairing with a one-time pairing package and fingerprint, permissions per site, site groups with their own permissions
 - **Inventory and updates:** WordPress, plugins, themes and translations; selection before installing, schedules per group, channels “Testing” and “Stable”, self-check of the site with automatic rollback
-- **Own repository:** upload plugins and themes as ZIP, version, release and distribute them; bundles, search in WordPress.org, external sources by address
+- **Own repository:** upload plugins and themes as ZIP, version, release and distribute them, with their updates also in the lists of WordPress; bundles, search in WordPress.org, external sources by address
 - **Remote management:** content, media, menus, users, roles, settings of WordPress and of prepared plugins, files of the site, sign-in to the backend with the own account
 - **Security:** hardening checks, protection switches, security headers, file check, vulnerability advisories (CERT-Bund, WPVulnerability)
 - **Backups:** incremental – only changed files and tables travel, every content is stored once, every backup is complete on its own; downloaded as ordinary ZIP archives; per site with schedule, encryption and regular checks; optionally on external storages (WebDAV/Nextcloud, SFTP, S3, Google Drive, Dropbox, OneDrive/SharePoint, a gateway) – central or per site group; restore, staging copy, move to another address

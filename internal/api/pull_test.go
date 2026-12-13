@@ -391,3 +391,50 @@ func TestCatalogForPluginList(t *testing.T) {
 		t.Fatalf("package of a plugin that is not installed: %d", status)
 	}
 }
+
+// Themes of the repository show in the theme updates of WordPress; a theme package is handed
+// out for a theme only, and only for one that is installed.
+func TestCatalogForThemeUpdates(t *testing.T) {
+	h := newHarness(t)
+	h.setupAndLogin()
+	p := newPullSite(t)
+	p.themes = map[string]string{"baum": "1.0.0", "twentytwentyfive": "1.2"}
+	h.addSite(p.fakeSite, "Seite", 1, "stable")
+	up := h.upload(map[string][]byte{"baum.zip": themeZip("baum", "2.0.0", "")}, false)
+	h.must("POST", "/api/repo/versions/"+itoa(up[0].VersionID)+"/release", map[string]any{}, nil)
+	plugin := h.upload(map[string][]byte{"hello.zip": pluginZip("hello", "2.0.0", "")}, false)
+	h.must("POST", "/api/repo/versions/"+itoa(plugin[0].VersionID)+"/release", map[string]any{}, nil)
+
+	installed := map[string]any{
+		"plugins": []map[string]string{{"file": "baum/baum.php", "slug": "baum", "version": "1.0"}, {"file": "hello/hello.php", "slug": "hello", "version": "1.0"}},
+		"themes":  []map[string]string{{"stylesheet": "baum", "version": "1.0.0"}, {"stylesheet": "hello", "version": "1.0"}, {"stylesheet": "twentytwentyfive", "version": "1.2"}},
+	}
+	status, answer := p.message("catalog", "catalog", installed)
+	if status != 200 {
+		t.Fatalf("catalog: %d", status)
+	}
+	themes, _ := answer["themes"].([]any)
+	plugins, _ := answer["plugins"].([]any)
+	if len(themes) != 1 || themes[0].(map[string]any)["stylesheet"] != "baum" || themes[0].(map[string]any)["version"] != "2.0.0" {
+		t.Fatalf("themes in the catalog: %v", themes)
+	}
+	// A plugin folder with the name of a repository theme gets no theme, and the other way round.
+	if len(plugins) != 1 || plugins[0].(map[string]any)["slug"] != "hello" {
+		t.Fatalf("plugins in the catalog: %v", plugins)
+	}
+	if status, _ := p.message("package", "package", map[string]string{"slug": "baum", "version": "2.0.0"}); status != 404 {
+		t.Fatalf("theme as plugin package: %d", status)
+	}
+	if status, _ := p.message("package", "package", map[string]string{"slug": "hello", "version": "2.0.0", "kind": "theme"}); status != 404 {
+		t.Fatalf("plugin as theme package: %d", status)
+	}
+	status, pkg := p.message("package", "package", map[string]string{"slug": "baum", "version": "2.0.0", "kind": "theme"})
+	if status != 200 || pkg["slug"] != "baum" || pkg["download_url"] == "" {
+		t.Fatalf("theme package: %d %v", status, pkg)
+	}
+	resp, err := http.Get(pkg["download_url"].(string))
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("download: %v", err)
+	}
+	resp.Body.Close()
+}

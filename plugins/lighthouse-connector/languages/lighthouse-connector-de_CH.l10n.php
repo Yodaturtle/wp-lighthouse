@@ -11,6 +11,7 @@ return array (
     '%1$d files written, %2$d left as they were, %3$d tables, %4$d rows with addresses changed' => '%1$d Dateien geschrieben, %2$d unverändert gelassen, %3$d Tabellen, %4$d Zeilen mit Adressen angepasst',
     '%1$s %2$s loaded from Lighthouse, on command from Lighthouse' => '%1$s %2$s aus Lighthouse geladen, auf Befehl aus Lighthouse',
     '%1$s %2$s loaded from Lighthouse, through the plugin list' => '%1$s %2$s aus Lighthouse geladen, über die Plugin-Liste',
+    '%1$s %2$s loaded from Lighthouse, through the theme updates' => '%1$s %2$s aus Lighthouse geladen, über die Theme-Aktualisierungen',
     '%1$s %2$s loaded from Lighthouse, triggered by another instance' => '%1$s %2$s aus Lighthouse geladen, angestoßen von einer anderen Instanz',
     '%1$s by %2$s' => '%1$s von %2$s',
     '%1$s · ID %2$s' => '%1$s · Kennung %2$s',

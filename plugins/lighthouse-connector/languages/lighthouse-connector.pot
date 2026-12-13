@@ -22,17 +22,22 @@ msgstr ""
 msgid "%1$d files written, %2$d left as they were, %3$d tables, %4$d rows with addresses changed"
 msgstr ""
 
-#: includes/class-lhc-updates.php:330
+#: includes/class-lhc-updates.php:481
 #, php-format
 msgid "%1$s %2$s loaded from Lighthouse, on command from Lighthouse"
 msgstr ""
 
-#: includes/class-lhc-updates.php:330
+#: includes/class-lhc-updates.php:481
 #, php-format
 msgid "%1$s %2$s loaded from Lighthouse, through the plugin list"
 msgstr ""
 
-#: includes/class-lhc-updates.php:330
+#: includes/class-lhc-updates.php:479
+#, php-format
+msgid "%1$s %2$s loaded from Lighthouse, through the theme updates"
+msgstr ""
+
+#: includes/class-lhc-updates.php:481
 #, php-format
 msgid "%1$s %2$s loaded from Lighthouse, triggered by another instance"
 msgstr ""
@@ -91,11 +96,11 @@ msgstr ""
 msgid "<p class=\"lhc-hint\">Polling runs through WP-Cron and therefore only when the site is visited. For regular polling on sites with few visitors, set up a system cron that calls <code>wp-cron.php</code> every minute.</p>"
 msgstr ""
 
-#: includes/class-lhc-updates.php:362
+#: includes/class-lhc-updates.php:514
 msgid "<p>No details.</p>"
 msgstr ""
 
-#: includes/class-lhc-updates.php:361
+#: includes/class-lhc-updates.php:513
 msgid "<p>Plugin from the Lighthouse repository.</p>"
 msgstr ""
 
@@ -211,7 +216,7 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
-#: includes/class-lhc-commands.php:194
+#: includes/class-lhc-commands.php:196
 msgid "Activated."
 msgstr ""
 
@@ -324,7 +329,7 @@ msgstr ""
 msgid "Approve here"
 msgstr ""
 
-#: includes/class-lhc-commands.php:410
+#: includes/class-lhc-commands.php:416
 msgid "Approved by the primary instance"
 msgstr ""
 
@@ -416,16 +421,16 @@ msgstr ""
 msgid "Background image"
 msgstr ""
 
-#: includes/class-lhc-backup.php:189
+#: includes/class-lhc-backup.php:316
 msgid "Backup cancelled."
 msgstr ""
 
-#: includes/class-lhc-backup.php:209
+#: includes/class-lhc-backup.php:336
 #, php-format
 msgid "Backup handed over: %1$d tables, %2$d files."
 msgstr ""
 
-#: includes/class-lhc-backup.php:97
+#: includes/class-lhc-backup.php:119
 msgid "Backup started."
 msgstr ""
 
@@ -583,12 +588,12 @@ msgstr ""
 msgid "Connection not approved yet"
 msgstr ""
 
-#: includes/class-lhc-commands.php:414
+#: includes/class-lhc-commands.php:420
 #, php-format
 msgid "Connection to “%s” approved."
 msgstr ""
 
-#: includes/class-lhc-commands.php:443
+#: includes/class-lhc-commands.php:449
 #, php-format
 msgid "Connection to “%s” removed."
 msgstr ""
@@ -712,7 +717,7 @@ msgstr ""
 msgid "Day and name"
 msgstr ""
 
-#: includes/class-lhc-commands.php:198
+#: includes/class-lhc-commands.php:200
 msgid "Deactivated."
 msgstr ""
 
@@ -757,7 +762,7 @@ msgstr ""
 msgid "Deleted permanently."
 msgstr ""
 
-#: includes/class-lhc-commands.php:202 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
+#: includes/class-lhc-commands.php:204 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
 msgid "Deleted."
 msgstr ""
 
@@ -806,7 +811,7 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-lhc-commands.php:310
+#: includes/class-lhc-commands.php:316
 msgid "Disconnected."
 msgstr ""
 
@@ -866,11 +871,11 @@ msgstr ""
 msgid "Embed the backend in Lighthouse (beta)"
 msgstr ""
 
-#: includes/class-lhc-commands.php:206
+#: includes/class-lhc-commands.php:208
 msgid "Embedding is not switched on for this site."
 msgstr ""
 
-#: includes/class-lhc-commands.php:209
+#: includes/class-lhc-commands.php:211
 msgid "Embedding requires HTTPS on the site."
 msgstr ""
 
@@ -1003,11 +1008,11 @@ msgstr ""
 msgid "From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay."
 msgstr ""
 
-#: includes/class-lhc-commands.php:345
+#: includes/class-lhc-commands.php:351
 msgid "From now on Lighthouse calls the site directly."
 msgstr ""
 
-#: includes/class-lhc-commands.php:345
+#: includes/class-lhc-commands.php:351
 msgid "From now on the site polls for commands itself."
 msgstr ""
 
@@ -1208,7 +1213,7 @@ msgstr ""
 msgid "Key stored"
 msgstr ""
 
-#: includes/class-lhc-commands.php:334
+#: includes/class-lhc-commands.php:340
 msgid "Keys, log and queue of this connection are deleted"
 msgstr ""
 
@@ -1264,7 +1269,7 @@ msgstr ""
 msgid "Lighthouse calls the site directly"
 msgstr ""
 
-#: includes/class-lhc-updates.php:323
+#: includes/class-lhc-updates.php:470
 msgid "Lighthouse delivered a different package."
 msgstr ""
 
@@ -1272,7 +1277,7 @@ msgstr ""
 msgid "Lighthouse did not accept the report."
 msgstr ""
 
-#: includes/class-lhc-updates.php:320
+#: includes/class-lhc-updates.php:467
 #, php-format
 msgid "Lighthouse did not provide the package: %s"
 msgstr ""
@@ -1282,7 +1287,7 @@ msgstr ""
 msgid "Lighthouse is not reachable from this site: %s"
 msgstr ""
 
-#: includes/class-lhc-heartbeat.php:142 includes/class-lhc-pull.php:544 includes/class-lhc-updates.php:400
+#: includes/class-lhc-heartbeat.php:142 includes/class-lhc-pull.php:544 includes/class-lhc-updates.php:552
 msgid "Lighthouse is not reachable."
 msgstr ""
 
@@ -1514,7 +1519,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: includes/class-lhc-backup.php:559
+#: includes/class-lhc-backup.php:880
 msgid "No backup is under way."
 msgstr ""
 
@@ -1522,7 +1527,7 @@ msgstr ""
 msgid "No change."
 msgstr ""
 
-#: includes/class-lhc-updates.php:306
+#: includes/class-lhc-updates.php:452
 msgid "No connected Lighthouse instance offers this package."
 msgstr ""
 
@@ -1566,7 +1571,7 @@ msgstr ""
 msgid "No new comments or pingbacks, existing ones are hidden, the comment area leaves the backend."
 msgstr ""
 
-#: includes/class-lhc-commands.php:361 includes/class-lhc-commands.php:420
+#: includes/class-lhc-commands.php:367 includes/class-lhc-commands.php:426
 msgid "No permissions were given."
 msgstr ""
 
@@ -1594,7 +1599,7 @@ msgstr ""
 msgid "No staging copy present."
 msgstr ""
 
-#: includes/class-lhc-backup.php:64 includes/class-lhc-backup.php:258 includes/class-lhc-installer.php:265
+#: includes/class-lhc-backup.php:65 includes/class-lhc-backup.php:225 includes/class-lhc-backup.php:385
 msgid "No temporary file could be created."
 msgstr ""
 
@@ -1648,7 +1653,7 @@ msgstr ""
 msgid "Not everything could be deleted."
 msgstr ""
 
-#: includes/class-lhc-backup.php:409
+#: includes/class-lhc-backup.php:730
 #, php-format
 msgid "Not readable, left out: %s"
 msgstr ""
@@ -1739,7 +1744,7 @@ msgstr ""
 msgid "On this site, only the primary instance may do this."
 msgstr ""
 
-#: includes/class-lhc-commands.php:398
+#: includes/class-lhc-commands.php:404
 msgid "On this site, the administrator manages further instances in WordPress."
 msgstr ""
 
@@ -1965,27 +1970,27 @@ msgstr ""
 msgid "Permissions changed locally"
 msgstr ""
 
-#: includes/class-lhc-commands.php:383
+#: includes/class-lhc-commands.php:389
 #, php-format
 msgid "Permissions changed: %s"
 msgstr ""
 
-#: includes/class-lhc-commands.php:440
+#: includes/class-lhc-commands.php:446
 #, php-format
 msgid "Permissions of “%s” set."
 msgstr ""
 
-#: includes/class-lhc-commands.php:434
+#: includes/class-lhc-commands.php:440
 #, php-format
 msgid "Permissions set by the primary instance: %s"
 msgstr ""
 
-#: includes/class-lhc-commands.php:434
+#: includes/class-lhc-commands.php:440
 #, php-format
 msgid "Permissions set by the primary instance: %s (locked)"
 msgstr ""
 
-#: includes/class-lhc-commands.php:383
+#: includes/class-lhc-commands.php:389
 msgid "Permissions unchanged."
 msgstr ""
 
@@ -2120,7 +2125,7 @@ msgstr ""
 msgid "Protection against deactivation switched off"
 msgstr ""
 
-#: includes/class-lhc-commands.php:321
+#: includes/class-lhc-commands.php:327
 msgid "Protection against deactivation switched off."
 msgstr ""
 
@@ -2128,7 +2133,7 @@ msgstr ""
 msgid "Protection against deactivation switched on"
 msgstr ""
 
-#: includes/class-lhc-commands.php:321
+#: includes/class-lhc-commands.php:327
 msgid "Protection against deactivation switched on."
 msgstr ""
 
@@ -2627,7 +2632,7 @@ msgstr ""
 msgid "Switches off camera, microphone, location, payment and USB for the site and everything it embeds. Not with maps that show the own location or with payment buttons."
 msgstr ""
 
-#: includes/class-lhc-backup.php:279
+#: includes/class-lhc-backup.php:406 includes/class-lhc-backup.php:534
 #, php-format
 msgid "Table %s could not be read and is missing."
 msgstr ""
@@ -2697,11 +2702,11 @@ msgstr ""
 msgid "The answer does not come from the Lighthouse instance in the pairing package."
 msgstr ""
 
-#: includes/class-lhc-pull.php:552 includes/class-lhc-updates.php:414
+#: includes/class-lhc-pull.php:552 includes/class-lhc-updates.php:566
 msgid "The answer from Lighthouse is invalid."
 msgstr ""
 
-#: includes/class-lhc-updates.php:410
+#: includes/class-lhc-updates.php:562
 msgid "The answer is not signed by Lighthouse."
 msgstr ""
 
@@ -2709,7 +2714,7 @@ msgstr ""
 msgid "The archive cannot be written here."
 msgstr ""
 
-#: includes/class-lhc-backup.php:337 includes/class-lhc-backup.php:395 includes/class-lhc-backup.php:435
+#: includes/class-lhc-backup.php:464 includes/class-lhc-backup.php:504 includes/class-lhc-backup.php:700
 msgid "The archive could not be written."
 msgstr ""
 
@@ -2729,7 +2734,7 @@ msgstr ""
 msgid "The block in the .htaccess had no effect and was taken out again."
 msgstr ""
 
-#: includes/class-lhc-commands.php:358
+#: includes/class-lhc-commands.php:364
 msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
 msgstr ""
 
@@ -2742,7 +2747,7 @@ msgstr ""
 msgid "The chosen mode (automatic, light or dark) per account, as user meta “%s”"
 msgstr ""
 
-#: includes/class-lhc-backup.php:54 includes/class-lhc-backup.php:138 includes/class-lhc-backup.php:167
+#: includes/class-lhc-backup.php:55 includes/class-lhc-backup.php:168 includes/class-lhc-backup.php:197
 msgid "The command is incomplete."
 msgstr ""
 
@@ -2768,7 +2773,7 @@ msgstr ""
 msgid "The connection is approved."
 msgstr ""
 
-#: includes/class-lhc-commands.php:333
+#: includes/class-lhc-commands.php:339
 msgid "The connection of this instance is being removed. The connector stays for the other instances of the site."
 msgstr ""
 
@@ -3073,7 +3078,7 @@ msgstr ""
 msgid "The package could not be loaded from Lighthouse."
 msgstr ""
 
-#: includes/class-lhc-updates.php:292
+#: includes/class-lhc-updates.php:438
 msgid "The package details are invalid."
 msgstr ""
 
@@ -3125,7 +3130,7 @@ msgstr ""
 msgid "The period is set to “for good”; the oldest entries go when the limit is reached."
 msgstr ""
 
-#: includes/class-lhc-commands.php:358
+#: includes/class-lhc-commands.php:364
 msgid "The permissions are locked on the site and can only be changed there."
 msgstr ""
 
@@ -3268,7 +3273,7 @@ msgstr ""
 msgid "The site already has this address."
 msgstr ""
 
-#: includes/class-lhc-backup.php:48 includes/class-lhc-pack.php:35
+#: includes/class-lhc-backup.php:49 includes/class-lhc-pack.php:35
 msgid "The site cannot build archives: the ZIP extension of PHP is missing."
 msgstr ""
 
@@ -3373,7 +3378,7 @@ msgstr ""
 msgid "The technical user is managed only in the connector."
 msgstr ""
 
-#: includes/class-lhc-commands.php:334
+#: includes/class-lhc-commands.php:340
 msgid "The technical user of this connection is deleted"
 msgstr ""
 
@@ -3528,7 +3533,7 @@ msgstr ""
 msgid "This capability does not exist on the site."
 msgstr ""
 
-#: includes/class-lhc-commands.php:402
+#: includes/class-lhc-commands.php:408
 msgid "This connection does not exist on the site."
 msgstr ""
 
@@ -3653,7 +3658,7 @@ msgstr ""
 msgid "Unknown capability: %s"
 msgstr ""
 
-#: includes/class-lhc-commands.php:347 includes/class-lhc-manage.php:145
+#: includes/class-lhc-commands.php:353 includes/class-lhc-manage.php:145
 msgid "Unknown command."
 msgstr ""
 
@@ -3678,11 +3683,11 @@ msgstr ""
 msgid "Unknown location for the copy."
 msgstr ""
 
-#: includes/class-lhc-commands.php:342
+#: includes/class-lhc-commands.php:348
 msgid "Unknown operating mode."
 msgstr ""
 
-#: includes/class-lhc-commands.php:167
+#: includes/class-lhc-commands.php:169
 msgid "Unknown package source."
 msgstr ""
 
@@ -3748,11 +3753,11 @@ msgstr ""
 msgid "Updated from %1$s to %2$s."
 msgstr ""
 
-#: includes/class-lhc-updates.php:288
+#: includes/class-lhc-updates.php:430
 msgid "Updates from Lighthouse are switched off on this site."
 msgstr ""
 
-#: includes/class-lhc-updates.php:99
+#: includes/class-lhc-updates.php:134
 msgid "Updates from Lighthouse are switched off."
 msgstr ""
 

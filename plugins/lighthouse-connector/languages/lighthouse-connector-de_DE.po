@@ -23,17 +23,22 @@ msgstr "%1$d Tage, höchstens %2$d Einträge je Verbindung (Einstellung: %3$s)."
 msgid "%1$d files written, %2$d left as they were, %3$d tables, %4$d rows with addresses changed"
 msgstr "%1$d Dateien geschrieben, %2$d unverändert gelassen, %3$d Tabellen, %4$d Zeilen mit Adressen angepasst"
 
-#: includes/class-lhc-updates.php:330
+#: includes/class-lhc-updates.php:481
 #, php-format
 msgid "%1$s %2$s loaded from Lighthouse, on command from Lighthouse"
 msgstr "%1$s %2$s aus Lighthouse geladen, auf Befehl aus Lighthouse"
 
-#: includes/class-lhc-updates.php:330
+#: includes/class-lhc-updates.php:481
 #, php-format
 msgid "%1$s %2$s loaded from Lighthouse, through the plugin list"
 msgstr "%1$s %2$s aus Lighthouse geladen, über die Plugin-Liste"
 
-#: includes/class-lhc-updates.php:330
+#: includes/class-lhc-updates.php:479
+#, php-format
+msgid "%1$s %2$s loaded from Lighthouse, through the theme updates"
+msgstr "%1$s %2$s aus Lighthouse geladen, über die Theme-Aktualisierungen"
+
+#: includes/class-lhc-updates.php:481
 #, php-format
 msgid "%1$s %2$s loaded from Lighthouse, triggered by another instance"
 msgstr "%1$s %2$s aus Lighthouse geladen, angestoßen von einer anderen Instanz"
@@ -92,11 +97,11 @@ msgstr "<div class=\"lhc-notice is-warn\">Der Connector ist über <code>LIGHTHOU
 msgid "<p class=\"lhc-hint\">Polling runs through WP-Cron and therefore only when the site is visited. For regular polling on sites with few visitors, set up a system cron that calls <code>wp-cron.php</code> every minute.</p>"
 msgstr "<p class=\"lhc-hint\">Das Abholen läuft über WP-Cron und damit nur, wenn die Seite besucht wird. Für regelmäßiges Abholen auf Seiten mit wenigen Besuchern einen System-Cron einrichten, der <code>wp-cron.php</code> jede Minute aufruft.</p>"
 
-#: includes/class-lhc-updates.php:362
+#: includes/class-lhc-updates.php:514
 msgid "<p>No details.</p>"
 msgstr "<p>Keine Angaben.</p>"
 
-#: includes/class-lhc-updates.php:361
+#: includes/class-lhc-updates.php:513
 msgid "<p>Plugin from the Lighthouse repository.</p>"
 msgstr "<p>Plugin aus dem Lighthouse-Repository.</p>"
 
@@ -212,7 +217,7 @@ msgstr "Konten und Rollen"
 msgid "Action"
 msgstr "Aktion"
 
-#: includes/class-lhc-commands.php:194
+#: includes/class-lhc-commands.php:196
 msgid "Activated."
 msgstr "Aktiviert."
 
@@ -325,7 +330,7 @@ msgstr "Jeden Kommentar von Hand freigeben"
 msgid "Approve here"
 msgstr "Hier freigeben"
 
-#: includes/class-lhc-commands.php:410
+#: includes/class-lhc-commands.php:416
 msgid "Approved by the primary instance"
 msgstr "Von der Hauptinstanz freigegeben"
 
@@ -417,16 +422,16 @@ msgstr "Backend-Anmeldung aus Lighthouse"
 msgid "Background image"
 msgstr "Hintergrundbild"
 
-#: includes/class-lhc-backup.php:189
+#: includes/class-lhc-backup.php:316
 msgid "Backup cancelled."
 msgstr "Sicherung abgebrochen."
 
-#: includes/class-lhc-backup.php:209
+#: includes/class-lhc-backup.php:336
 #, php-format
 msgid "Backup handed over: %1$d tables, %2$d files."
 msgstr "Sicherung übergeben: %1$d Tabellen, %2$d Dateien."
 
-#: includes/class-lhc-backup.php:97
+#: includes/class-lhc-backup.php:119
 msgid "Backup started."
 msgstr "Sicherung begonnen."
 
@@ -584,12 +589,12 @@ msgstr "Verbindung lokal getrennt"
 msgid "Connection not approved yet"
 msgstr "Verbindung noch nicht freigegeben"
 
-#: includes/class-lhc-commands.php:414
+#: includes/class-lhc-commands.php:420
 #, php-format
 msgid "Connection to “%s” approved."
 msgstr "Verbindung zu „%s“ freigegeben."
 
-#: includes/class-lhc-commands.php:443
+#: includes/class-lhc-commands.php:449
 #, php-format
 msgid "Connection to “%s” removed."
 msgstr "Verbindung zu „%s“ entfernt."
@@ -713,7 +718,7 @@ msgstr "Datumsformat"
 msgid "Day and name"
 msgstr "Tag und Name"
 
-#: includes/class-lhc-commands.php:198
+#: includes/class-lhc-commands.php:200
 msgid "Deactivated."
 msgstr "Deaktiviert."
 
@@ -758,7 +763,7 @@ msgstr "Technischen Benutzer und Protokoll dieser Verbindung löschen"
 msgid "Deleted permanently."
 msgstr "Endgültig gelöscht."
 
-#: includes/class-lhc-commands.php:202 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
+#: includes/class-lhc-commands.php:204 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
 msgid "Deleted."
 msgstr "Gelöscht."
 
@@ -807,7 +812,7 @@ msgstr "Weitergabe an Dritte"
 msgid "Disconnect"
 msgstr "Verbindung trennen"
 
-#: includes/class-lhc-commands.php:310
+#: includes/class-lhc-commands.php:316
 msgid "Disconnected."
 msgstr "Verbindung getrennt."
 
@@ -867,11 +872,11 @@ msgstr "E-Mail, wenn ein Kommentar auf Freigabe wartet"
 msgid "Embed the backend in Lighthouse (beta)"
 msgstr "Backend in Lighthouse einbetten (Beta)"
 
-#: includes/class-lhc-commands.php:206
+#: includes/class-lhc-commands.php:208
 msgid "Embedding is not switched on for this site."
 msgstr "Die Einbettung ist für diese Seite nicht eingeschaltet."
 
-#: includes/class-lhc-commands.php:209
+#: includes/class-lhc-commands.php:211
 msgid "Embedding requires HTTPS on the site."
 msgstr "Die Einbettung setzt HTTPS auf der Seite voraus."
 
@@ -1004,11 +1009,11 @@ msgstr "Aus Lighthouse."
 msgid "From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay."
 msgstr "Ab WordPress 7.0: keine KI-Anbieter und keine KI-Anfragen. Gespeicherte API-Schlüssel bleiben erhalten."
 
-#: includes/class-lhc-commands.php:345
+#: includes/class-lhc-commands.php:351
 msgid "From now on Lighthouse calls the site directly."
 msgstr "Lighthouse ruft die Seite ab jetzt direkt auf."
 
-#: includes/class-lhc-commands.php:345
+#: includes/class-lhc-commands.php:351
 msgid "From now on the site polls for commands itself."
 msgstr "Die Seite holt Aufträge ab jetzt selbst ab."
 
@@ -1209,7 +1214,7 @@ msgstr "Schlüssel einer anderen Verbindung abgelehnt"
 msgid "Key stored"
 msgstr "Hinterlegt"
 
-#: includes/class-lhc-commands.php:334
+#: includes/class-lhc-commands.php:340
 msgid "Keys, log and queue of this connection are deleted"
 msgstr "Schlüssel, Protokoll und Warteschlange dieser Verbindung werden gelöscht"
 
@@ -1265,7 +1270,7 @@ msgstr "Hell"
 msgid "Lighthouse calls the site directly"
 msgstr "Lighthouse ruft die Seite direkt auf"
 
-#: includes/class-lhc-updates.php:323
+#: includes/class-lhc-updates.php:470
 msgid "Lighthouse delivered a different package."
 msgstr "Lighthouse hat ein anderes Paket geliefert."
 
@@ -1273,7 +1278,7 @@ msgstr "Lighthouse hat ein anderes Paket geliefert."
 msgid "Lighthouse did not accept the report."
 msgstr "Lighthouse hat den Bericht nicht angenommen."
 
-#: includes/class-lhc-updates.php:320
+#: includes/class-lhc-updates.php:467
 #, php-format
 msgid "Lighthouse did not provide the package: %s"
 msgstr "Lighthouse hat das Paket nicht bereitgestellt: %s"
@@ -1283,7 +1288,7 @@ msgstr "Lighthouse hat das Paket nicht bereitgestellt: %s"
 msgid "Lighthouse is not reachable from this site: %s"
 msgstr "Lighthouse ist von dieser Seite aus nicht erreichbar: %s"
 
-#: includes/class-lhc-heartbeat.php:142 includes/class-lhc-pull.php:544 includes/class-lhc-updates.php:400
+#: includes/class-lhc-heartbeat.php:142 includes/class-lhc-pull.php:544 includes/class-lhc-updates.php:552
 msgid "Lighthouse is not reachable."
 msgstr "Lighthouse ist nicht erreichbar."
 
@@ -1515,7 +1520,7 @@ msgstr "Neueste zuerst"
 msgid "Next"
 msgstr "Weiter"
 
-#: includes/class-lhc-backup.php:559
+#: includes/class-lhc-backup.php:880
 msgid "No backup is under way."
 msgstr "Es läuft keine Sicherung."
 
@@ -1523,7 +1528,7 @@ msgstr "Es läuft keine Sicherung."
 msgid "No change."
 msgstr "Keine Änderung."
 
-#: includes/class-lhc-updates.php:306
+#: includes/class-lhc-updates.php:452
 msgid "No connected Lighthouse instance offers this package."
 msgstr "Keine verbundene Lighthouse-Instanz bietet dieses Paket an."
 
@@ -1567,7 +1572,7 @@ msgstr "Es läuft kein Umzug."
 msgid "No new comments or pingbacks, existing ones are hidden, the comment area leaves the backend."
 msgstr "Keine neuen Kommentare oder Pingbacks, vorhandene werden ausgeblendet, der Kommentarbereich verschwindet aus dem Backend."
 
-#: includes/class-lhc-commands.php:361 includes/class-lhc-commands.php:420
+#: includes/class-lhc-commands.php:367 includes/class-lhc-commands.php:426
 msgid "No permissions were given."
 msgstr "Es wurden keine Rechte übergeben."
 
@@ -1595,7 +1600,7 @@ msgstr "Für dieses Plugin sind keine Einstellungen verfügbar."
 msgid "No staging copy present."
 msgstr "Keine Staging-Kopie vorhanden."
 
-#: includes/class-lhc-backup.php:64 includes/class-lhc-backup.php:258 includes/class-lhc-installer.php:265
+#: includes/class-lhc-backup.php:65 includes/class-lhc-backup.php:225 includes/class-lhc-backup.php:385
 msgid "No temporary file could be created."
 msgstr "Es konnte keine temporäre Datei angelegt werden."
 
@@ -1649,7 +1654,7 @@ msgstr "Zu wenig freier Speicher für die Kopie: %1$s sind frei, die Datei %2$s 
 msgid "Not everything could be deleted."
 msgstr "Es konnte nicht alles gelöscht werden."
 
-#: includes/class-lhc-backup.php:409
+#: includes/class-lhc-backup.php:730
 #, php-format
 msgid "Not readable, left out: %s"
 msgstr "Nicht lesbar, ausgelassen: %s"
@@ -1740,7 +1745,7 @@ msgstr "Inhalte beim Entfernen übergeben an"
 msgid "On this site, only the primary instance may do this."
 msgstr "Das darf auf dieser Seite nur die Hauptinstanz."
 
-#: includes/class-lhc-commands.php:398
+#: includes/class-lhc-commands.php:404
 msgid "On this site, the administrator manages further instances in WordPress."
 msgstr "Weitere Instanzen verwaltet auf dieser Seite der Administrator in WordPress."
 
@@ -1966,27 +1971,27 @@ msgstr "Recht „Backend einbetten“ fehlt"
 msgid "Permissions changed locally"
 msgstr "Rechte lokal geändert"
 
-#: includes/class-lhc-commands.php:383
+#: includes/class-lhc-commands.php:389
 #, php-format
 msgid "Permissions changed: %s"
 msgstr "Rechte geändert: %s"
 
-#: includes/class-lhc-commands.php:440
+#: includes/class-lhc-commands.php:446
 #, php-format
 msgid "Permissions of “%s” set."
 msgstr "Rechte von „%s“ festgelegt."
 
-#: includes/class-lhc-commands.php:434
+#: includes/class-lhc-commands.php:440
 #, php-format
 msgid "Permissions set by the primary instance: %s"
 msgstr "Rechte von der Hauptinstanz festgelegt: %s"
 
-#: includes/class-lhc-commands.php:434
+#: includes/class-lhc-commands.php:440
 #, php-format
 msgid "Permissions set by the primary instance: %s (locked)"
 msgstr "Rechte von der Hauptinstanz festgelegt: %s (gesperrt)"
 
-#: includes/class-lhc-commands.php:383
+#: includes/class-lhc-commands.php:389
 msgid "Permissions unchanged."
 msgstr "Rechte unverändert."
 
@@ -2121,7 +2126,7 @@ msgstr "Schutz vor Deaktivierung"
 msgid "Protection against deactivation switched off"
 msgstr "Schutz vor Deaktivierung ausgeschaltet"
 
-#: includes/class-lhc-commands.php:321
+#: includes/class-lhc-commands.php:327
 msgid "Protection against deactivation switched off."
 msgstr "Schutz vor Deaktivierung ausgeschaltet."
 
@@ -2129,7 +2134,7 @@ msgstr "Schutz vor Deaktivierung ausgeschaltet."
 msgid "Protection against deactivation switched on"
 msgstr "Schutz vor Deaktivierung eingeschaltet"
 
-#: includes/class-lhc-commands.php:321
+#: includes/class-lhc-commands.php:327
 msgid "Protection against deactivation switched on."
 msgstr "Schutz vor Deaktivierung eingeschaltet."
 
@@ -2628,7 +2633,7 @@ msgstr "Schalter des Connectors und Ergebnisse der Sicherheitsprüfung"
 msgid "Switches off camera, microphone, location, payment and USB for the site and everything it embeds. Not with maps that show the own location or with payment buttons."
 msgstr "Sperrt Kamera, Mikrofon, Standort, Zahlung und USB für die Seite und alles Eingebettete. Nicht bei Karten mit eigenem Standort oder Bezahl-Schaltflächen."
 
-#: includes/class-lhc-backup.php:279
+#: includes/class-lhc-backup.php:406 includes/class-lhc-backup.php:534
 #, php-format
 msgid "Table %s could not be read and is missing."
 msgstr "Tabelle %s ließ sich nicht lesen und fehlt."
@@ -2698,11 +2703,11 @@ msgstr "Die Adresse der Seite ist in der wp-config.php festgelegt (WP_HOME oder 
 msgid "The answer does not come from the Lighthouse instance in the pairing package."
 msgstr "Die Antwort stammt nicht von der Lighthouse-Instanz aus dem Kopplungspaket."
 
-#: includes/class-lhc-pull.php:552 includes/class-lhc-updates.php:414
+#: includes/class-lhc-pull.php:552 includes/class-lhc-updates.php:566
 msgid "The answer from Lighthouse is invalid."
 msgstr "Die Antwort von Lighthouse ist ungültig."
 
-#: includes/class-lhc-updates.php:410
+#: includes/class-lhc-updates.php:562
 msgid "The answer is not signed by Lighthouse."
 msgstr "Die Antwort ist nicht von Lighthouse signiert."
 
@@ -2710,7 +2715,7 @@ msgstr "Die Antwort ist nicht von Lighthouse signiert."
 msgid "The archive cannot be written here."
 msgstr "Das Archiv kann hier nicht geschrieben werden."
 
-#: includes/class-lhc-backup.php:337 includes/class-lhc-backup.php:395 includes/class-lhc-backup.php:435
+#: includes/class-lhc-backup.php:464 includes/class-lhc-backup.php:504 includes/class-lhc-backup.php:700
 msgid "The archive could not be written."
 msgstr "Das Archiv konnte nicht geschrieben werden."
 
@@ -2730,7 +2735,7 @@ msgstr "Die Sicherung der vorhandenen Version konnte nicht angelegt werden."
 msgid "The block in the .htaccess had no effect and was taken out again."
 msgstr "Der Block in der .htaccess wirkte nicht und wurde wieder entfernt."
 
-#: includes/class-lhc-commands.php:358
+#: includes/class-lhc-commands.php:364
 msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
 msgstr "Die Fähigkeiten dieser Instanz sind auf der Seite festgelegt und lassen sich von hier nicht ändern."
 
@@ -2743,7 +2748,7 @@ msgstr "Die Änderungen; der Anmeldename des Kontos nur an eine Instanz mit dem 
 msgid "The chosen mode (automatic, light or dark) per account, as user meta “%s”"
 msgstr "Die gewählte Darstellung (automatisch, hell oder dunkel) je Konto, als User-Meta „%s“"
 
-#: includes/class-lhc-backup.php:54 includes/class-lhc-backup.php:138 includes/class-lhc-backup.php:167
+#: includes/class-lhc-backup.php:55 includes/class-lhc-backup.php:168 includes/class-lhc-backup.php:197
 msgid "The command is incomplete."
 msgstr "Der Befehl ist unvollständig."
 
@@ -2769,7 +2774,7 @@ msgstr "Die Verbindung konnte nicht zurückgelegt werden: %s"
 msgid "The connection is approved."
 msgstr "Die Verbindung ist freigegeben."
 
-#: includes/class-lhc-commands.php:333
+#: includes/class-lhc-commands.php:339
 msgid "The connection of this instance is being removed. The connector stays for the other instances of the site."
 msgstr "Die Verbindung dieser Instanz wird entfernt. Der Connector bleibt für die anderen Instanzen der Seite bestehen."
 
@@ -3074,7 +3079,7 @@ msgstr "Der neue Benutzer erhält weiterhin die E-Mail zum Festlegen des Passwor
 msgid "The package could not be loaded from Lighthouse."
 msgstr "Das Paket konnte nicht von Lighthouse geladen werden."
 
-#: includes/class-lhc-updates.php:292
+#: includes/class-lhc-updates.php:438
 msgid "The package details are invalid."
 msgstr "Die Paketangabe ist ungültig."
 
@@ -3126,7 +3131,7 @@ msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, 
 msgid "The period is set to “for good”; the oldest entries go when the limit is reached."
 msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, wenn die Höchstzahl erreicht ist."
 
-#: includes/class-lhc-commands.php:358
+#: includes/class-lhc-commands.php:364
 msgid "The permissions are locked on the site and can only be changed there."
 msgstr "Die Rechte sind auf der Seite gesperrt und lassen sich nur dort ändern."
 
@@ -3269,7 +3274,7 @@ msgstr "Die Signatur des Pakets ist ungültig. Es wurde nichts installiert."
 msgid "The site already has this address."
 msgstr "Die Seite hat diese Adresse schon."
 
-#: includes/class-lhc-backup.php:48 includes/class-lhc-pack.php:35
+#: includes/class-lhc-backup.php:49 includes/class-lhc-pack.php:35
 msgid "The site cannot build archives: the ZIP extension of PHP is missing."
 msgstr "Die Seite kann keine Archive bauen: Die ZIP-Erweiterung von PHP fehlt."
 
@@ -3374,7 +3379,7 @@ msgstr "Technischer Benutzer wird gelöscht, seine Inhalte gehen an %s"
 msgid "The technical user is managed only in the connector."
 msgstr "Der technische Benutzer wird nur im Connector verwaltet."
 
-#: includes/class-lhc-commands.php:334
+#: includes/class-lhc-commands.php:340
 msgid "The technical user of this connection is deleted"
 msgstr "Technischer Benutzer dieser Verbindung wird gelöscht"
 
@@ -3529,7 +3534,7 @@ msgstr "Dieses Recht gibt es bereits."
 msgid "This capability does not exist on the site."
 msgstr "Dieses Recht gibt es auf der Seite nicht."
 
-#: includes/class-lhc-commands.php:402
+#: includes/class-lhc-commands.php:408
 msgid "This connection does not exist on the site."
 msgstr "Diese Verbindung gibt es auf der Seite nicht."
 
@@ -3654,7 +3659,7 @@ msgstr "Unerwartetes Tabellenpräfix der Kopie; nichts gelöscht."
 msgid "Unknown capability: %s"
 msgstr "Unbekanntes Recht: %s"
 
-#: includes/class-lhc-commands.php:347 includes/class-lhc-manage.php:145
+#: includes/class-lhc-commands.php:353 includes/class-lhc-manage.php:145
 msgid "Unknown command."
 msgstr "Unbekannter Befehl."
 
@@ -3679,11 +3684,11 @@ msgstr "Unbekannte Art der Prüfung von außen."
 msgid "Unknown location for the copy."
 msgstr "Unbekannter Ort für die Kopie."
 
-#: includes/class-lhc-commands.php:342
+#: includes/class-lhc-commands.php:348
 msgid "Unknown operating mode."
 msgstr "Unbekannte Betriebsart."
 
-#: includes/class-lhc-commands.php:167
+#: includes/class-lhc-commands.php:169
 msgid "Unknown package source."
 msgstr "Unbekannte Paketquelle."
 
@@ -3749,11 +3754,11 @@ msgstr "Von %1$s auf %2$s aktualisiert und aktiviert."
 msgid "Updated from %1$s to %2$s."
 msgstr "Von %1$s auf %2$s aktualisiert."
 
-#: includes/class-lhc-updates.php:288
+#: includes/class-lhc-updates.php:430
 msgid "Updates from Lighthouse are switched off on this site."
 msgstr "Updates aus Lighthouse sind auf dieser Seite ausgeschaltet."
 
-#: includes/class-lhc-updates.php:99
+#: includes/class-lhc-updates.php:134
 msgid "Updates from Lighthouse are switched off."
 msgstr "Updates aus Lighthouse sind ausgeschaltet."
 
