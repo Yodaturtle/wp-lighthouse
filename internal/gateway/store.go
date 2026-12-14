@@ -140,12 +140,12 @@ func (h *Handler) serveStore(raw []byte) StoreAnswer {
 		if left := info.Size() - req.Offset; n > left {
 			n = left
 		}
-		buf := make([]byte, n)
-		got, err := f.ReadAt(buf, req.Offset)
-		if err != nil && !errors.Is(err, io.EOF) {
+		// The buffer grows with what is read; its size never comes from the request.
+		data, err := io.ReadAll(io.NewSectionReader(f, req.Offset, n))
+		if err != nil {
 			return storeFail(StoreIO, err)
 		}
-		return StoreAnswer{Data: buf[:got], Size: info.Size(), EOF: req.Offset+int64(got) >= info.Size()}
+		return StoreAnswer{Data: data, Size: info.Size(), EOF: req.Offset+int64(len(data)) >= info.Size()}
 	case "size":
 		info, err := root.Stat(req.Name)
 		if err != nil || !info.Mode().IsRegular() {

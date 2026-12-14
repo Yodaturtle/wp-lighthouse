@@ -7,7 +7,11 @@
   import MailSettings from '../components/MailSettings.svelte';
   import SignInSettings from '../components/SignInSettings.svelte';
   import SignInMappings from '../components/SignInMappings.svelte';
-  import InventoryPeriods from '../components/InventoryPeriods.svelte';
+  import MonitorSettings from '../components/MonitorSettings.svelte';
+  import BackupDefaults from '../components/BackupDefaults.svelte';
+  import AdvisorySettings from '../components/AdvisorySettings.svelte';
+  import NotifySettings from '../components/NotifySettings.svelte';
+  import ActivityRules from '../components/ActivityRules.svelte';
   import PrivacyReport from '../components/PrivacyReport.svelte';
   import Gateways from '../components/Gateways.svelte';
   import Storages from '../components/Storages.svelte';
@@ -21,11 +25,12 @@
   import { settingsTabs } from '../lib/settingsindex.js';
 
   const tabs = settingsTabs();
+  const tabOfPart = Object.fromEntries(tabs.flatMap((t) => t.parts.map((p) => [p.key, t.key])));
 
   // System status, refreshed while the tab is open.
   let system = $state(null);
   $effect(() => {
-    if (tab !== 'system') return;
+    if (part !== 'system') return;
     let timer;
     const tick = async () => {
       try {
@@ -38,18 +43,21 @@
     tick();
     return () => clearTimeout(timer);
   });
-  // The permissions moved into the sign-in tab; their old address leads there.
-  const tab = $derived(app.route.params[0] === 'rights' ? 'login' : tabs.some((t) => t.key === app.route.params[0]) ? app.route.params[0] : 'general');
+  // The address names a part; a tab alone leads to its first part. The permissions moved into
+  // the sign-in part; their old address leads there.
+  const part = $derived.by(() => {
+    const p = app.route.params[0] === 'rights' ? 'login' : app.route.params[0];
+    if (tabOfPart[p]) return p;
+    return tabs.find((t) => t.key === p)?.parts[0].key || 'general';
+  });
+  const tab = $derived(tabOfPart[part]);
+  const parts = $derived(tabs.find((t) => t.key === tab).parts);
 
   let settings = $state(null);
   let general = $state({ app_name: '', base_url: '', stepup_required: true, language: '' });
   let retention = $state({ audit_days: 365, job_days: 180, history_days: 730, mail_log_days: 90, notification_days: 90, fetched_days: 7, backup_days: 30 });
-  let inventoryDialog = $state(false);
   let groups = $state([]);
   let users = $state([]);
-  let monitor = $state({ enabled: true, interval: 5, probe: 'standard', inventory_hours: 6, inventory_scope: 'own', security_hour: 3, backup_days: 7, workers: 3, backup_encrypt: true });
-  let advisories = $state({ enabled: true, keywords: '', mail: false, plugins: false, months: 6 });
-  let advisoryState = $state(null);
   let coupling = $state({ tokens: [], remotes: [] });
   let ownPlugins = $state([]);
 
@@ -71,9 +79,6 @@
       settings = s;
       general = { app_name: s.app_name, base_url: s.base_url, stepup_required: s.stepup_required, language: s.language };
       retention = { ...s.retention };
-      monitor = { ...s.monitor };
-      advisories = { ...s.advisories.settings };
-      advisoryState = s.advisories.state;
       groups = g;
       users = u;
     } catch (err) {
@@ -93,7 +98,7 @@
   $effect(() => {
     const find = app.route.query?.find;
     if (!find || !settings || !body) return;
-    tab;
+    part;
     let timer;
     let tries = 0;
     const norm = (t) => t.replace(/\s+/g, ' ').trim();
@@ -104,7 +109,7 @@
         if (++tries < 20) timer = setTimeout(seek, 150);
         return;
       }
-      const spot = hit.closest('.form-row, .check, fieldset, .card, section') || hit;
+      const spot = hit.closest('.setting, .form-row, .check, fieldset, .card, section') || hit;
       spot.scrollIntoView({ block: 'center', behavior: 'smooth' });
       spot.classList.add('spot');
       timer = setTimeout(() => spot.classList.remove('spot'), 2400);
@@ -140,48 +145,61 @@
 
 <div class="page-head"><h1>{tr('common.settings')}</h1></div>
 
-<div class="card">
+<div class="card" id="settings-card">
   <div class="dialog-tabs">
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" id="settings-tabs">
       {#each tabs as t (t.key)}
-        <button class="tab" class:active={tab === t.key} role="tab" aria-selected={tab === t.key} type="button" onclick={() => go('settings/' + t.key)}>{t.label}</button>
+        <button class="tab" class:active={tab === t.key} role="tab" aria-selected={tab === t.key} type="button" data-tab={t.key} onclick={() => go('settings/' + t.parts[0].key)}>{t.label}</button>
       {/each}
     </div>
   </div>
+  {#if parts.length > 1}
+    <div class="tabs sub-tabs part-tabs" role="tablist" id="settings-parts" aria-label={tabs.find((t) => t.key === tab).label}>
+      {#each parts as p (p.key)}
+        <button class="tab" class:active={part === p.key} role="tab" aria-selected={part === p.key} type="button" data-part={p.key} onclick={() => go('settings/' + p.key)}>{p.label}</button>
+      {/each}
+    </div>
+  {/if}
 
   <div bind:this={body}>
   {#if !settings}
     <Loading />
-  {:else if tab === 'general'}
-    <SettingsGeneral {settings} bind:general bind:inventoryDialog bind:monitor bind:advisories bind:advisoryState {save} />
-  {:else if tab === 'login'}
+  {:else if part === 'general'}
+    <SettingsGeneral {settings} bind:general {save} />
+  {:else if part === 'checks'}
+    <MonitorSettings onsaved={load} />
+  {:else if part === 'backups'}
+    <BackupDefaults onsaved={load} />
+  {:else if part === 'advisories'}
+    <AdvisorySettings onsaved={load} />
+  {:else if part === 'login'}
     <SignInSettings view={settings.oidc} onchanged={refresh}>
       <SignInMappings oidc={settings.oidc} {groups} {rights} />
     </SignInSettings>
-  {:else if tab === 'groups'}
+  {:else if part === 'groups'}
     <SettingsGroups {settings} {groups} {save} />
-  {:else if tab === 'mail'}
+  {:else if part === 'mail'}
     <MailSettings view={settings.mail} />
-  {:else if tab === 'coupling'}
+  {:else if part === 'events'}
+    <NotifySettings onsaved={load} />
+  {:else if part === 'rules'}
+    <ActivityRules />
+  {:else if part === 'coupling'}
     <SettingsCoupling {groups} {coupling} {ownPlugins} {load} {save} />
-  {:else if tab === 'storages'}
+  {:else if part === 'storages'}
     <Storages repository={true} back="settings/storages" />
-  {:else if tab === 'gateways'}
+  {:else if part === 'gateways'}
     <Gateways />
-  {:else if tab === 'system'}
+  {:else if part === 'system'}
     <SettingsSystem {system} />
-  {:else if tab === 'users'}
+  {:else if part === 'users'}
     <SettingsUsers {settings} {groups} {users} {load} />
-  {:else if tab === 'retention'}
+  {:else if part === 'retention'}
     <SettingsRetention bind:retention {save} />
-  {:else if tab === 'privacy'}
+  {:else if part === 'privacy'}
     <PrivacyReport />
   {:else}
     <SettingsInstance {settings} {load} />
   {/if}
   </div>
 </div>
-
-{#if inventoryDialog}
-  <InventoryPeriods hours={settings.monitor.inventory_hours} scope={settings.monitor.inventory_scope} onclose={() => (inventoryDialog = false)} />
-{/if}

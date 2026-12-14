@@ -172,7 +172,7 @@ func TestReportFollowsTheSettings(t *testing.T) {
 	off := build(states[0], nil)
 	audit := category(off, "audit")
 	if audit.Retention.Kind != "period" || *audit.Retention.Value != 365 || *audit.Retention.Unit != "days" || audit.Retention.From != "created" ||
-		audit.Retention.Setting != "Einstellungen → Aufbewahrung" || audit.Retention.Text != "365 Tage (Einstellung: Einstellungen → Aufbewahrung)." || audit.Deletion.Term != "automatic" {
+		audit.Retention.Setting != "Einstellungen → Daten → Aufbewahrung" || audit.Retention.Text != "365 Tage (Einstellung: Einstellungen → Daten → Aufbewahrung)." || audit.Deletion.Term != "automatic" {
 		t.Errorf("audit log: %+v %+v", audit.Retention, audit.Deletion)
 	}
 	if c := category(off, "login_log"); c.State != "disabled" || indexOf(off.Notices["disabled"], "login_log") != 0 || c.Note == "" {

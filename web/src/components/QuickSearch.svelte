@@ -7,7 +7,7 @@
   import { app, go, isAdmin, canManageAny, canRepo } from '../lib/app.svelte.js';
   import { readableUrl } from '../lib/format.js';
   import { stack } from './Dialog.svelte';
-  import { settingsIndex, settingsTabs } from '../lib/settingsindex.js';
+  import { settingsIndex, settingsParts } from '../lib/settingsindex.js';
 
   // onaccount: opens the dialog of the own account.
   let { onaccount = null } = $props();
@@ -72,7 +72,7 @@
         ? [
             area(tr('quick_search.activity_log'), 'audit'),
             area(tr('common.privacy'), 'privacy', 'DSGVO'),
-            ...settingsTabs().map((t) => setting(t.label, t.key))
+            ...settingsParts().map((p) => setting(p.path, p.key))
           ]
         : []),
       ...(onaccount ? [{ kind: 'area', label: tr('shell.my_account'), hint: '', words: tr('shell.my_account'), run: onaccount }] : [])
@@ -82,7 +82,7 @@
   // Single settings: the field is looked for on its tab and comes into view there.
   const settingItems = $derived.by(() => {
     if (!isAdmin()) return [];
-    const tabName = Object.fromEntries(settingsTabs().map((t) => [t.key, t.label]));
+    const tabName = Object.fromEntries(settingsParts().map((p) => [p.key, p.path]));
     return settingsIndex().map(([tab, label]) => ({ kind: 'setting', label, hint: tabName[tab], words: `${label} ${tabName[tab]}`, to: 'settings/' + tab + '?find=' + encodeURIComponent(label) }));
   });
 

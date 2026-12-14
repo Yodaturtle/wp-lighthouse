@@ -14,6 +14,7 @@
   import BackupSettingsDialog from '../components/BackupSettingsDialog.svelte';
   import RestorePluginInfo from '../components/RestorePluginInfo.svelte';
   import Storages from '../components/Storages.svelte';
+  import BackupDefaults from '../components/BackupDefaults.svelte';
   import { scheduleText, keepText } from '../lib/backups.js';
 
   let data = $state(null);
@@ -138,6 +139,9 @@
     <Storages back="backups/storages" />
   </div>
 {:else if tab === 'settings'}
+  {#if isAdmin()}
+    <div class="card section-gap" id="backup-defaults-card"><BackupDefaults title={tr('backups.defaults')} /></div>
+  {/if}
   <div class="card" id="backup-settings">
     <DataTable rows={settings || []} columns={settingColumns} rowKey={(r) => r.site_id} sortKey="name" persist="backup-settings" loading={settings === null} searchPlaceholder={tr('common.search_site')} empty={tr('backups.no_sites')} bind:selected={picked} onrow={(r) => (editing = [r])}>
       {#snippet tools()}

@@ -2,22 +2,45 @@
 // Built from the labels of the settings tabs (outside their dialogs); the label leads to the field.
 import { tr } from './i18n.js';
 
-// The tabs of the settings page, in their order.
+// The tabs of the settings page in their order, each with its parts. The address of a part is
+// settings/<part>; a tab with more than one part shows them as tabs of its own.
 export function settingsTabs() {
   return [
-    { key: 'general', label: tr('settings.tab_general') },
-    { key: 'login', label: tr('settings.tab_oidc') },
-    { key: 'groups', label: tr('settings.tab_groups') },
-    { key: 'mail', label: tr('settings.tab_mail') },
-    { key: 'coupling', label: tr('settings.tab_instances') },
-    { key: 'gateways', label: tr('settings.tab_gateways') },
-    { key: 'storages', label: tr('storages.title') },
-    { key: 'users', label: tr('common.users') },
-    { key: 'instance', label: tr('common.instance') },
-    { key: 'system', label: tr('settings.tab_system') },
-    { key: 'retention', label: tr('settings.retention') },
-    { key: 'privacy', label: tr('settings.tab_privacy') }
+    { key: 'general', label: tr('settings.tab_general'), parts: [
+      { key: 'general', label: tr('common.instance') },
+      { key: 'checks', label: tr('settings.part_checks') },
+      { key: 'backups', label: tr('settings.part_backups') },
+      { key: 'advisories', label: tr('common.advisories') }
+    ] },
+    { key: 'access', label: tr('settings.tab_access'), parts: [
+      { key: 'login', label: tr('settings.tab_oidc') },
+      { key: 'users', label: tr('settings.part_accounts') }
+    ] },
+    { key: 'groups', label: tr('settings.tab_groups'), parts: [{ key: 'groups', label: tr('settings.tab_groups') }] },
+    { key: 'notifications', label: tr('settings.tab_notifications'), parts: [
+      { key: 'mail', label: tr('settings.tab_mail') },
+      { key: 'events', label: tr('settings.part_events') },
+      { key: 'rules', label: tr('activity.tab_rules') }
+    ] },
+    { key: 'connections', label: tr('settings.tab_connections'), parts: [
+      { key: 'coupling', label: tr('settings.tab_instances') },
+      { key: 'gateways', label: tr('settings.tab_gateways') },
+      { key: 'storages', label: tr('storages.title') }
+    ] },
+    { key: 'data', label: tr('settings.tab_data'), parts: [
+      { key: 'retention', label: tr('settings.retention') },
+      { key: 'privacy', label: tr('settings.tab_privacy') }
+    ] },
+    { key: 'system', label: tr('settings.tab_system'), parts: [
+      { key: 'system', label: tr('settings.part_status') },
+      { key: 'instance', label: tr('settings.part_keys') }
+    ] }
   ];
+}
+
+// Every part with the name it is found by: the part, and the tab in front when it has several.
+export function settingsParts() {
+  return settingsTabs().flatMap((t) => t.parts.map((p) => ({ ...p, tab: t.key, path: t.parts.length > 1 ? `${t.label} · ${p.label}` : t.label })));
 }
 
 export function settingsIndex() {
@@ -26,20 +49,22 @@ export function settingsIndex() {
     ['general', tr('settings.public_address')],
     ['general', tr('settings.default_language')],
     ['general', tr('settings.stepup_required')],
-    ['general', tr('settings.regular_checks')],
-    ['general', tr('settings.probe_addresses')],
-    ['general', tr('settings.interval_minutes')],
-    ['general', tr('settings.inventory_hours')],
-    ['general', tr('settings.job_workers')],
-    ['general', tr('common.external_check')],
-    ['general', tr('settings.security_hour')],
-    ['general', tr('settings.backup_days')],
-    ['general', tr('settings.backup_encrypt_new')],
-    ['general', tr('common.advisories')],
-    ['general', tr('settings.fetch_cert')],
-    ['general', tr('settings.keywords')],
-    ['general', tr('settings.months_back')],
-    ['general', tr('settings.wpvuln_lookup')],
+    ['checks', tr('settings.section_reach')],
+    ['checks', tr('settings.section_inventory')],
+    ['checks', tr('settings.section_security_check')],
+    ['checks', tr('settings.probe_addresses')],
+    ['checks', tr('settings.interval_minutes')],
+    ['checks', tr('settings.inventory_hours')],
+    ['checks', tr('settings.job_workers')],
+    ['checks', tr('common.external_check')],
+    ['checks', tr('settings.security_hour')],
+    ['backups', tr('settings.backup_days')],
+    ['backups', tr('settings.backup_encrypt_row')],
+    ['advisories', tr('common.advisories')],
+    ['advisories', tr('settings.fetch_cert')],
+    ['advisories', tr('settings.keywords')],
+    ['advisories', tr('settings.months_back')],
+    ['advisories', tr('settings.wpvuln_lookup')],
     ['general', tr('settings.emergency_stop')],
     ['login', tr('signin_settings.server')],
     ['login', tr('signin_settings.realm')],
@@ -87,14 +112,14 @@ export function settingsIndex() {
     ['mail', tr('mail_settings.transport')],
     ['mail', tr('mail_settings.smtp_server')],
     ['mail', tr('common.provider_setup')],
-    ['mail', tr('mail_settings.notifications')],
-    ['mail', tr('settings.recipients')],
-    ['mail', tr('settings.event_failed_jobs')],
-    ['mail', tr('settings.event_auto_updates')],
-    ['mail', tr('settings.event_site_state')],
-    ['mail', tr('settings.event_findings')],
-    ['mail', tr('settings.event_site_mails')],
-    ['mail', tr('activity.rules_title')],
+    ['events', tr('settings.section_events')],
+    ['events', tr('settings.recipients')],
+    ['events', tr('settings.event_failed_jobs')],
+    ['events', tr('settings.event_auto_updates')],
+    ['events', tr('settings.event_site_state')],
+    ['events', tr('settings.event_findings')],
+    ['events', tr('settings.event_site_mails')],
+    ['rules', tr('activity.rules_title')],
     ['coupling', tr('settings.remotes')],
     ['coupling', tr('settings.tokens')],
     ['coupling', tr('settings.repo_remotes')],

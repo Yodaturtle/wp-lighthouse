@@ -150,9 +150,27 @@ func TestBackupOfASite(t *testing.T) {
 				Value int64  `json:"value"`
 				Ref   string `json:"ref"`
 			} `json:"backups"`
+			Severity map[string]int64 `json:"severity"`
+			Groups   []struct {
+				Value int64 `json:"value"`
+			} `json:"groups"`
+			Plugins []struct {
+				Ref string `json:"ref"`
+			} `json:"plugins"`
+			Activity []struct {
+				Day string `json:"day"`
+			} `json:"activity"`
 		} `json:"charts"`
 	}
 	h.must("GET", "/api/dashboard", nil, &dash)
+	if len(dash.Charts.Severity) != 3 || len(dash.Charts.Groups) != 1 || dash.Charts.Groups[0].Value != 1 || len(dash.Charts.Activity) != 14 {
+		t.Fatalf("further charts of the overview: %+v", dash.Charts)
+	}
+	for _, p := range dash.Charts.Plugins {
+		if p.Ref == "lighthouse-connector" {
+			t.Fatalf("the connector counts among the plugins: %+v", dash.Charts.Plugins)
+		}
+	}
 	today := dash.Charts.Days[len(dash.Charts.Days)-1]
 	if len(dash.Charts.Days) != 14 || today.OK == 0 || len(dash.Charts.WordPress) != 1 || dash.Charts.WordPress[0].Value != 1 ||
 		len(dash.Charts.Backups) != 1 || dash.Charts.Backups[0].Ref != id || dash.Charts.Backups[0].Value < list[0].DBSize {

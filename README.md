@@ -25,7 +25,7 @@ Lighthouse delivers both plugins itself in the matching version; they do not hav
 - **Remote management:** content, media, menus, users, roles, settings of WordPress and of prepared plugins, files of the site, sign-in to the backend with the own account
 - **Security:** hardening checks, protection switches, security headers, file check, vulnerability advisories (CERT-Bund, WPVulnerability)
 - **Backups:** incremental – only changed files and tables travel, every content is stored once, every backup is complete on its own; downloaded as ordinary ZIP archives; per site with schedule, encryption and regular checks; optionally on external storages (WebDAV/Nextcloud, SFTP, S3, Google Drive, Dropbox, OneDrive/SharePoint, a gateway) – central or per site group; restore, staging copy with transfer back to the site, move to another address
-- **Monitoring:** availability, certificates, notifications in the interface and by email (SMTP, Microsoft 365)
+- **Monitoring:** availability, certificates, notifications in the interface and by email (SMTP, Microsoft 365), an overview every account arranges itself with key figures and charts
 - **Activity log:** who did what on the sites – sign-ins, content, media, users, settings, plugins and themes –, the changed text on request, rules for notifications (at once or as a daily summary), CSV export
 - **Sign-in:** local accounts with passkeys and second factor, OpenID Connect (generic, Keycloak, Microsoft Entra ID)
 - **Several instances:** instances can be coupled in one direction (use the sites and the repository of another instance); a site can belong to several instances
@@ -99,7 +99,7 @@ Secrets can be entered in the interface or given from outside: `LIGHTHOUSE_OIDC_
 
 ### Gateway (optional)
 
-If the instance cannot reach a site directly, a gateway elsewhere in the network relays. It uses the same image with the command `gateway`, see [`compose.gateway.example.yml`](compose.gateway.example.yml): `LIGHTHOUSE_GATEWAY_TOKEN` or `LIGHTHOUSE_GATEWAY_TOKEN_FILE` (from Lighthouse under Settings → Gateways) and `LIGHTHOUSE_GATEWAY_ALLOW` (allowed target hosts or endings like `.example.org`; required for relaying – without it the gateway relays nothing, and Lighthouse shows the value to enter). The gateway never relays to its own machine or to link-local addresses. With `LIGHTHOUSE_GATEWAY_STORAGE` (a folder, for instance a mounted NAS share) the gateway also keeps backups for Lighthouse, as a storage of kind “Gateway”.
+If the instance cannot reach a site directly, a gateway elsewhere in the network relays. It uses the same image with the command `gateway`, see [`compose.gateway.example.yml`](compose.gateway.example.yml): `LIGHTHOUSE_GATEWAY_TOKEN` or `LIGHTHOUSE_GATEWAY_TOKEN_FILE` (from Lighthouse under Settings → Connections → Gateways) and `LIGHTHOUSE_GATEWAY_ALLOW` (allowed target hosts or endings like `.example.org`; required for relaying – without it the gateway relays nothing, and Lighthouse shows the value to enter). The gateway never relays to its own machine or to link-local addresses. With `LIGHTHOUSE_GATEWAY_STORAGE` (a folder, for instance a mounted NAS share) the gateway also keeps backups for Lighthouse, as a storage of kind “Gateway”.
 
 ## Operation
 

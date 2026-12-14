@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"encoding/json"
 	"sort"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	"lighthouse/internal/app"
 	"lighthouse/internal/auth"
+	"lighthouse/internal/bundle"
 	"lighthouse/internal/repo"
 	"lighthouse/internal/store"
 )
@@ -122,8 +124,10 @@ type chartDay struct {
 }
 
 // dashboardCharts gathers the figures of the charts of the overview over the sites the account
-// sees: jobs of the last two weeks, versions of WordPress and PHP, the sites with the most updates,
-// the slowest answers and, for the sites it manages, the space their backups take.
+// sees: jobs of the last two weeks, versions of WordPress, PHP and the connector, the sites with
+// the most updates and findings, open findings by severity, the slowest answers, certificates that
+// end first, sites per group, the plugins found on most sites and, for the sites it manages, the
+// space their backups take and the activity on them in the last two weeks.
 func (s *Server) dashboardCharts(c *reqCtx, all []store.Site) map[string]any {
 	visible := map[string]store.Site{}
 	for _, site := range all {
@@ -155,9 +159,11 @@ func (s *Server) dashboardCharts(c *reqCtx, all []store.Site) map[string]any {
 			}
 		}
 	}
-	wp, php := map[string]int64{}, map[string]int64{}
-	var updates, slow []chartPoint
+	wp, php, connector := map[string]int64{}, map[string]int64{}, map[string]int64{}
+	groups := map[string]int64{}
+	var updates, slow, certs []chartPoint
 	for _, site := range visible {
+		groups[site.GroupName]++
 		if site.Status != "paired" {
 			continue
 		}
@@ -166,6 +172,13 @@ func (s *Server) dashboardCharts(c *reqCtx, all []store.Site) map[string]any {
 		}
 		if v := majorMinor(site.PHPVersion); v != "" {
 			php[v]++
+		}
+		if v := strings.TrimSpace(site.ConnectorVersion); v != "" {
+			connector[v]++
+		}
+		if site.CertExpiresAt > 0 {
+			days := (site.CertExpiresAt - now.Unix()) / 86400
+			certs = append(certs, chartPoint{Label: site.Name, Value: max(days, 0), Ref: site.ID})
 		}
 		if site.UpdateCount > 0 {
 			updates = append(updates, chartPoint{Label: site.Name, Value: int64(site.UpdateCount), Ref: site.ID})
@@ -186,10 +199,87 @@ func (s *Server) dashboardCharts(c *reqCtx, all []store.Site) map[string]any {
 			backups = append(backups, chartPoint{Label: visible[id].Name, Value: n, Ref: id})
 		}
 	}
-	return map[string]any{
-		"days": days, "wordpress": versionPoints(wp), "php": versionPoints(php),
-		"updates": topPoints(updates, 8), "response": topPoints(slow, 8), "backups": topPoints(backups, 8),
+	// Open findings by severity and the sites with the most of them; accepted ones and
+	// recommendations are left out, as in the figures above.
+	severity := map[string]int64{app.SevHigh: 0, app.SevMedium: 0, app.SevLow: 0}
+	var findings []chartPoint
+	if states, err := s.app.Store.AllSiteSecurity(); err == nil {
+		for id, site := range visible {
+			if site.Status != "paired" {
+				continue
+			}
+			var list []app.Finding
+			json.Unmarshal([]byte(states[id].Findings), &list)
+			n := int64(0)
+			for _, f := range list {
+				if f.Accepted || f.Severity == app.SevAdvice {
+					continue
+				}
+				severity[f.Severity]++
+				n++
+			}
+			if n > 0 {
+				findings = append(findings, chartPoint{Label: site.Name, Value: n, Ref: id})
+			}
+		}
 	}
+	// The plugins found on most sites, counted once per site.
+	var plugins []chartPoint
+	if installed, err := s.app.Store.AllSitePlugins(); err == nil {
+		count, name, seen := map[string]int64{}, map[string]string{}, map[string]bool{}
+		for _, p := range installed {
+			if _, ok := visible[p.SiteID]; !ok || p.Slug == "" || p.Slug == bundle.Slug || seen[p.SiteID+"/"+p.Slug] {
+				continue
+			}
+			seen[p.SiteID+"/"+p.Slug] = true
+			count[p.Slug]++
+			if name[p.Slug] == "" {
+				name[p.Slug] = p.Name
+			}
+		}
+		for slug, n := range count {
+			plugins = append(plugins, chartPoint{Label: cmp.Or(name[slug], slug), Value: n, Ref: slug})
+		}
+	}
+	groupPoints := []chartPoint{}
+	for g, n := range groups {
+		groupPoints = append(groupPoints, chartPoint{Label: g, Value: n})
+	}
+	return map[string]any{
+		"days": days, "wordpress": versionPoints(wp), "php": versionPoints(php), "connector": versionPoints(connector),
+		"updates": topPoints(updates, 8), "response": topPoints(slow, 8), "backups": topPoints(backups, 8),
+		"severity": severity, "findings": topPoints(findings, 8), "plugins": topPoints(plugins, 8),
+		"groups": topPoints(groupPoints, 8), "certs": lowestPoints(certs, 8),
+		"activity": s.activityDays(c, start, len(days)),
+	}
+}
+
+// activityDays counts the entries of the activity log per day since start, over the sites whose
+// activity the account may read. Nil when it may read none.
+func (s *Server) activityDays(c *reqCtx, start time.Time, n int) []chartDay {
+	if c.remote {
+		return nil
+	}
+	sites, err := s.activitySites(c, false)
+	if err != nil || len(sites) == 0 {
+		return nil
+	}
+	stamps, err := s.app.Store.ActivityTimes(siteIDs(sites), start.Unix())
+	if err != nil {
+		return nil
+	}
+	out := make([]chartDay, n)
+	index := map[string]int{}
+	for i := range out {
+		out[i].Day = start.AddDate(0, 0, i).Format(time.DateOnly)
+		index[out[i].Day] = i
+	}
+	for _, ts := range stamps {
+		if i, ok := index[time.Unix(ts, 0).In(time.Local).Format(time.DateOnly)]; ok {
+			out[i].OK++
+		}
+	}
+	return out
 }
 
 // majorMinor shortens a version to its first two parts.
@@ -209,6 +299,23 @@ func versionPoints(counts map[string]int64) []chartPoint {
 	}
 	sort.Slice(out, func(i, j int) bool { return repo.CompareVersions(out[i].Label, out[j].Label) > 0 })
 	return out
+}
+
+// lowestPoints keeps the smallest bars, smallest first.
+func lowestPoints(list []chartPoint, n int) []chartPoint {
+	sort.Slice(list, func(i, j int) bool {
+		if list[i].Value != list[j].Value {
+			return list[i].Value < list[j].Value
+		}
+		return list[i].Label < list[j].Label
+	})
+	if len(list) > n {
+		list = list[:n]
+	}
+	if list == nil {
+		list = []chartPoint{}
+	}
+	return list
 }
 
 // topPoints keeps the largest bars, largest first.

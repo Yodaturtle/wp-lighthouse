@@ -7,7 +7,7 @@
   let { current, actions = null } = $props();
 
   const tabs = $derived([
-    { name: 'jobs', label: tr('common.history') },
+    { name: 'jobs', label: tr('site_page.history_jobs') },
     ...(canManageAny() ? [{ name: 'site-activity', label: tr('activity.tab_sites') }, { name: 'activity-rules', label: tr('activity.tab_rules') }] : []),
     { name: 'notifications', label: tr('notifications.title') },
     ...(isAdmin() ? [{ name: 'audit', label: tr('common.log') }] : [])

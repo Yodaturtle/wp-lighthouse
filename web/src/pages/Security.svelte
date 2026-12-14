@@ -9,13 +9,17 @@
   import Findings from '../components/Findings.svelte';
   import Advisories from '../components/Advisories.svelte';
   import TabCard from '../components/TabCard.svelte';
+  import MonitorSettings from '../components/MonitorSettings.svelte';
+  import AdvisorySettings from '../components/AdvisorySettings.svelte';
 
   // Security findings of all sites and the advisories they are matched against.
   let sites = $state(null);
   let advisories = $state(null);
   let exceptions = $state([]);
 
-  const tab = $derived(['advisories', 'exceptions'].includes(app.route.params[0]) ? app.route.params[0] : 'findings');
+  const tab = $derived(['advisories', 'exceptions'].includes(app.route.params[0]) || (app.route.params[0] === 'settings' && isAdmin()) ? app.route.params[0] : 'findings');
+  // The settings of the checks and of the advisories, the same as under the settings of the instance.
+  const settingsPart = $derived(app.route.params[1] === 'advisories' ? 'advisories' : 'checks');
 
   async function load() {
     try {
@@ -82,7 +86,8 @@
   const tabs = $derived([
     { key: 'findings', label: tr('security.checks_n_open', { open: open.length }) },
     { key: 'advisories', label: hit ? tr('security.advisories_n', { hit }) : tr('common.advisories') },
-    { key: 'exceptions', label: exceptions.length ? tr('security.exceptions_n', { exceptions: exceptions.length }) : tr('common.exceptions') }
+    { key: 'exceptions', label: exceptions.length ? tr('security.exceptions_n', { exceptions: exceptions.length }) : tr('common.exceptions') },
+    ...(isAdmin() ? [{ key: 'settings', label: tr('common.settings') }] : [])
   ]);
 </script>
 
@@ -105,6 +110,14 @@
   <TabCard {tabs} current={tab} onselect={(k) => go(k === 'findings' ? 'security' : 'security/' + k)}>
     {#if tab === 'findings'}
       <Findings {rows} {passed} {covered} {gone} showSite empty={sites.length ? tr('common.no_check_in_selection') : tr('security.no_paired_sites')} onchange={load} />
+    {:else if tab === 'settings'}
+      <div class="tabs sub-tabs part-tabs" role="tablist" id="security-settings-parts">
+        <button class="tab" class:active={settingsPart === 'checks'} role="tab" aria-selected={settingsPart === 'checks'} type="button" data-part="checks" onclick={() => go('security/settings')}>{tr('settings.part_checks')}</button>
+        <button class="tab" class:active={settingsPart === 'advisories'} role="tab" aria-selected={settingsPart === 'advisories'} type="button" data-part="advisories" onclick={() => go('security/settings/advisories')}>{tr('common.advisories')}</button>
+      </div>
+      {#key settingsPart}
+        {#if settingsPart === 'advisories'}<AdvisorySettings />{:else}<MonitorSettings />{/if}
+      {/key}
     {:else if tab === 'advisories'}
       <Advisories list={advisories?.advisories || []} state={advisories?.state} enabled={advisories?.enabled !== false} plugins={!!advisories?.plugins} />
     {:else}

@@ -5,7 +5,6 @@
   import { app, fail, go, toast } from '../lib/app.svelte.js';
   import { fmtDate, fmtSize, siteStatus } from '../lib/format.js';
   import { startJob, chooseUpdates } from '../lib/actions.js';
-  import ActionMenu from '../components/ActionMenu.svelte';
   import DataTable from '../components/DataTable.svelte';
   import { siteMenu } from '../lib/menus.js';
   import Dialog from '../components/Dialog.svelte';
@@ -81,12 +80,48 @@
   const DEFAULT_TILES = ['sites', 'disturbed', 'updates', 'core', 'findings', 'unconfirmed', 'repo'];
   const tileByKey = Object.fromEntries(TILES.map((t) => [t.key, t]));
 
+  // Every chart there is; an account shows the ones it chose, in its order.
+  const CHARTS = [
+    { key: 'state', label: tr('charts.state_title') },
+    { key: 'days', label: tr('charts.jobs_days') },
+    { key: 'severity', label: tr('charts.severity') },
+    { key: 'activity', label: tr('charts.activity_days') },
+    { key: 'wordpress', label: tr('charts.wordpress') },
+    { key: 'php', label: tr('charts.php') },
+    { key: 'updates', label: tr('charts.updates') },
+    { key: 'findings', label: tr('charts.findings') },
+    { key: 'response', label: tr('charts.response') },
+    { key: 'backups', label: tr('charts.backups') },
+    { key: 'certs', label: tr('charts.certs') },
+    { key: 'connector', label: tr('charts.connector') },
+    { key: 'groups', label: tr('charts.groups') },
+    { key: 'plugins', label: tr('charts.plugins') }
+  ];
+  const DEFAULT_CHARTS = ['state', 'days', 'severity', 'activity', 'wordpress', 'php', 'updates', 'findings', 'response', 'backups'];
+  const chartByKey = Object.fromEntries(CHARTS.map((c) => [c.key, c]));
+
+  // The parts of the page, in the order the account set.
+  const SECTIONS = [
+    { key: 'tiles', label: tr('overview.figures') },
+    { key: 'charts', label: tr('overview.charts') },
+    { key: 'live', label: tr('overview.current_jobs') },
+    { key: 'sites', label: tr('common.sites') },
+    { key: 'jobs', label: tr('overview.recent_jobs') }
+  ];
+  const DEFAULT_SECTIONS = SECTIONS.map((x) => x.key);
+  const sectionByKey = Object.fromEntries(SECTIONS.map((x) => [x.key, x]));
+
+  // Earlier versions kept single switches for some parts; they still count until the order is saved.
+  function sectionsOf(o = {}) {
+    if (Array.isArray(o.sections)) return o.sections.filter((k) => sectionByKey[k]);
+    return DEFAULT_SECTIONS.filter((k) => !((k === 'charts' && o.charts === false) || (k === 'live' && o.live === false) || (k === 'jobs' && o.jobs === false)));
+  }
+
   const view = $derived({
     tiles: (Array.isArray(prefs.overview?.tiles) ? prefs.overview.tiles : DEFAULT_TILES).filter((k) => tileByKey[k]),
+    charts: (Array.isArray(prefs.overview?.chart_list) ? prefs.overview.chart_list : DEFAULT_CHARTS).filter((k) => chartByKey[k]),
+    sections: sectionsOf(prefs.overview),
     list: prefs.overview?.list === 'all' ? 'all' : 'attention',
-    jobs: prefs.overview?.jobs !== false,
-    live: prefs.overview?.live !== false,
-    charts: prefs.overview?.charts !== false,
     // Charts side by side: 0 lets the width decide.
     chartCols: [2, 3, 4, 5, 6].includes(prefs.overview?.chart_cols) ? prefs.overview.chart_cols : 0
   });
@@ -111,8 +146,25 @@
       { label: tr('charts.state_pending'), value: pending, kind: 'muted', href: '#/sites?filter=problems' }
     ];
   });
+  const severityParts = $derived([
+    { label: tr('common.high'), value: charts?.severity?.high || 0, kind: 'error', href: '#/security' },
+    { label: tr('common.medium'), value: charts?.severity?.medium || 0, kind: 'warn', href: '#/security' },
+    { label: tr('common.low'), value: charts?.severity?.low || 0, kind: 'info', href: '#/security' }
+  ]);
+  const activitySeries = [{ key: 'ok', kind: 'info', label: tr('charts.activity_entries') }];
+  const activityTip = (day, d) => tr('charts.activity_tip', { day, count: d.ok });
+  // A chart without figures stays away; the state of the sites, the jobs and the findings always show.
+  function hasData(key) {
+    if (!charts) return false;
+    if (['state', 'days', 'severity'].includes(key)) return true;
+    if (key === 'activity') return Array.isArray(charts.activity);
+    return (charts[key] || []).length > 0;
+  }
+  const shownCharts = $derived(view.charts.filter(hasData));
   const siteLink = (suffix = '') => (p) => ({ ...p, href: p.ref ? `#/sites/${encodeURIComponent(p.ref)}${suffix}` : undefined });
+  const pluginLink = (p) => ({ ...p, href: p.ref ? `#/plugins/${encodeURIComponent(p.ref)}` : undefined });
   const ms = (v) => `${v} ms`;
+  const daysText = (v) => tr('common.days_n', { count: v });
   const tiles = $derived(
     dash
       ? view.tiles.map((k) => {
@@ -135,27 +187,61 @@
     }
   }
 
-  // The dialog works on a copy: chosen tiles in their order, the others below.
+  // The dialog works on a copy: each list holds the chosen entries in their order, the others below.
   let edit = $state(null);
+  let editTab = $state('tiles');
+  const full = (chosen, all) => [...chosen, ...all.map((x) => x.key).filter((k) => !chosen.includes(k))];
   function customize() {
-    edit = { order: [...view.tiles, ...TILES.map((t) => t.key).filter((k) => !view.tiles.includes(k))], on: [...view.tiles], list: view.list, jobs: view.jobs, live: view.live, charts: view.charts, chartCols: view.chartCols };
+    editTab = 'tiles';
+    edit = {
+      tiles: { order: full(view.tiles, TILES), on: [...view.tiles] },
+      charts: { order: full(view.charts, CHARTS), on: [...view.charts] },
+      sections: { order: full(view.sections, SECTIONS), on: [...view.sections] },
+      list: view.list,
+      chartCols: view.chartCols
+    };
   }
-  function toggleTile(key) {
-    edit.on = edit.on.includes(key) ? edit.on.filter((k) => k !== key) : [...edit.on, key];
+  function toggle(list, key) {
+    list.on = list.on.includes(key) ? list.on.filter((k) => k !== key) : [...list.on, key];
   }
-  function moveTile(i, by) {
+  function move(list, i, by) {
     const j = i + by;
-    if (j < 0 || j >= edit.order.length) return;
-    const order = [...edit.order];
+    if (j < 0 || j >= list.order.length) return;
+    const order = [...list.order];
     [order[i], order[j]] = [order[j], order[i]];
-    edit.order = order;
+    list.order = order;
   }
   function resetEdit() {
-    edit = { order: [...DEFAULT_TILES, ...TILES.map((t) => t.key).filter((k) => !DEFAULT_TILES.includes(k))], on: [...DEFAULT_TILES], list: 'attention', jobs: true, live: true, charts: true, chartCols: 0 };
+    edit = {
+      tiles: { order: full(DEFAULT_TILES, TILES), on: [...DEFAULT_TILES] },
+      charts: { order: full(DEFAULT_CHARTS, CHARTS), on: [...DEFAULT_CHARTS] },
+      sections: { order: [...DEFAULT_SECTIONS], on: [...DEFAULT_SECTIONS] },
+      list: 'attention',
+      chartCols: 0
+    };
   }
+  const chosen = (list) => list.order.filter((k) => list.on.includes(k));
   async function saveEdit() {
-    if (await savePrefs({ tiles: edit.order.filter((k) => edit.on.includes(k)), list: edit.list, jobs: edit.jobs, live: edit.live, charts: edit.charts, chart_cols: Number(edit.chartCols) || 0 })) edit = null;
+    const sections = chosen(edit.sections);
+    const ok = await savePrefs({
+      tiles: chosen(edit.tiles),
+      chart_list: chosen(edit.charts),
+      sections,
+      list: edit.list,
+      chart_cols: Number(edit.chartCols) || 0,
+      // Kept for versions that only know the single switches.
+      charts: sections.includes('charts'),
+      live: sections.includes('live'),
+      jobs: sections.includes('jobs')
+    });
+    if (ok) edit = null;
   }
+  const editTabs = [
+    { key: 'tiles', label: tr('overview.figures') },
+    { key: 'charts', label: tr('overview.charts') },
+    { key: 'sections', label: tr('overview.sections') }
+  ];
+  const labelOf = { tiles: (k) => tileByKey[k].label, charts: (k) => chartByKey[k].label, sections: (k) => sectionByKey[k].label };
 
   const siteColumns = [
     { key: 'name', label: tr('common.site'), strong: true },
@@ -177,164 +263,158 @@
 <div class="page-head">
   <div class="title-block"><h1>{tr('common.overview')}</h1><div class="sub">{tr('overview.version_line', { v: app.info?.app_name, v2: app.session?.version })}</div></div>
   <div class="page-actions">
-    <ActionMenu>
-      <button class="btn" id="ov-customize" type="button" onclick={customize}>{tr('overview.customize')}</button>
-      {#if checkable.length > 1}
-        <button class="btn" id="ov-scan-all" type="button" disabled={checking} onclick={checkAll}>{checking ? tr('common.scan_running') : tr('common.scan_all')}</button>
-      {/if}
-    </ActionMenu>
+    <button class="btn" id="ov-customize" type="button" onclick={customize}>{tr('overview.customize')}</button>
+    {#if checkable.length > 1}
+      <button class="btn" id="ov-scan-all" type="button" disabled={checking} onclick={checkAll}>{checking ? tr('common.scan_running') : tr('common.scan_all')}</button>
+    {/if}
     {#if updatable.length || updating}
       <button class="btn primary" id="ov-update-all" type="button" disabled={updating} onclick={() => chooseUpdates(updatable.map((s) => s.id))}>{updating ? tr('overview.updates_running') : tr('overview.install_all_updates')}</button>
     {/if}
   </div>
 </div>
 
-{#if tiles.length}
-  <div class="tiles" id="ov-tiles">
-    {#each tiles as t (t.key)}
-      <a class="tile {t.kind}" data-tile={t.key} href={t.href}><div class="num">{t.num}</div><div class="cap">{t.cap}</div></a>
-    {/each}
-  </div>
-{/if}
+{#snippet chart(key)}
+  <section class="chart-card" data-chart={key}>
+    <h3>{chartByKey[key].label}</h3>
+    {#if key === 'state'}
+      <Donut parts={stateParts} center={tr('common.sites')} />
+    {:else if key === 'days'}
+      <DayBars days={charts.days} />
+    {:else if key === 'severity'}
+      <Donut parts={severityParts} center={tr('charts.open_findings')} />
+    {:else if key === 'activity'}
+      <DayBars days={charts.activity} label={chartByKey.activity.label} series={activitySeries} tip={activityTip} />
+    {:else if key === 'wordpress' || key === 'php' || key === 'connector' || key === 'groups'}
+      <BarList items={charts[key]} />
+    {:else if key === 'updates'}
+      <BarList items={charts.updates.map(siteLink('/plugins'))} kind="warn" />
+    {:else if key === 'findings'}
+      <BarList items={charts.findings.map(siteLink('/security'))} kind="error" />
+    {:else if key === 'response'}
+      <BarList items={charts.response.map(siteLink())} format={ms} />
+    {:else if key === 'backups'}
+      <BarList items={charts.backups.map(siteLink('/backups'))} format={fmtSize} kind="ok" />
+    {:else if key === 'certs'}
+      <BarList items={charts.certs.map(siteLink())} format={daysText} kind="warn" />
+    {:else if key === 'plugins'}
+      <BarList items={charts.plugins.map(pluginLink)} />
+    {/if}
+  </section>
+{/snippet}
 
-{#if view.charts && charts}
-  <div class="section" id="ov-charts">
-    <div class="chart-grid" class:fixed={view.chartCols > 0} style:--chart-cols={view.chartCols || null}>
-      <section class="chart-card" data-chart="state">
-        <h3>{tr('charts.state_title')}</h3>
-        <Donut parts={stateParts} center={tr('common.sites')} />
-      </section>
-      <section class="chart-card" data-chart="days">
-        <h3>{tr('charts.jobs_days')}</h3>
-        <DayBars days={charts.days} />
-      </section>
-      {#if charts.wordpress.length}
-        <section class="chart-card" data-chart="wordpress">
-          <h3>{tr('charts.wordpress')}</h3>
-          <BarList items={charts.wordpress} />
-        </section>
-      {/if}
-      {#if charts.php.length}
-        <section class="chart-card" data-chart="php">
-          <h3>{tr('charts.php')}</h3>
-          <BarList items={charts.php} />
-        </section>
-      {/if}
-      {#if charts.updates.length}
-        <section class="chart-card" data-chart="updates">
-          <h3>{tr('charts.updates')}</h3>
-          <BarList items={charts.updates.map(siteLink('/plugins'))} kind="warn" />
-        </section>
-      {/if}
-      {#if charts.response.length}
-        <section class="chart-card" data-chart="response">
-          <h3>{tr('charts.response')}</h3>
-          <BarList items={charts.response.map(siteLink())} format={ms} />
-        </section>
-      {/if}
-      {#if charts.backups.length}
-        <section class="chart-card" data-chart="backups">
-          <h3>{tr('charts.backups')}</h3>
-          <BarList items={charts.backups.map(siteLink('/backups'))} format={fmtSize} kind="ok" />
-        </section>
-      {/if}
+{#each view.sections as part (part)}
+  {#if part === 'tiles' && tiles.length}
+    <div class="tiles" id="ov-tiles">
+      {#each tiles as t (t.key)}
+        <a class="tile {t.kind}" data-tile={t.key} href={t.href}><div class="num">{t.num}</div><div class="cap">{t.cap}</div></a>
+      {/each}
     </div>
-  </div>
-{/if}
-
-{#if view.live}
-  <div class="section" id="ov-live-section">
-    <div class="section-head">
-      <h2>{tr('overview.current_jobs')}</h2>
-      <span class="live-flag" class:on={app.live} title={app.live ? tr('overview.changes_instantly') : tr('overview.refreshes_every_few_seconds')}>{app.live ? tr('overview.live') : tr('overview.polling')}</span>
+  {:else if part === 'charts' && shownCharts.length}
+    <div class="section" id="ov-charts">
+      <div class="chart-grid" class:fixed={view.chartCols > 0} style:--chart-cols={view.chartCols || null}>
+        {#each shownCharts as key (key)}{@render chart(key)}{/each}
+      </div>
     </div>
-    <LiveJobs />
-  </div>
-{/if}
-
-<div class="section">
-  <div class="section-head">
-    <h2>{tr('common.sites')}</h2>
-    <div class="chips segmented" id="ov-list" role="group" aria-label={tr('overview.site_list')}>
-      <button class="chip" class:active={view.list === 'attention'} type="button" onclick={() => view.list !== 'attention' && savePrefs({ list: 'attention' })}>{tr('overview.attention_n', { attention: attention.length })}</button>
-      <button class="chip" class:active={view.list === 'all'} type="button" onclick={() => view.list !== 'all' && savePrefs({ list: 'all' })}>{tr('overview.all_sites_n', { sites: sites.length })}</button>
+  {:else if part === 'live'}
+    <div class="section" id="ov-live-section">
+      <div class="section-head">
+        <h2>{tr('overview.current_jobs')}</h2>
+        <span class="live-flag" class:on={app.live} title={app.live ? tr('overview.changes_instantly') : tr('overview.refreshes_every_few_seconds')}>{app.live ? tr('overview.live') : tr('overview.polling')}</span>
+      </div>
+      <LiveJobs />
     </div>
-  </div>
-  <div class="card">
-    {#key view.list}
-      <DataTable rows={view.list === 'all' ? sites : attention} columns={siteColumns} menu={siteMenu} search={view.list === 'all' && sites.length > 8} searchPlaceholder={tr('common.search_site')} sortKey={view.list === 'all' ? 'name' : 'update_count'} sortDir={view.list === 'all' ? 1 : -1} empty={view.list === 'all' ? tr('common.no_sites_yet') : tr('overview.all_sites_fine')} onrow={(r) => go('sites/' + r.id)}>
-        {#snippet cell(row, col)}
-          {#if col.key === 'wp_version'}
-            {row.wp_version || '–'}{#if row.core_update}&nbsp;<span class="badge warn" title={tr('common.update_available')}>{row.core_update}</span>{/if}
-          {:else if col.key === 'security_findings'}
-            {#if row.security_findings < 0}<span class="muted">–</span>{:else}<span class="badge {(dash?.high_sites || []).includes(row.id) ? 'error' : row.security_findings === 0 ? 'ok' : 'warn'}" title={(dash?.high_sites || []).includes(row.id) ? tr('overview.open_findings_high') : tr('overview.open_findings')}>{row.security_findings}</span>{/if}
-          {:else}
-            <span class="badge {siteStatus(row).kind}" title={row.last_error || (row.http_state === 'down' ? row.http_error : '')}>{siteStatus(row).text}</span>
-          {/if}
-        {/snippet}
-      </DataTable>
-    {/key}
-  </div>
-</div>
-
-{#if view.jobs}
-  <div class="section" id="ov-jobs">
-    <h2>{tr('overview.recent_jobs')}</h2>
-    <div class="card">
-      <DataTable rows={jobs.slice(0, 8)} columns={jobColumns} search={false} empty={tr('common.no_jobs_yet')} onrow={(r) => (app.job = r.id)}>
-        {#snippet cell(row)}
-          {#if row.open > 0}
-            <span class="badge info">{tr('common.running_progress', { v: row.ok + row.failed, total: row.total })}</span>
-          {:else if row.failed > 0}
-            <span class="badge error">{tr('common.failed_of_total', { failed: row.failed, total: row.total })}</span>
-          {:else}
-            <span class="badge ok">{tr('common.done_of_total', { ok: row.ok, total: row.total, v: row.dismissed ? " " + tr('common.dismissed_n', { dismissed: row.dismissed }) : '' })}</span>
-          {/if}
-        {/snippet}
-      </DataTable>
+  {:else if part === 'sites'}
+    <div class="section" id="ov-sites">
+      <div class="section-head">
+        <h2>{tr('common.sites')}</h2>
+        <div class="chips segmented" id="ov-list" role="group" aria-label={tr('overview.site_list')}>
+          <button class="chip" class:active={view.list === 'attention'} type="button" onclick={() => view.list !== 'attention' && savePrefs({ list: 'attention' })}>{tr('overview.attention_n', { attention: attention.length })}</button>
+          <button class="chip" class:active={view.list === 'all'} type="button" onclick={() => view.list !== 'all' && savePrefs({ list: 'all' })}>{tr('overview.all_sites_n', { sites: sites.length })}</button>
+        </div>
+      </div>
+      <div class="card">
+        {#key view.list}
+          <DataTable rows={view.list === 'all' ? sites : attention} columns={siteColumns} menu={siteMenu} search={view.list === 'all' && sites.length > 8} searchPlaceholder={tr('common.search_site')} sortKey={view.list === 'all' ? 'name' : 'update_count'} sortDir={view.list === 'all' ? 1 : -1} empty={view.list === 'all' ? tr('common.no_sites_yet') : tr('overview.all_sites_fine')} onrow={(r) => go('sites/' + r.id)}>
+            {#snippet cell(row, col)}
+              {#if col.key === 'wp_version'}
+                {row.wp_version || '–'}{#if row.core_update}&nbsp;<span class="badge warn" title={tr('common.update_available')}>{row.core_update}</span>{/if}
+              {:else if col.key === 'security_findings'}
+                {#if row.security_findings < 0}<span class="muted">–</span>{:else}<span class="badge {(dash?.high_sites || []).includes(row.id) ? 'error' : row.security_findings === 0 ? 'ok' : 'warn'}" title={(dash?.high_sites || []).includes(row.id) ? tr('overview.open_findings_high') : tr('overview.open_findings')}>{row.security_findings}</span>{/if}
+              {:else}
+                <span class="badge {siteStatus(row).kind}" title={row.last_error || (row.http_state === 'down' ? row.http_error : '')}>{siteStatus(row).text}</span>
+              {/if}
+            {/snippet}
+          </DataTable>
+        {/key}
+      </div>
     </div>
-  </div>
-{/if}
+  {:else if part === 'jobs'}
+    <div class="section" id="ov-jobs">
+      <div class="section-head">
+        <h2>{tr('overview.recent_jobs')}</h2>
+        <button class="btn small" type="button" id="ov-all-jobs" onclick={() => go('jobs')}>{tr('overview.all_jobs')}</button>
+      </div>
+      <div class="card">
+        <DataTable rows={jobs.slice(0, 8)} columns={jobColumns} search={false} empty={tr('common.no_jobs_yet')} onrow={(r) => (app.job = r.id)}>
+          {#snippet cell(row)}
+            {#if row.open > 0}
+              <span class="badge info">{tr('common.running_progress', { v: row.ok + row.failed, total: row.total })}</span>
+            {:else if row.failed > 0}
+              <span class="badge error">{tr('common.failed_of_total', { failed: row.failed, total: row.total })}</span>
+            {:else}
+              <span class="badge ok">{tr('common.done_of_total', { ok: row.ok, total: row.total, v: row.dismissed ? " " + tr('common.dismissed_n', { dismissed: row.dismissed }) : '' })}</span>
+            {/if}
+          {/snippet}
+        </DataTable>
+      </div>
+    </div>
+  {/if}
+{/each}
 
 {#if edit}
-  <Dialog title={tr('overview.customize_overview')} size="s" onclose={() => (edit = null)}>
+  <Dialog title={tr('overview.customize_overview')} size="m" onclose={() => (edit = null)}>
+    {#snippet tabs()}
+      <div class="tabs" role="tablist" id="ov-edit-tabs">
+        {#each editTabs as t (t.key)}
+          <button class="tab" class:active={editTab === t.key} role="tab" aria-selected={editTab === t.key} type="button" data-tab={t.key} onclick={() => (editTab = t.key)}>{t.label}</button>
+        {/each}
+      </div>
+    {/snippet}
     <div class="form">
-    <div class="form-row">
-      <div class="label">{tr('overview.figures')}</div>
-      <div class="order-list" id="ov-tile-list">
-        {#each edit.order as key, i (key)}
+      {#key editTab}
+      {@const list = edit[editTab]}
+      <div class="order-list" id={'ov-' + editTab + '-list'}>
+        {#each list.order as key, i (key)}
           <div class="order-item">
-            <label class="check"><input type="checkbox" value={key} checked={edit.on.includes(key)} onchange={() => toggleTile(key)} /> {tileByKey[key].label}</label>
-            <button class="icon-btn" type="button" aria-label={tr('common.move_up')} title={tr('common.move_up')} disabled={i === 0} onclick={() => moveTile(i, -1)}>↑</button>
-            <button class="icon-btn" type="button" aria-label={tr('common.move_down')} title={tr('common.move_down')} disabled={i === edit.order.length - 1} onclick={() => moveTile(i, 1)}>↓</button>
+            <label class="check"><input type="checkbox" value={key} checked={list.on.includes(key)} onchange={() => toggle(list, key)} /> {labelOf[editTab](key)}</label>
+            <button class="icon-btn" type="button" aria-label={tr('common.move_up')} title={tr('common.move_up')} disabled={i === 0} onclick={() => move(list, i, -1)}>↑</button>
+            <button class="icon-btn" type="button" aria-label={tr('common.move_down')} title={tr('common.move_down')} disabled={i === list.order.length - 1} onclick={() => move(list, i, 1)}>↓</button>
           </div>
         {/each}
       </div>
-    </div>
-    <div class="form-row">
-      <div class="label">{tr('overview.site_list')}</div>
-      <div class="check-grid">
-        <label class="check"><input type="radio" name="ov-list-mode" value="attention" bind:group={edit.list} /> {tr('overview.attention')}</label>
-        <label class="check"><input type="radio" name="ov-list-mode" value="all" bind:group={edit.list} /> {tr('common.all_sites')}</label>
-      </div>
-    </div>
-    <div><label class="check"><input type="checkbox" id="ov-show-live" bind:checked={edit.live} /> {tr('overview.show_current_jobs')}</label></div>
-    <div><label class="check"><input type="checkbox" id="ov-show-jobs" bind:checked={edit.jobs} /> {tr('overview.show_recent_jobs')}</label></div>
-    <div><label class="check"><input type="checkbox" id="ov-show-charts" bind:checked={edit.charts} /> {tr('overview.show_charts')}</label></div>
-    {#if edit.charts}
-      <div class="form-row">
-        <label for="ov-chart-cols">{tr('overview.chart_cols')}</label>
-        <select class="field" id="ov-chart-cols" bind:value={edit.chartCols}>
-          <option value={0}>{tr('overview.chart_cols_auto')}</option>
-          {#each [2, 3, 4, 5, 6] as n (n)}<option value={n}>{n}</option>{/each}
-        </select>
-      </div>
-    {/if}
+      {#if editTab === 'charts'}
+        <div class="form-row">
+          <label for="ov-chart-cols">{tr('overview.chart_cols')}</label>
+          <select class="field" id="ov-chart-cols" bind:value={edit.chartCols}>
+            <option value={0}>{tr('overview.chart_cols_auto')}</option>
+            {#each [2, 3, 4, 5, 6] as n (n)}<option value={n}>{n}</option>{/each}
+          </select>
+        </div>
+      {:else if editTab === 'sections'}
+        <div class="form-row">
+          <div class="label">{tr('overview.site_list')}</div>
+          <div class="check-grid">
+            <label class="check"><input type="radio" name="ov-list-mode" value="attention" bind:group={edit.list} /> {tr('overview.attention')}</label>
+            <label class="check"><input type="radio" name="ov-list-mode" value="all" bind:group={edit.list} /> {tr('common.all_sites')}</label>
+          </div>
+        </div>
+      {/if}
+      {/key}
     </div>
     {#snippet footer()}
       <button class="btn" type="button" style="margin-right: auto" onclick={resetEdit}>{tr('common.standard')}</button>
       <button class="btn" type="button" onclick={() => (edit = null)}>{tr('common.cancel')}</button>
-      <button class="btn primary" type="button" onclick={saveEdit}>{tr('common.save')}</button>
+      <button class="btn primary" type="button" id="ov-save" onclick={saveEdit}>{tr('common.save')}</button>
     {/snippet}
   </Dialog>
 {/if}

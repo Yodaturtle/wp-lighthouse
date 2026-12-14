@@ -2,7 +2,7 @@
   import { tr } from '../lib/i18n.js';
   import { go } from '../lib/app.svelte.js';
   // The "E-Mail" tab of the settings: operating mode, sender, way of sending, connection check,
-  // test mail, mail log and the notifications that use it.
+  // test mail and mail log.
   import { onMount, untrack } from 'svelte';
   import { get, post, put } from '../lib/api.js';
   import { fail, toast, confirmAction } from '../lib/app.svelte.js';
@@ -12,7 +12,6 @@
   import SecretField from './SecretField.svelte';
   import Dialog from './Dialog.svelte';
   import DataTable from './DataTable.svelte';
-  import ActivityRules from './ActivityRules.svelte';
 
   let { view: given } = $props();
   // The form starts from the settings it was opened with and keeps its own state after that.
@@ -20,7 +19,6 @@
 
   let view = $state(initial);
   let form = $state(formOf(initial));
-  let notify = $state({ ...initial.notify });
   let check = $state(initial.last_check?.steps?.length ? initial.last_check : null);
   let busy = $state('');
   let testDialog = $state(null);
@@ -157,17 +155,6 @@
     if (!(await confirmAction({ title: tr('mail_settings.disconnect'), message: tr('mail_settings.disconnect_question', { address: view.connection.address }), action: tr('mail_settings.disconnect'), danger: true }))) return;
     try {
       apply(await post('/api/settings/mail/disconnect', {}));
-    } catch (err) {
-      fail(err);
-    }
-  }
-
-  async function saveNotify(e) {
-    e.preventDefault();
-    try {
-      apply(await put('/api/settings/notify', notify));
-      notify = { ...view.notify };
-      toast(tr('common.saved'));
     } catch (err) {
       fail(err);
     }
@@ -397,23 +384,6 @@
     </div>
   {/if}
 
-  <form class="form section" onsubmit={saveNotify} id="notify-form">
-    <h2>{tr('mail_settings.notifications')}</h2>
-    <div class="form-row">
-      <label for="ml-to">{tr('settings.recipients')}</label>
-      <input class="field" id="ml-to" autocomplete="off" placeholder={tr('mail_settings.ph_recipients')} bind:value={notify.to} />
-    </div>
-    <label class="check"><input type="checkbox" bind:checked={notify.job_failed} /> {tr('settings.event_failed_jobs')}</label>
-    <label class="check"><input type="checkbox" bind:checked={notify.auto} /> {tr('settings.event_auto_updates')}</label>
-    <label class="check"><input type="checkbox" bind:checked={notify.reach} /> {tr('settings.event_site_state')}</label>
-    <label class="check"><input type="checkbox" bind:checked={notify.findings} /> {tr('settings.event_findings')}</label>
-    <label class="check"><input type="checkbox" id="ml-site-mail" bind:checked={notify.site_mail} /> {tr('settings.event_site_mails')}</label>
-    <div class="row"><button class="btn primary" type="submit">{tr('common.save')}</button></div>
-  </form>
-</div>
-
-<div class="activity-rules-area">
-  <ActivityRules />
 </div>
 
 {#if testDialog}

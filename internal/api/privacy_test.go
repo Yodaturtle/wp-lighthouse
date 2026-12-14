@@ -74,7 +74,7 @@ func TestPrivacyReportAndExport(t *testing.T) {
 	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/markdown") ||
 		!strings.Contains(resp.Header.Get("Content-Disposition"), `filename="datenschutzbericht-wp-lighthouse-`) ||
 		!strings.HasPrefix(doc, "# Datenschutzbericht\n") || !strings.Contains(doc, "- **Anwendung:** WP Lighthouse (Test)") || !strings.Contains(doc, "### Sitzungen") || !strings.Contains(doc, "## Auffälligkeiten") ||
-		!strings.Contains(doc, "30 Tage (Einstellung: Einstellungen → Aufbewahrung).") || strings.Contains(doc, "@privacy.") {
+		!strings.Contains(doc, "30 Tage (Einstellung: Einstellungen → Daten → Aufbewahrung).") || strings.Contains(doc, "@privacy.") {
 		t.Fatalf("export: %d %v\n%s", resp.StatusCode, resp.Header, doc)
 	}
 

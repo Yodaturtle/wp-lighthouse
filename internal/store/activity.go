@@ -148,6 +148,32 @@ func (s *Store) ActivityCount(f ActivityFilter) (int, error) {
 	return n, err
 }
 
+// ActivityTimes returns the times of the entries of the given sites since a point in time.
+func (s *Store) ActivityTimes(sites []string, since int64) ([]int64, error) {
+	if len(sites) == 0 {
+		return nil, nil
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(sites)), ",")
+	args := []any{since}
+	for _, id := range sites {
+		args = append(args, id)
+	}
+	rows, err := s.db.Query(`SELECT ts FROM site_activity WHERE ts >= ? AND site_id IN (`+marks+`)`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []int64{}
+	for rows.Next() {
+		var ts int64
+		if err := rows.Scan(&ts); err != nil {
+			return nil, err
+		}
+		out = append(out, ts)
+	}
+	return out, rows.Err()
+}
+
 // ActivityList returns entries of the activity log, newest first unless the filter says otherwise.
 func (s *Store) ActivityList(f ActivityFilter) ([]Activity, error) {
 	where, args, none := activityWhere(f)
