@@ -25,7 +25,7 @@ func TestRouteTransport(t *testing.T) {
 	}))
 	defer site.Close()
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	h := gateway.NewHandlerLocal("token-token-token-token-token-token", nil, "t", log, true)
+	h := gateway.NewHandlerLocal("token-token-token-token-token-token", []string{".invalid"}, "t", log, true)
 	// The gateway reaches every address, the test site stands in for all of them.
 	h.Client.Transport.(*http.Transport).DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, network, site.Listener.Addr().String())

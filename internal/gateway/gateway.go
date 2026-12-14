@@ -55,7 +55,8 @@ const (
 	KindDNS              = "dns"
 	KindCert             = "cert"
 	KindRoute            = "route"
-	KindRefusedByGateway = "denied" // the target is not allowed on this gateway
+	KindRefusedByGateway = "denied"   // the target is not allowed on this gateway
+	KindNoAllowList      = "no_allow" // the gateway has no list of allowed targets and relays nothing
 	KindOther            = "other"
 )
 
@@ -77,6 +78,10 @@ type Response struct {
 	Error        string              `json:"error,omitempty"`
 	Detail       string              `json:"detail,omitempty"`
 	Version      string              `json:"version,omitempty"`
+	// Allow is the list of allowed targets, sent with the answer to a check; NoAllow says that
+	// the list is empty and the gateway relays nothing.
+	Allow   []string `json:"allow,omitempty"`
+	NoAllow bool     `json:"no_allow,omitempty"`
 }
 
 func bodyHash(b []byte) string {
@@ -106,7 +111,7 @@ func VerifyAnswer(token, nonce string, body []byte, signature string) bool {
 // Handler serves the gateway: /relay for signed envelopes, /check to test the token, /healthz.
 type Handler struct {
 	Token   string
-	Allow   []string // host names or suffixes (".example.org"); empty: any host
+	Allow   []string // host names or suffixes (".example.org"); empty: no host
 	Version string
 	Log     *slog.Logger
 	Client  *http.Client
@@ -236,6 +241,9 @@ func (h *Handler) relay(w http.ResponseWriter, r *http.Request) {
 	}
 	var out Response
 	out.Version = h.Version
+	if r.URL.Path == "/check" {
+		out.Allow, out.NoAllow = h.Allow, len(h.Allow) == 0
+	}
 	if r.URL.Path == "/relay" {
 		var req Request
 		if json.Unmarshal(raw, &req) != nil {
@@ -258,11 +266,14 @@ func (h *Handler) answer(w http.ResponseWriter, nonce string, out any) {
 
 // allowed reports whether the gateway may send to this host.
 func (h *Handler) allowed(host string) bool {
-	if len(h.Allow) == 0 {
-		return true
-	}
+	return Allows(h.Allow, host)
+}
+
+// Allows reports whether a list of allowed targets (host names, or endings like ".example.org")
+// covers a host. An empty list covers none.
+func Allows(list []string, host string) bool {
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
-	for _, a := range h.Allow {
+	for _, a := range list {
 		a = strings.ToLower(strings.TrimSpace(a))
 		if a == "" {
 			continue
@@ -281,6 +292,10 @@ func (h *Handler) forward(parent context.Context, in Request) Response {
 	u, err := url.Parse(in.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return Response{Error: KindOther, Detail: "invalid address"}
+	}
+	if len(h.Allow) == 0 {
+		h.Log.Warn("gateway relays nothing: LIGHTHOUSE_GATEWAY_ALLOW is empty", "host", u.Hostname())
+		return Response{Error: KindNoAllowList, Detail: u.Hostname()}
 	}
 	if !h.allowed(u.Hostname()) {
 		h.Log.Warn("gateway target not allowed", "host", u.Hostname())

@@ -284,6 +284,14 @@ func (a *App) PlanJob(req JobRequest, actor string, grants auth.Grants) (*JobPla
 		}
 	case StagingDelete:
 		plan.Title = lang.Ref("jobs.label_staging_delete", nil)
+	case StagingPublish:
+		scope := ""
+		if req.Staging != nil {
+			scope = req.Staging.Scope
+		}
+		plan.Title = publishLabel(scope)
+		// Replacing the files or the whole site needs a confirmed sign-in.
+		plan.Sensitive = true
 	case PackCode:
 		plan.Title = lang.Ref("jobs.title_pack", nil)
 	case BackupCreate:

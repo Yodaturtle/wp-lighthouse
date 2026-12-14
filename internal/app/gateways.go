@@ -2,9 +2,14 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
+	"net/url"
+	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -313,13 +318,168 @@ func (a *App) CheckGateway(ctx context.Context, id string) (store.Gateway, error
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	version, err := c.Check(ctx)
-	problem := ""
+	out, err := c.CheckAllow(ctx)
+	problem, allow := "", ""
 	if err != nil {
 		problem = gatewayProblem(err)
+	} else {
+		allow = gatewayAllowValue(out)
 	}
-	a.Store.SetGatewayCheck(id, problem, version)
-	return a.Store.Gateway(id)
+	a.Store.SetGatewayCheck(id, problem, out.Version, allow)
+	g, err := a.Store.Gateway(id)
+	if err == nil {
+		a.noteGatewayAllow(a.ViewGateway(g))
+	}
+	return g, err
+}
+
+// gatewayAllowValue is what a check says about the list of allowed targets, as it is stored.
+func gatewayAllowValue(out gateway.Response) string {
+	switch {
+	case out.NoAllow:
+		return "[]"
+	case len(out.Allow) > 0:
+		list := []string{}
+		for _, a := range out.Allow {
+			if a = reportText(a, 200); a != "" && len(list) < 200 {
+				list = append(list, a)
+			}
+		}
+		raw, _ := json.Marshal(list)
+		return string(raw)
+	}
+	// Versions before 1.10 say nothing about it and relay to every host.
+	return "old"
+}
+
+// GatewayView is a gateway with what its list of allowed targets means for its sites.
+type GatewayView struct {
+	store.Gateway
+	// AllowState: "" not known yet, "none" no list (relays nothing), "list", "old" (a version
+	// that relays to every host).
+	AllowState string   `json:"allow_state"`
+	Allow      []string `json:"allow"`
+	// Missing are the hosts of its sites the list leaves out; Suggest a value for
+	// LIGHTHOUSE_GATEWAY_ALLOW that covers all of them.
+	Missing []string `json:"missing"`
+	Suggest string   `json:"suggest"`
+}
+
+// ViewGateway describes the list of allowed targets of a gateway against the sites it serves.
+func (a *App) ViewGateway(g store.Gateway) GatewayView {
+	v := GatewayView{Gateway: g, Allow: []string{}, Missing: []string{}}
+	switch g.Allow {
+	case "":
+	case "old":
+		v.AllowState = "old"
+	default:
+		json.Unmarshal([]byte(g.Allow), &v.Allow)
+		if v.Allow == nil {
+			v.Allow = []string{}
+		}
+		v.AllowState = "list"
+		if len(v.Allow) == 0 {
+			v.AllowState = "none"
+		}
+	}
+	hosts := []string{}
+	if sites, err := a.Store.Sites(); err == nil {
+		for _, site := range sites {
+			if site.Route != RouteGatewayPref+g.ID && site.Route != RouteAutoPref+g.ID {
+				continue
+			}
+			u, err := url.Parse(site.URL)
+			if err != nil || u.Hostname() == "" {
+				continue
+			}
+			host := strings.ToLower(u.Hostname())
+			if !slices.Contains(hosts, host) {
+				hosts = append(hosts, host)
+			}
+		}
+	}
+	sort.Strings(hosts)
+	if v.AllowState == "list" || v.AllowState == "none" {
+		for _, h := range hosts {
+			if !gateway.Allows(v.Allow, h) {
+				v.Missing = append(v.Missing, h)
+			}
+		}
+	}
+	v.Suggest = strings.Join(append(slices.Clone(v.Allow), v.Missing...), ",")
+	if v.AllowState == "old" || v.AllowState == "" {
+		v.Suggest = strings.Join(hosts, ",")
+	}
+	return v
+}
+
+// ViewGateways lists the gateways with what their lists mean for their sites.
+func (a *App) ViewGateways() ([]GatewayView, error) {
+	list, err := a.Store.Gateways()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]GatewayView, 0, len(list))
+	for _, g := range list {
+		out = append(out, a.ViewGateway(g))
+	}
+	return out, nil
+}
+
+// gatewayAllowProblem names what is wrong with the list of a gateway, empty when nothing is.
+// A gateway without sites needs no list: it may only keep files.
+func gatewayAllowProblem(v GatewayView) string {
+	switch {
+	case v.AllowState == "old":
+		return "old"
+	case len(v.Missing) > 0:
+		return v.AllowState + ":" + strings.Join(v.Missing, ",")
+	}
+	return ""
+}
+
+// noteGatewayAllow tells the users once when the list of a gateway keeps sites from being reached
+// or the gateway is a version that relays to every host.
+func (a *App) noteGatewayAllow(v GatewayView) {
+	problem := gatewayAllowProblem(v)
+	if problem == v.AllowNote {
+		return
+	}
+	a.Store.SetGatewayAllowNote(v.ID, problem)
+	if problem == "" {
+		return
+	}
+	l := lang.Default()
+	value := v.Suggest
+	if value == "" {
+		value = "site.example.org"
+	}
+	p := lang.Params{"name": v.Name, "hosts": strings.Join(v.Missing, ", "), "value": value}
+	subject, body := l.T("gateways.note_missing_subject", p), l.T("gateways.note_missing_body", p)
+	switch {
+	case v.AllowState == "old":
+		subject, body = l.T("gateways.note_old_subject", p), l.T("gateways.note_old_body", p)
+	case v.AllowState == "none":
+		subject, body = l.T("gateways.note_none_subject", p), l.T("gateways.note_none_body", p)
+	}
+	a.announce(Note{Event: EventReach, Level: LevelWarn, Subject: subject, Body: body, At: a.Clock().Unix(), Ref: fmt.Sprintf("gwallow:%s:%d", v.ID, a.Clock().UnixNano())})
+}
+
+// gatewayCheckInterval is how often every gateway is checked in the background.
+const gatewayCheckInterval = time.Hour
+
+// gatewayCheckTick checks the gateways whose last check is older than the interval.
+func (a *App) gatewayCheckTick() {
+	list, err := a.Store.Gateways()
+	if err != nil {
+		return
+	}
+	for _, g := range list {
+		if g.CheckedAt > a.Clock().Add(-gatewayCheckInterval).Unix() {
+			continue
+		}
+		a.CheckGateway(context.Background(), g.ID)
+	}
 }
 
 // gatewayProblem says in words what went wrong with the gateway itself.
@@ -337,6 +497,8 @@ func gatewayProblem(err error) string {
 		return lang.Ref("monitor.gateway_unreachable", lang.Params{"error": truncateText(probeError(ge.Err), 160)})
 	case strings.HasPrefix(ge.Reason, "target not allowed"):
 		return "@monitor.gateway_not_allowed"
+	case ge.Reason == "no allow list on the gateway":
+		return "@monitor.gateway_no_allow"
 	}
 	return lang.Ref("monitor.gateway_other", lang.Params{"error": truncateText(ge.Reason, 160)})
 }
@@ -360,6 +522,12 @@ func (a *App) SetSiteRoute(site store.Site, route, actor, ip string) error {
 	}
 	if err := a.Store.SetSiteRoute(site.ID, route); err != nil {
 		return err
+	}
+	// A site that now goes through a gateway may be missing from its list of allowed targets.
+	if kind != "" {
+		if g, err := a.Store.Gateway(id); err == nil {
+			a.noteGatewayAllow(a.ViewGateway(g))
+		}
 	}
 	a.InvalidateRoutes()
 	a.routes.mu.Lock()

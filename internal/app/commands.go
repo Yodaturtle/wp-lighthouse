@@ -196,7 +196,7 @@ func gatewayRefused(err error) bool {
 		return false
 	}
 	var op *net.OpError
-	return ge.Reason == "token refused" || strings.HasPrefix(ge.Reason, "HTTP ") || strings.HasPrefix(ge.Reason, "target not allowed") ||
+	return ge.Reason == "token refused" || strings.HasPrefix(ge.Reason, "HTTP ") || strings.HasPrefix(ge.Reason, "target not allowed") || ge.Reason == "no allow list on the gateway" ||
 		(ge.Reason == "not reachable" && errors.As(ge.Err, &op) && op.Op == "dial")
 }
 

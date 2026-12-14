@@ -15,14 +15,17 @@ type Gateway struct {
 	CheckError string `json:"check_error"`
 	Version    string `json:"version"`
 	Sites      int    `json:"sites"`
+	// Allow is what the gateway said about its list of allowed targets; AllowNote the state last notified.
+	Allow     string `json:"-"`
+	AllowNote string `json:"-"`
 }
 
-const gatewayCols = `id, name, url, secret, created_at, created_by, checked_at, check_error, version,
+const gatewayCols = `id, name, url, secret, created_at, created_by, checked_at, check_error, version, allow, allow_note,
  (SELECT COUNT(*) FROM sites s WHERE s.route='gw:'||gateways.id OR s.route='auto:'||gateways.id)`
 
 func scanGateway(r *sql.Rows) (Gateway, error) {
 	var g Gateway
-	err := r.Scan(&g.ID, &g.Name, &g.URL, &g.Secret, &g.CreatedAt, &g.CreatedBy, &g.CheckedAt, &g.CheckError, &g.Version, &g.Sites)
+	err := r.Scan(&g.ID, &g.Name, &g.URL, &g.Secret, &g.CreatedAt, &g.CreatedBy, &g.CheckedAt, &g.CheckError, &g.Version, &g.Allow, &g.AllowNote, &g.Sites)
 	return g, err
 }
 
@@ -56,18 +59,25 @@ func (s *Store) UpdateGateway(id, name, url string) error {
 
 // SetGatewaySecret replaces the token of a gateway.
 func (s *Store) SetGatewaySecret(id, secret string) error {
-	_, err := s.db.Exec(`UPDATE gateways SET secret=?, checked_at=0, check_error='', version='' WHERE id=?`, secret, id)
+	_, err := s.db.Exec(`UPDATE gateways SET secret=?, checked_at=0, check_error='', version='', allow='' WHERE id=?`, secret, id)
 	if err == nil {
 		s.changed("gateways")
 	}
 	return err
 }
 
-// SetGatewayCheck notes the result of the last test of a gateway.
-func (s *Store) SetGatewayCheck(id, problem, version string) {
-	if _, err := s.db.Exec(`UPDATE gateways SET checked_at=?, check_error=?, version=? WHERE id=?`, now(), problem, version, id); err == nil {
+// SetGatewayCheck notes the result of the last test of a gateway. An empty allow keeps what the
+// gateway said before, as a failed test learns nothing about its list.
+func (s *Store) SetGatewayCheck(id, problem, version, allow string) {
+	if _, err := s.db.Exec(`UPDATE gateways SET checked_at=?, check_error=?, version=CASE WHEN ?='' THEN version ELSE ? END, allow=CASE WHEN ?='' THEN allow ELSE ? END WHERE id=?`,
+		now(), problem, version, version, allow, allow, id); err == nil {
 		s.changed("gateways")
 	}
+}
+
+// SetGatewayAllowNote notes the state of the list of allowed targets that was last notified.
+func (s *Store) SetGatewayAllowNote(id, note string) {
+	s.db.Exec(`UPDATE gateways SET allow_note=? WHERE id=?`, note, id)
 }
 
 // DeleteGateway removes a gateway; the sites that used it are reached directly again.

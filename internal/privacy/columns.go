@@ -113,7 +113,7 @@ var columns = map[string]map[string]string{
 	"site_finding_history": {
 		"id": NotPersonal, "site_id": NotPersonal, "key": NotPersonal, "title": NotPersonal, "severity": NotPersonal, "source": NotPersonal,
 		"ref": NotPersonal, "detail": NotPersonal, "url": NotPersonal, "published": NotPersonal, "first_seen": NotPersonal, "ended_at": NotPersonal,
-		"reason": NotPersonal, "decision": NotPersonal,
+		"reason": NotPersonal, "decision": NotPersonal, "fixed": NotPersonal,
 	},
 	"site_version_history": {
 		"id": NotPersonal, "site_id": NotPersonal, "kind": NotPersonal, "slug": NotPersonal, "name": NotPersonal, "version": NotPersonal,
@@ -121,7 +121,7 @@ var columns = map[string]map[string]string{
 	},
 	"gateways": {
 		"id": NotPersonal, "name": NotPersonal, "url": NotPersonal, "secret": NotPersonal, "created_at": Sites, "created_by": Sites,
-		"checked_at": NotPersonal, "check_error": NotPersonal, "version": NotPersonal,
+		"checked_at": NotPersonal, "check_error": NotPersonal, "version": NotPersonal, "allow": NotPersonal, "allow_note": NotPersonal,
 	},
 	"site_privacy": {
 		"site_id": NotPersonal, "slug": NotPersonal, "title": NotPersonal, "version": NotPersonal, "content": NotPersonal, "hash": NotPersonal,

@@ -5,7 +5,7 @@
   import ExtLink from '../../components/ExtLink.svelte';
   import { post, put, del } from '../../lib/api.js';
   import { app, go, fail, toast, confirmAction, isAdmin } from '../../lib/app.svelte.js';
-  import { fmtDate, fmtAgo, fmtDay, fmtSize, certExpiring, channelLabel, CAP_LABELS, lockedOut, readableUrl, JOB_STATUS, webLink } from '../../lib/format.js';
+  import { fmtDate, fmtAgo, fmtDay, fmtSize, certExpiring, channelLabel, CAP_LABELS, lockedOut, readableUrl, JOB_STATUS, webLink, olderThan } from '../../lib/format.js';
   import { startJob, copyText } from '../../lib/actions.js';
   import Dialog from '../../components/Dialog.svelte';
   import { REQUESTABLE_CAPS, toggleCap, shownCaps } from '../../lib/caps.js';
@@ -59,6 +59,15 @@
     if (await startJob({ action: 'staging.create', site_ids: [site.id], staging: spec }, { open: false })) {
       stagingForm = null;
       toast(rebuild ? tr('site_page.staging_rebuilding') : tr('site_page.staging_creating'));
+    }
+  }
+  // Transferring the copy to the site (connector 1.7): files only, or files and database; a backup comes first.
+  let publishForm = $state(null);
+  const canPublish = $derived(canStaging && !olderThan(site?.connector_version, '1.7.0'));
+  async function publishStaging() {
+    if (await startJob({ action: 'staging.publish', site_ids: [site.id], staging: { scope: publishForm.scope } }, { open: false })) {
+      publishForm = null;
+      toast(tr('site_page.staging_publishing'));
     }
   }
   async function deleteStaging() {
@@ -228,6 +237,11 @@
               {#if left.views + left.triggers + left.files > 0}
                 <span class="badge warn" id="staging-left" title={tr('site_page.staging_left_details', left)}>{tr('site_page.staging_left', { count: left.views + left.triggers + left.files })}</span>
               {/if}
+              {#if cur.publish_error}
+                <span class="badge error" id="staging-publish-error" title={cur.publish_error}>{tr('site_page.publish_failed')}</span>
+              {:else if cur.published}
+                <span class="muted" id="staging-published">{tr('site_page.staging_published', { ago: fmtAgo(cur.published), scope: cur.published_scope === 'all' ? tr('site_page.publish_all') : tr('site_page.publish_files') })}</span>
+              {/if}
             {:else if cur.status === 'failed'}
               <span class="badge error">{tr('common.failed')}</span> <span class="muted">{cur.error}</span>
             {:else}
@@ -235,6 +249,7 @@
             {/if}
             {#if canStaging}
               <div class="dd-actions">
+                {#if cur.status === 'ready' && canPublish}<button class="btn small" type="button" id="staging-publish" disabled={!site.caps.includes('backup')} title={site.caps.includes('backup') ? '' : tr('site_page.publish_needs_backup')} onclick={() => (publishForm = { scope: 'files' })}>{tr('site_page.staging_publish')}</button>{/if}
                 {#if cur.status === 'ready'}<button class="btn small" type="button" id="staging-rebuild" onclick={() => createStaging(true)}>{tr('site_page.rebuild')}</button>{/if}
                 <button class="btn small danger" type="button" id="staging-delete" onclick={deleteStaging}>{tr('common.delete')}</button>
               </div>
@@ -489,6 +504,26 @@
     {#snippet footer()}
       <button class="btn" type="button" onclick={() => (stagingForm = null)}>{tr('common.cancel')}</button>
       <button class="btn primary" type="submit" form="staging-form">{tr('common.create')}</button>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if publishForm}
+  <Dialog title={tr('site_page.staging_publish_title')} size="m" onclose={() => (publishForm = null)}>
+    <form class="form" id="publish-form" onsubmit={(e) => { e.preventDefault(); publishStaging(); }}>
+      <div class="form-row">
+        <div class="label">{tr('site_page.publish_scope')}</div>
+        <label class="check"><input type="radio" name="pub-scope" value="files" bind:group={publishForm.scope} /> {tr('site_page.publish_files')}</label>
+        <span class="hint">{tr('site_page.publish_files_hint')}</span>
+        <label class="check"><input type="radio" name="pub-scope" value="all" bind:group={publishForm.scope} /> {tr('site_page.publish_all')}</label>
+        <span class="hint">{tr('site_page.publish_all_hint')}</span>
+      </div>
+      {#if publishForm.scope === 'all'}<div class="banner" id="publish-warning"><span>{tr('site_page.publish_all_warning')}</span></div>{/if}
+      <p class="muted">{tr('site_page.publish_backup')}</p>
+    </form>
+    {#snippet footer()}
+      <button class="btn" type="button" onclick={() => (publishForm = null)}>{tr('common.cancel')}</button>
+      <button class={publishForm.scope === 'all' ? 'btn danger' : 'btn primary'} type="submit" form="publish-form" id="publish-start">{tr('site_page.publish_start')}</button>
     {/snippet}
   </Dialog>
 {/if}

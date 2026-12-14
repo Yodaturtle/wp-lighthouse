@@ -39,7 +39,7 @@ func setup(t *testing.T, allow []string) (*Handler, *Client, *httptest.Server) {
 }
 
 func TestRelay(t *testing.T) {
-	_, c, site := setup(t, nil)
+	_, c, site := setup(t, []string{"127.0.0.1"})
 	if v, err := c.Check(context.Background()); err != nil || v != "test" {
 		t.Fatalf("check: %q %v", v, err)
 	}
@@ -62,7 +62,7 @@ func TestRelay(t *testing.T) {
 }
 
 func TestRelayReportsUnreachableSitesLikeADirectRequest(t *testing.T) {
-	_, c, _ := setup(t, nil)
+	_, c, _ := setup(t, []string{"127.0.0.1", ".invalid"})
 	l, _ := net.Listen("tcp", "127.0.0.1:0")
 	addr := l.Addr().String()
 	l.Close()
@@ -133,7 +133,7 @@ func TestClientRefusesForgedAnswers(t *testing.T) {
 // TestGatewayTellsVisitorsNothing: other paths answer 404 without a body, crawlers are turned away,
 // and no answer may be cached or sniffed.
 func TestGatewayTellsVisitorsNothing(t *testing.T) {
-	_, client, _ := setup(t, nil)
+	_, client, _ := setup(t, []string{"127.0.0.1"})
 	get := func(path string) (*http.Response, string) {
 		resp, err := http.Get(client.URL + path)
 		if err != nil {
@@ -160,7 +160,7 @@ func TestGatewayTellsVisitorsNothing(t *testing.T) {
 func TestGatewayNeverReachesItsOwnMachine(t *testing.T) {
 	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) }))
 	t.Cleanup(site.Close)
-	gw := httptest.NewServer(NewHandler("geheimes-token-mit-genug-laenge", nil, "test", quiet()))
+	gw := httptest.NewServer(NewHandler("geheimes-token-mit-genug-laenge", []string{"127.0.0.1", "localhost", "169.254.169.254", "::1"}, "test", quiet()))
 	t.Cleanup(gw.Close)
 	c := &Client{Name: "GW", URL: gw.URL, Token: "geheimes-token-mit-genug-laenge"}
 	for _, target := range []string{site.URL + "/", "http://localhost:" + strings.TrimPrefix(site.URL, "http://127.0.0.1:") + "/", "http://169.254.169.254/latest/meta-data/", "http://[::1]:1/"} {
@@ -169,5 +169,28 @@ func TestGatewayNeverReachesItsOwnMachine(t *testing.T) {
 			resp.Body.Close()
 			t.Fatalf("%s relayed: %d", target, resp.StatusCode)
 		}
+	}
+}
+
+// Without a list of allowed targets the gateway relays nothing and says so in the check.
+func TestGatewayWithoutAllowListRelaysNothing(t *testing.T) {
+	_, c, site := setup(t, nil)
+	out, err := c.CheckAllow(context.Background())
+	if err != nil || !out.NoAllow || len(out.Allow) != 0 {
+		t.Fatalf("check: %+v %v", out, err)
+	}
+	req, _ := http.NewRequest(http.MethodGet, site.URL+"/", nil)
+	if resp, err := c.RoundTrip(req); err == nil || !strings.Contains(err.Error(), "no allow list") {
+		if resp != nil {
+			resp.Body.Close()
+		}
+		t.Fatalf("relayed without a list: %v", err)
+	}
+	_, c, _ = setup(t, []string{".example.org", "127.0.0.1"})
+	if out, err := c.CheckAllow(context.Background()); err != nil || out.NoAllow || len(out.Allow) != 2 {
+		t.Fatalf("check with a list: %+v %v", out, err)
+	}
+	if !Allows([]string{".example.org"}, "www.example.org") || Allows([]string{".example.org"}, "example.org.evil") || Allows(nil, "x") {
+		t.Fatal("Allows")
 	}
 }

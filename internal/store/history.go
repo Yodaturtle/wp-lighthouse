@@ -325,13 +325,30 @@ func (s *Store) AddGoneFindings(siteID string, gone []GoneFinding) error {
 	})
 }
 
+// ReplaceGoneFindings sets the history of the findings of a site to the given entries; a copy of
+// a site of a coupled instance takes over the history the owning instance keeps.
+func (s *Store) ReplaceGoneFindings(siteID string, gone []GoneFinding) error {
+	return s.tx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`DELETE FROM site_finding_history WHERE site_id=?`, siteID); err != nil {
+			return err
+		}
+		for _, g := range gone {
+			if _, err := tx.Exec(`INSERT INTO site_finding_history(site_id, key, title, severity, source, ref, detail, url, published, first_seen, ended_at, reason, decision, fixed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+				siteID, g.Key, g.Title, g.Severity, g.Source, g.Ref, g.Detail, g.URL, g.Published, g.Since, g.EndedAt, g.Reason, g.Decision, g.Fixed); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 func scanGoneFinding(r *sql.Rows) (GoneFinding, error) {
 	var g GoneFinding
-	err := r.Scan(&g.ID, &g.SiteID, &g.Key, &g.Title, &g.Severity, &g.Source, &g.Ref, &g.Detail, &g.URL, &g.Published, &g.Since, &g.EndedAt, &g.Reason, &g.Decision)
+	err := r.Scan(&g.ID, &g.SiteID, &g.Key, &g.Title, &g.Severity, &g.Source, &g.Ref, &g.Detail, &g.URL, &g.Published, &g.Since, &g.EndedAt, &g.Reason, &g.Decision, &g.Fixed)
 	return g, err
 }
 
-const goneFindingCols = `id, site_id, key, title, severity, source, ref, detail, url, published, first_seen, ended_at, reason, decision`
+const goneFindingCols = `id, site_id, key, title, severity, source, ref, detail, url, published, first_seen, ended_at, reason, decision, fixed`
 
 // GoneFindings lists the findings of a site that are no longer reported, the latest first.
 func (s *Store) GoneFindings(siteID string) ([]GoneFinding, error) {

@@ -157,7 +157,7 @@ func (a *App) runItem(item store.JobItem) (status, message string) {
 	if problem != "" {
 		return "failed", problem
 	}
-	if item.Command == StagingCreate || item.Command == StagingDelete {
+	if item.Command == StagingCreate || item.Command == StagingDelete || item.Command == StagingPublish {
 		return a.runStaging(item, site, args, actor)
 	}
 	if item.Command == SecurityCheck {

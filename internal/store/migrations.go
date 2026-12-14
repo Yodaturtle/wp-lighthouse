@@ -978,4 +978,11 @@ CREATE TABLE activity_rule_remote (
 	seq INTEGER NOT NULL DEFAULT 0,
 	PRIMARY KEY (rule_id, site_id)
 );
+`, `
+-- What a gateway said about its list of allowed targets at the last check ('': not known, 'old':
+-- a version that relays to every host, a JSON list otherwise), and the state last notified.
+ALTER TABLE gateways ADD COLUMN allow TEXT NOT NULL DEFAULT '';
+ALTER TABLE gateways ADD COLUMN allow_note TEXT NOT NULL DEFAULT '';
+-- An entry taken over from a coupled instance keeps whether it was dealt with there.
+ALTER TABLE site_finding_history ADD COLUMN fixed INTEGER NOT NULL DEFAULT 0;
 `}

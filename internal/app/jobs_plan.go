@@ -323,6 +323,16 @@ func (a *App) planForSite(req JobRequest, site store.Site, version *store.Plugin
 	case "refresh":
 		return []plannedItem{mk("report", lang.Ref("jobs.label_inventory", nil), auth.LevelRead, map[string]any{})}, ""
 
+	case StagingPublish:
+		scope := ""
+		if req.Staging != nil {
+			scope = req.Staging.Scope
+		}
+		if reason := stagingPublishAllowed(site, scope); reason != "" {
+			return nil, reason
+		}
+		return []plannedItem{mk(StagingPublish, publishLabel(scope), auth.LevelManage, map[string]any{"scope": scope})}, ""
+
 	case StagingCreate, StagingDelete:
 		if reason := stagingAllowed(site); reason != "" {
 			return nil, reason
@@ -509,6 +519,11 @@ func (a *App) planRemote(req JobRequest, site store.Site, actor string, installe
 		return forward(lang.Ref("jobs.label_staging_create", nil), auth.LevelManage, protocol.CapStaging)
 	case StagingDelete:
 		return forward(lang.Ref("jobs.label_staging_delete", nil), auth.LevelManage, protocol.CapStaging)
+	case StagingPublish:
+		if req.Staging == nil || (req.Staging.Scope != "files" && req.Staging.Scope != "all") {
+			return nil, "@jobs.reason_publish_scope"
+		}
+		return forward(publishLabel(req.Staging.Scope), auth.LevelManage, protocol.CapStaging)
 	case "plugin.activate", "plugin.deactivate", "plugin.delete":
 		p, ok := byFile[req.File]
 		if !ok {

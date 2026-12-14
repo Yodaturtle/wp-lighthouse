@@ -3,7 +3,7 @@ package api
 import "lighthouse/internal/auth"
 
 func (s *Server) gatewaysList(c *reqCtx) (any, error) {
-	list, err := s.app.Store.Gateways()
+	list, err := s.app.ViewGateways()
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +77,7 @@ func (s *Server) gatewayCheck(c *reqCtx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"gateway": g}, nil
+	return map[string]any{"gateway": s.app.ViewGateway(g)}, nil
 }
 
 // siteRoute sets how Lighthouse reaches a site: directly or through a gateway.

@@ -135,6 +135,8 @@ func (a *App) syncRemote(ctx context.Context, ri store.RemoteInstance, onlyRemot
 			Themes   []store.SiteTheme  `json:"themes"`
 			Report   json.RawMessage    `json:"report"`
 			Security *SecurityView      `json:"security"`
+			// History is the history of the findings the owning instance keeps (1.10 and later).
+			History *[]store.GoneFinding `json:"finding_history"`
 		}
 		if err := a.remoteCall(ctx, ri, http.MethodGet, "/sites/"+rs.ID, nil, &detail, systemActor); err != nil {
 			return err
@@ -145,7 +147,9 @@ func (a *App) syncRemote(ctx context.Context, ri store.RemoteInstance, onlyRemot
 		// The owning instance evaluates its sites; the copy only shows the result.
 		if detail.Security != nil {
 			// What the copy listed before and the owning instance no longer reports goes into the history.
-			if before := a.Store.SiteSecurity(id); known && before.EvaluatedAt != 0 && json.Valid(detail.Security.Findings) {
+			if detail.History != nil {
+				a.takeOverFindingHistory(id, *detail.History)
+			} else if before := a.Store.SiteSecurity(id); known && before.EvaluatedAt != 0 && json.Valid(detail.Security.Findings) {
 				if fresh, err := a.Store.Site(id); err == nil {
 					a.noteGoneFindings(fresh, before.Findings, findingKeys(string(detail.Security.Findings)), passedKeys(string(detail.Security.PassedList)), detail.Plugins)
 				}

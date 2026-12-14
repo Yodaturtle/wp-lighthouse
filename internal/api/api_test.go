@@ -521,7 +521,7 @@ func (f *fakeSite) report() map[string]any {
 	if f.updateWatch != nil {
 		rep["update_watch"] = f.updateWatch
 	}
-	if f.connector == "0.17.0" {
+	if f.connector == "0.17.0" || f.connector == "1.7.0" {
 		rep["staging"] = map[string]any{"root": "/srv/site", "home": "http://site.test", "current": f.staging}
 	}
 	if f.uid != "" {
@@ -1156,7 +1156,7 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "stored"})
 	case "uninstall":
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "entfernt", "steps": []string{"Benutzer", "Daten", "Plugin"}})
-	case "staging.start", "staging.step", "staging.delete":
+	case "staging.start", "staging.step", "staging.delete", "staging.publish":
 		f.answer(w, cmd, true, "", "", f.stagingStep(cmd))
 	case "security.share":
 		f.sharedArgs = cmd.Args
@@ -1185,6 +1185,13 @@ func (f *fakeSite) stagingStep(cmd protocol.Command) map[string]any {
 		}
 		f.staging["status"] = "deleting"
 		return progress("deleting", "Tabellen")
+	case "staging.publish":
+		if f.staging == nil || f.staging["status"] != "ready" {
+			return progress("failed", "Es gibt keine fertige Staging-Kopie.")
+		}
+		f.stagingArgs = cmd.Args
+		f.staging["status"], f.staging["step"] = "publishing", 0
+		return progress("publishing", "Dateien")
 	}
 	f.stagingSteps++
 	if f.staging == nil {
@@ -1196,6 +1203,13 @@ func (f *fakeSite) stagingStep(cmd protocol.Command) map[string]any {
 	}
 	n := f.staging["step"].(int) + 1
 	f.staging["step"] = n
+	if f.staging["status"] == "publishing" {
+		if n >= 2 {
+			f.staging["status"], f.staging["published_scope"] = "ready", f.stagingArgs["scope"]
+			return progress("ready", "Die Kopie wurde auf die Seite übertragen.")
+		}
+		return progress("publishing", "Datenbank")
+	}
 	if f.stagingFailAt > 0 && n >= f.stagingFailAt {
 		f.staging["status"] = "failed"
 		return progress("failed", "Die Datei x ließ sich nicht kopieren.")

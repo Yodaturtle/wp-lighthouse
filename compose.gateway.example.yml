@@ -9,7 +9,7 @@ services:
       TZ: Europe/Berlin
       # The token shown in Lighthouse under Settings -> Gateways, in a file readable by UID 10001.
       LIGHTHOUSE_GATEWAY_TOKEN_FILE: /run/secrets/gateway_token
-      # Only these hosts (or endings like .example.org) may be reached; without it, every host.
+      # Only these hosts (or endings like .example.org) may be reached; without it the gateway relays nothing.
       LIGHTHOUSE_GATEWAY_ALLOW: .example.org,www.example.net
       # Optional: the gateway keeps backups for Lighthouse in this folder (a storage of kind "Gateway").
       # LIGHTHOUSE_GATEWAY_STORAGE: /data

@@ -284,6 +284,7 @@ func (a *App) housekeeping() {
 			a.checkBackupsTick()
 			a.syncPendingPools()
 			a.activityDigestTick()
+			a.gatewayCheckTick()
 		}
 	}
 }

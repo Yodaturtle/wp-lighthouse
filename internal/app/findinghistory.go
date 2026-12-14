@@ -128,3 +128,30 @@ func markFixed(list []store.GoneFinding) []store.GoneFinding {
 	}
 	return list
 }
+
+// remoteHistoryMax bounds the entries taken over from a coupled instance for one site.
+const remoteHistoryMax = 500
+
+// takeOverFindingHistory replaces the history of the findings of a copied site with the one its
+// owning instance keeps. What lies before the own retention period is left out.
+func (a *App) takeOverFindingHistory(siteID string, list []store.GoneFinding) {
+	var cutoff int64
+	if days := a.Retention().HistoryDays; days != KeepForever {
+		cutoff = a.Clock().AddDate(0, 0, -days).Unix()
+	}
+	out := []store.GoneFinding{}
+	for _, g := range list {
+		if len(out) >= remoteHistoryMax {
+			break
+		}
+		if g.Key == "" || g.EndedAt <= 0 || g.EndedAt < cutoff {
+			continue
+		}
+		out = append(out, store.GoneFinding{
+			Key: reportText(g.Key, 120), Title: reportText(g.Title, 300), Severity: reportText(g.Severity, 20), Source: reportText(g.Source, 40),
+			Ref: reportText(g.Ref, 120), Detail: clipText(g.Detail, 4000), URL: reportText(g.URL, 500), Published: max(g.Published, 0),
+			Since: max(g.Since, 0), EndedAt: g.EndedAt, Reason: clipText(g.Reason, 1000), Decision: reportText(g.Decision, 40), Fixed: g.Fixed,
+		})
+	}
+	a.Store.ReplaceGoneFindings(siteID, out)
+}

@@ -189,7 +189,7 @@ msgstr "Auf dieser Seite läuft bereits eine Wiederherstellung."
 msgid "A role with this key already exists."
 msgstr "Eine Rolle mit diesem Schlüssel gibt es bereits."
 
-#: includes/class-lhc-staging.php:186
+#: includes/class-lhc-staging.php:212
 msgid "A staging copy already exists. Please delete it first."
 msgstr "Es gibt bereits eine Staging-Kopie. Bitte zuerst löschen."
 
@@ -229,7 +229,7 @@ msgstr "Konten mit fehlgeschlagenen Anmeldungen"
 msgid "Action"
 msgstr "Aktion"
 
-#: includes/class-lhc-commands.php:205
+#: includes/class-lhc-commands.php:206
 msgid "Activated."
 msgstr "Aktiviert."
 
@@ -354,7 +354,7 @@ msgstr "Jeden Kommentar von Hand freigeben"
 msgid "Approve here"
 msgstr "Hier freigeben"
 
-#: includes/class-lhc-commands.php:425
+#: includes/class-lhc-commands.php:428
 msgid "Approved by the primary instance"
 msgstr "Von der Hauptinstanz freigegeben"
 
@@ -495,11 +495,11 @@ msgstr "Abbrechen"
 msgid "Cancelled while applying; the site may be incomplete."
 msgstr "Während des Einspielens abgebrochen; die Seite ist möglicherweise unvollständig."
 
-#: includes/class-lhc-staging.php:152
+#: includes/class-lhc-staging.php:178
 msgid "Cancelled."
 msgstr "Abgebrochen."
 
-#: includes/class-lhc-restore.php:344 includes/class-lhc-staging.php:326
+#: includes/class-lhc-restore.php:344 includes/class-lhc-staging.php:357 includes/class-lhc-staging.php:359
 #, php-format
 msgid "Cancelled: %s"
 msgstr "Abgebrochen: %s"
@@ -621,12 +621,12 @@ msgstr "Verbindung lokal getrennt"
 msgid "Connection not approved yet"
 msgstr "Verbindung noch nicht freigegeben"
 
-#: includes/class-lhc-commands.php:429
+#: includes/class-lhc-commands.php:432
 #, php-format
 msgid "Connection to “%s” approved."
 msgstr "Verbindung zu „%s“ freigegeben."
 
-#: includes/class-lhc-commands.php:458
+#: includes/class-lhc-commands.php:461
 #, php-format
 msgid "Connection to “%s” removed."
 msgstr "Verbindung zu „%s“ entfernt."
@@ -737,7 +737,7 @@ msgstr "Datenbank der Anwendung"
 msgid "Database: %1$s of %2$s, %3$d tables"
 msgstr "Datenbank: %1$s von %2$s, %3$d Tabellen"
 
-#: includes/class-lhc-staging.php:133
+#: includes/class-lhc-staging.php:136 includes/class-lhc-staging.php:156
 #, php-format
 msgid "Database: table %1$d of %2$d"
 msgstr "Datenbank: Tabelle %1$d von %2$d"
@@ -750,7 +750,7 @@ msgstr "Datumsformat"
 msgid "Day and name"
 msgstr "Tag und Name"
 
-#: includes/class-lhc-commands.php:209
+#: includes/class-lhc-commands.php:210
 msgid "Deactivated."
 msgstr "Deaktiviert."
 
@@ -795,7 +795,7 @@ msgstr "Technischen Benutzer und Protokoll dieser Verbindung löschen"
 msgid "Deleted permanently."
 msgstr "Endgültig gelöscht."
 
-#: includes/class-lhc-commands.php:213 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
+#: includes/class-lhc-commands.php:214 includes/class-lhc-manage.php:977 includes/class-lhc-manage.php:1254
 msgid "Deleted."
 msgstr "Gelöscht."
 
@@ -804,11 +804,11 @@ msgstr "Gelöscht."
 msgid "Deleted: %s"
 msgstr "Gelöscht: %s"
 
-#: includes/class-lhc-staging.php:143
+#: includes/class-lhc-staging.php:163
 msgid "Deleting files"
 msgstr "Dateien werden gelöscht"
 
-#: includes/class-lhc-staging.php:143
+#: includes/class-lhc-staging.php:163
 msgid "Deleting tables"
 msgstr "Tabellen werden gelöscht"
 
@@ -844,7 +844,7 @@ msgstr "Weitergabe an Dritte"
 msgid "Disconnect"
 msgstr "Verbindung trennen"
 
-#: includes/class-lhc-commands.php:325
+#: includes/class-lhc-commands.php:328
 msgid "Disconnected."
 msgstr "Verbindung getrennt."
 
@@ -904,11 +904,11 @@ msgstr "E-Mail, wenn ein Kommentar auf Freigabe wartet"
 msgid "Embed the backend in Lighthouse (beta)"
 msgstr "Backend in Lighthouse einbetten (Beta)"
 
-#: includes/class-lhc-commands.php:217
+#: includes/class-lhc-commands.php:218
 msgid "Embedding is not switched on for this site."
 msgstr "Die Einbettung ist für diese Seite nicht eingeschaltet."
 
-#: includes/class-lhc-commands.php:220
+#: includes/class-lhc-commands.php:221
 msgid "Embedding requires HTTPS on the site."
 msgstr "Die Einbettung setzt HTTPS auf der Seite voraus."
 
@@ -982,10 +982,15 @@ msgstr "Dateien des WordPress-Ordners, mit dem Recht „Dateien“ (auf Anforder
 msgid "Files: %1$d of %2$d"
 msgstr "Dateien: %1$d von %2$d"
 
-#: includes/class-lhc-staging.php:136
+#: includes/class-lhc-staging.php:139
 #, php-format
 msgid "Files: %s copied"
 msgstr "Dateien: %s kopiert"
+
+#: includes/class-lhc-staging.php:148
+#, php-format
+msgid "Files: %s transferred"
+msgstr "Dateien: %s übertragen"
 
 #: includes/class-lhc-privacy.php:368
 #, php-format
@@ -1050,11 +1055,11 @@ msgstr "Aus Lighthouse."
 msgid "From WordPress 7.0: no AI providers and no AI requests. Stored API keys stay."
 msgstr "Ab WordPress 7.0: keine KI-Anbieter und keine KI-Anfragen. Gespeicherte API-Schlüssel bleiben erhalten."
 
-#: includes/class-lhc-commands.php:360
+#: includes/class-lhc-commands.php:363
 msgid "From now on Lighthouse calls the site directly."
 msgstr "Lighthouse ruft die Seite ab jetzt direkt auf."
 
-#: includes/class-lhc-commands.php:360
+#: includes/class-lhc-commands.php:363
 msgid "From now on the site polls for commands itself."
 msgstr "Die Seite holt Aufträge ab jetzt selbst ab."
 
@@ -1259,7 +1264,7 @@ msgstr "Schlüssel einer anderen Verbindung abgelehnt"
 msgid "Key stored"
 msgstr "Hinterlegt"
 
-#: includes/class-lhc-commands.php:349
+#: includes/class-lhc-commands.php:352
 msgid "Keys, log and queue of this connection are deleted"
 msgstr "Schlüssel, Protokoll und Warteschlange dieser Verbindung werden gelöscht"
 
@@ -1528,7 +1533,7 @@ msgstr "Umzug der Seite von %1$s nach %2$s"
 msgid "Multisite installations are not supported."
 msgstr "Multisite-Installationen werden nicht unterstützt."
 
-#: includes/class-lhc-staging.php:189
+#: includes/class-lhc-staging.php:215
 msgid "Multisite is not supported."
 msgstr "Multisite wird nicht unterstützt."
 
@@ -1641,7 +1646,7 @@ msgstr "Es läuft kein Umzug."
 msgid "No new comments or pingbacks, existing ones are hidden, the comment area leaves the backend."
 msgstr "Keine neuen Kommentare oder Pingbacks, vorhandene werden ausgeblendet, der Kommentarbereich verschwindet aus dem Backend."
 
-#: includes/class-lhc-commands.php:376 includes/class-lhc-commands.php:435
+#: includes/class-lhc-commands.php:379 includes/class-lhc-commands.php:438
 msgid "No permissions were given."
 msgstr "Es wurden keine Rechte übergeben."
 
@@ -1665,7 +1670,7 @@ msgstr "Keine Routen gefunden."
 msgid "No settings are available for this plugin."
 msgstr "Für dieses Plugin sind keine Einstellungen verfügbar."
 
-#: includes/class-lhc-staging.php:122
+#: includes/class-lhc-staging.php:125
 msgid "No staging copy present."
 msgstr "Keine Staging-Kopie vorhanden."
 
@@ -1714,7 +1719,7 @@ msgstr "Noch nicht angelegt."
 msgid "Not enough disk space on the site: about %1$s needed, %2$s free."
 msgstr "Auf der Seite ist zu wenig Speicherplatz frei: etwa %1$s nötig, %2$s frei."
 
-#: includes/class-lhc-staging.php:749
+#: includes/class-lhc-staging.php:782
 #, php-format
 msgid "Not enough free space for the copy: %1$s is free, the file %2$s needs %3$s."
 msgstr "Zu wenig freier Speicher für die Kopie: %1$s sind frei, die Datei %2$s braucht %3$s."
@@ -1810,11 +1815,16 @@ msgstr "Älteste zuerst"
 msgid "On removal, hand content over to"
 msgstr "Inhalte beim Entfernen übergeben an"
 
+#: includes/class-lhc-staging.php:1191
+#, php-format
+msgid "On the site, %s is a folder; in the copy it is a file."
+msgstr "Auf der Seite ist %s ein Ordner, in der Kopie eine Datei."
+
 #: includes/class-lhc-rest.php:266 includes/class-lhc-rest.php:302
 msgid "On this site, only the primary instance may do this."
 msgstr "Das darf auf dieser Seite nur die Hauptinstanz."
 
-#: includes/class-lhc-commands.php:413
+#: includes/class-lhc-commands.php:416
 msgid "On this site, the administrator manages further instances in WordPress."
 msgstr "Weitere Instanzen verwaltet auf dieser Seite der Administrator in WordPress."
 
@@ -2044,27 +2054,27 @@ msgstr "Recht „Backend einbetten“ fehlt"
 msgid "Permissions changed locally"
 msgstr "Rechte lokal geändert"
 
-#: includes/class-lhc-commands.php:398
+#: includes/class-lhc-commands.php:401
 #, php-format
 msgid "Permissions changed: %s"
 msgstr "Rechte geändert: %s"
 
-#: includes/class-lhc-commands.php:455
+#: includes/class-lhc-commands.php:458
 #, php-format
 msgid "Permissions of “%s” set."
 msgstr "Rechte von „%s“ festgelegt."
 
-#: includes/class-lhc-commands.php:449
+#: includes/class-lhc-commands.php:452
 #, php-format
 msgid "Permissions set by the primary instance: %s"
 msgstr "Rechte von der Hauptinstanz festgelegt: %s"
 
-#: includes/class-lhc-commands.php:449
+#: includes/class-lhc-commands.php:452
 #, php-format
 msgid "Permissions set by the primary instance: %s (locked)"
 msgstr "Rechte von der Hauptinstanz festgelegt: %s (gesperrt)"
 
-#: includes/class-lhc-commands.php:398
+#: includes/class-lhc-commands.php:401
 msgid "Permissions unchanged."
 msgstr "Rechte unverändert."
 
@@ -2084,11 +2094,11 @@ msgstr "Einfache Permalinks lassen sich aus Lighthouse nicht einstellen."
 msgid "Please confirm"
 msgstr "Bitte bestätigen"
 
-#: includes/class-lhc-staging.php:229
+#: includes/class-lhc-staging.php:255
 msgid "Please give a valid address for the copy."
 msgstr "Bitte eine gültige Adresse für die Kopie angeben."
 
-#: includes/class-lhc-staging.php:211
+#: includes/class-lhc-staging.php:237
 msgid "Please give the folder with its full path."
 msgstr "Bitte das Verzeichnis mit vollständigem Pfad angeben."
 
@@ -2207,7 +2217,7 @@ msgstr "Schutz vor Deaktivierung"
 msgid "Protection against deactivation switched off"
 msgstr "Schutz vor Deaktivierung ausgeschaltet"
 
-#: includes/class-lhc-commands.php:336
+#: includes/class-lhc-commands.php:339
 msgid "Protection against deactivation switched off."
 msgstr "Schutz vor Deaktivierung ausgeschaltet."
 
@@ -2215,7 +2225,7 @@ msgstr "Schutz vor Deaktivierung ausgeschaltet."
 msgid "Protection against deactivation switched on"
 msgstr "Schutz vor Deaktivierung eingeschaltet"
 
-#: includes/class-lhc-commands.php:336
+#: includes/class-lhc-commands.php:339
 msgid "Protection against deactivation switched on."
 msgstr "Schutz vor Deaktivierung eingeschaltet."
 
@@ -2308,6 +2318,10 @@ msgstr "Eintrag mit technischem Benutzer und Protokoll entfernen?"
 #, php-format
 msgid "Removing files the backup does not hold: %d so far"
 msgstr "Dateien entfernen, die nicht in der Sicherung sind: bisher %d"
+
+#: includes/class-lhc-staging.php:151
+msgid "Removing files the copy no longer has"
+msgstr "Dateien entfernen, die die Kopie nicht mehr hat"
 
 #: includes/class-lhc-privacy.php:157
 msgid "Removing the connector deletes everything it stored."
@@ -2528,7 +2542,7 @@ msgstr "Sitzung als Lighthouse-Benutzer"
 msgid "Sessions and browser"
 msgstr "Sitzungen und Browser"
 
-#: includes/class-lhc-staging.php:139
+#: includes/class-lhc-staging.php:142
 msgid "Setting up the copy"
 msgstr "Einrichtung der Kopie"
 
@@ -2665,11 +2679,11 @@ msgstr "Titel der Website"
 msgid "Special categories"
 msgstr "Besondere Kategorien"
 
-#: includes/class-lhc-privacy.php:231 includes/class-lhc-staging.php:962
+#: includes/class-lhc-privacy.php:231 includes/class-lhc-staging.php:995
 msgid "Staging copy"
 msgstr "Staging-Kopie"
 
-#: includes/class-lhc-staging.php:146
+#: includes/class-lhc-staging.php:172
 #, php-format
 msgid "Staging copy ready: %s"
 msgstr "Staging-Kopie bereit: %s"
@@ -2742,6 +2756,10 @@ msgstr "Schalter des Connectors und Ergebnisse der Sicherheitsprüfung"
 msgid "Switches off camera, microphone, location, payment and USB for the site and everything it embeds. Not with maps that show the own location or with payment buttons."
 msgstr "Sperrt Kamera, Mikrofon, Standort, Zahlung und USB für die Seite und alles Eingebettete. Nicht bei Karten mit eigenem Standort oder Bezahl-Schaltflächen."
 
+#: includes/class-lhc-staging.php:159
+msgid "Switching the database of the site"
+msgstr "Datenbank der Seite wird umgestellt"
+
 #: includes/class-lhc-backup.php:406 includes/class-lhc-backup.php:534
 #, php-format
 msgid "Table %s could not be read and is missing."
@@ -2751,7 +2769,7 @@ msgstr "Tabelle %s ließ sich nicht lesen und fehlt."
 msgid "Table “lhc_activity” of the site"
 msgstr "Tabelle „lhc_activity“ der Seite"
 
-#: includes/class-lhc-staging.php:1003
+#: includes/class-lhc-staging.php:1679
 msgid "Tables deleted. The folder carries no mark of this copy and stays in place."
 msgstr "Tabellen gelöscht. Das Verzeichnis trägt keine Kennzeichnung dieser Kopie und bleibt stehen."
 
@@ -2799,7 +2817,7 @@ msgstr "Der WP Lighthouse Connector ist vor dem Löschen geschützt. Zum Lösche
 msgid "The active theme cannot be deleted."
 msgstr "Das aktive Theme lässt sich nicht löschen."
 
-#: includes/class-lhc-staging.php:1067
+#: includes/class-lhc-staging.php:1743
 #, php-format
 msgid "The address is not reachable: %s"
 msgstr "Die Adresse ist nicht erreichbar: %s"
@@ -2848,7 +2866,7 @@ msgstr "Die Sicherung der vorhandenen Version konnte nicht angelegt werden."
 msgid "The block in the .htaccess had no effect and was taken out again."
 msgstr "Der Block in der .htaccess wirkte nicht und wurde wieder entfernt."
 
-#: includes/class-lhc-commands.php:373
+#: includes/class-lhc-commands.php:376
 msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
 msgstr "Die Fähigkeiten dieser Instanz sind auf der Seite festgelegt und lassen sich von hier nicht ändern."
 
@@ -2887,7 +2905,7 @@ msgstr "Die Verbindung konnte nicht zurückgelegt werden: %s"
 msgid "The connection is approved."
 msgstr "Die Verbindung ist freigegeben."
 
-#: includes/class-lhc-commands.php:348
+#: includes/class-lhc-commands.php:351
 msgid "The connection of this instance is being removed. The connector stays for the other instances of the site."
 msgstr "Die Verbindung dieser Instanz wird entfernt. Der Connector bleibt für die anderen Instanzen der Seite bestehen."
 
@@ -2921,6 +2939,10 @@ msgstr "Der Connector ist auf dieser Seite abgeschaltet."
 msgid "The connector now removes itself completely."
 msgstr "Der Connector entfernt sich jetzt restlos."
 
+#: includes/class-lhc-staging.php:167
+msgid "The copy was transferred to the site: files and database."
+msgstr "Die Kopie wurde auf die Seite übertragen: Dateien und Datenbank."
+
 #: includes/class-lhc-core-settings.php:822
 msgid "The custom structure needs at least one placeholder, for example %postname%."
 msgstr "Die individuelle Struktur braucht mindestens einen Platzhalter, zum Beispiel %postname%."
@@ -2936,6 +2958,11 @@ msgstr "Das Datenbankarchiv kann nicht gelesen werden."
 #: includes/class-lhc-restore.php:702
 msgid "The database archive carries no dump."
 msgstr "Das Datenbankarchiv enthält keinen Abzug."
+
+#: includes/class-lhc-staging.php:1540
+#, php-format
+msgid "The database of the site could not be switched: %s"
+msgstr "Die Datenbank der Seite konnte nicht umgestellt werden: %s"
 
 #: includes/class-lhc-restore.php:802
 #, php-format
@@ -2999,7 +3026,7 @@ msgstr "Die vorhandene Version konnte nicht gesichert werden."
 msgid "The file %s cannot be written."
 msgstr "Die Datei %s kann nicht geschrieben werden."
 
-#: includes/class-lhc-staging.php:769 includes/class-lhc-staging.php:801 includes/class-lhc-staging.php:810
+#: includes/class-lhc-staging.php:802 includes/class-lhc-staging.php:834 includes/class-lhc-staging.php:843
 #, php-format
 msgid "The file %s could not be copied. Is there enough free space?"
 msgstr "Die Datei %s ließ sich nicht kopieren. Ist genug Speicherplatz frei?"
@@ -3008,6 +3035,11 @@ msgstr "Die Datei %s ließ sich nicht kopieren. Ist genug Speicherplatz frei?"
 #, php-format
 msgid "The file %s could not be read from the archive."
 msgstr "Die Datei %s konnte nicht aus dem Archiv gelesen werden."
+
+#: includes/class-lhc-staging.php:1208
+#, php-format
+msgid "The file %s could not be transferred. Is there enough free space?"
+msgstr "Die Datei %s konnte nicht übertragen werden. Ist genug Speicherplatz frei?"
 
 #: includes/class-lhc-restore.php:597
 #, php-format
@@ -3069,10 +3101,20 @@ msgstr "Das Dateiarchiv kann nicht geöffnet werden."
 msgid "The files of the connector are not changed this way."
 msgstr "Die Dateien des Connectors werden auf diesem Weg nicht geändert."
 
-#: includes/class-lhc-staging.php:721
+#: includes/class-lhc-staging.php:169
+#, php-format
+msgid "The files of the copy were transferred to the site: %s files."
+msgstr "Die Dateien der Kopie wurden auf die Seite übertragen: %s Dateien."
+
+#: includes/class-lhc-staging.php:754
 #, php-format
 msgid "The folder %s could not be created in the copy."
 msgstr "Der Ordner %s ließ sich in der Kopie nicht anlegen."
+
+#: includes/class-lhc-staging.php:1169
+#, php-format
+msgid "The folder %s could not be created on the site."
+msgstr "Der Ordner %s konnte auf der Seite nicht angelegt werden."
 
 #: includes/class-lhc-restore.php:556 includes/class-lhc-restore.php:563
 #, php-format
@@ -3087,11 +3129,11 @@ msgstr "Der Ordner lässt sich hier nicht anlegen."
 msgid "The folder cannot be read."
 msgstr "Der Ordner lässt sich nicht lesen."
 
-#: includes/class-lhc-staging.php:219
+#: includes/class-lhc-staging.php:245
 msgid "The folder contains the site itself."
 msgstr "Das Verzeichnis enthält die Seite selbst."
 
-#: includes/class-lhc-staging.php:215
+#: includes/class-lhc-staging.php:241
 msgid "The folder does not exist. Please create it at the hosting provider first."
 msgstr "Das Verzeichnis gibt es nicht. Bitte zuerst beim Hoster anlegen."
 
@@ -3099,7 +3141,7 @@ msgstr "Das Verzeichnis gibt es nicht. Bitte zuerst beim Hoster anlegen."
 msgid "The folder is not empty."
 msgstr "Der Ordner ist nicht leer."
 
-#: includes/class-lhc-staging.php:235 includes/class-lhc-staging.php:278 includes/class-lhc-staging.php:282
+#: includes/class-lhc-staging.php:261 includes/class-lhc-staging.php:304 includes/class-lhc-staging.php:308
 msgid "The folder is not writable."
 msgstr "In das Verzeichnis lässt sich nicht schreiben."
 
@@ -3107,15 +3149,19 @@ msgstr "In das Verzeichnis lässt sich nicht schreiben."
 msgid "The folder is too large to be handed over as an archive."
 msgstr "Der Ordner ist zu groß, um als Archiv übergeben zu werden."
 
-#: includes/class-lhc-staging.php:222
+#: includes/class-lhc-staging.php:248
 msgid "The folder lies in wp-content of the site."
 msgstr "Das Verzeichnis liegt in wp-content der Seite."
 
-#: includes/class-lhc-staging.php:225
+#: includes/class-lhc-staging.php:251
 msgid "The folder must be empty."
 msgstr "Das Verzeichnis muss leer sein."
 
-#: includes/class-lhc-staging.php:205
+#: includes/class-lhc-staging.php:1064
+msgid "The folder of the copy is no longer the one that was built."
+msgstr "Der Ordner der Kopie ist nicht mehr der, der angelegt wurde."
+
+#: includes/class-lhc-staging.php:231
 #, php-format
 msgid "The folder “%s” already exists on the site."
 msgstr "Den Ordner „%s“ gibt es auf der Seite schon."
@@ -3184,7 +3230,7 @@ msgstr "Das Menü wurde inzwischen auf der Seite geändert. Bitte neu laden."
 msgid "The name of the role is missing or too long."
 msgstr "Der Name der Rolle fehlt oder ist zu lang."
 
-#: includes/class-lhc-staging.php:200
+#: includes/class-lhc-staging.php:226
 msgid "The name of the subfolder may only contain lowercase letters, digits and hyphens."
 msgstr "Der Name des Unterordners darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten."
 
@@ -3252,7 +3298,7 @@ msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, 
 msgid "The period is set to “for good”; the oldest entries go when the limit is reached."
 msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, wenn die Höchstzahl erreicht ist."
 
-#: includes/class-lhc-commands.php:373
+#: includes/class-lhc-commands.php:376
 msgid "The permissions are locked on the site and can only be changed there."
 msgstr "Die Rechte sind auf der Seite gesperrt und lassen sich nur dort ändern."
 
@@ -3316,7 +3362,7 @@ msgstr "Die Hauptinstanz der Seite hat diese Verbindung noch nicht freigegeben."
 msgid "The primary instance switches the protection on."
 msgstr "Die Hauptinstanz schaltet den Schutz ein."
 
-#: includes/class-lhc-staging.php:927
+#: includes/class-lhc-staging.php:960
 msgid "The protection of the copy could not be set up."
 msgstr "Der Schutz der Kopie ließ sich nicht einrichten."
 
@@ -3382,6 +3428,11 @@ msgstr "Die Einstellungen sind gesperrt und werden in der Hauptinstanz geändert
 #: includes/class-lhc-settings.php:672 includes/class-lhc-settings.php:702 includes/class-lhc-settings.php:1036
 msgid "The settings are only reachable through Lighthouse."
 msgstr "Die Einstellungen sind nur über Lighthouse erreichbar."
+
+#: includes/class-lhc-staging.php:1518
+#, php-format
+msgid "The settings of the site could not be taken over: %s"
+msgstr "Die Einstellungen der Seite konnten nicht übernommen werden: %s"
 
 #: includes/class-lhc-settings.php:1082
 msgid "The settings were changed on the site in the meantime. Please reload."
@@ -3450,33 +3501,42 @@ msgstr "Die Quelle gehört nicht zur gekoppelten Lighthouse-Instanz."
 msgid "The table %1$s could not be changed: %2$s"
 msgstr "Die Tabelle %1$s konnte nicht geändert werden: %2$s"
 
-#: includes/class-lhc-staging.php:403
+#: includes/class-lhc-staging.php:436 includes/class-lhc-staging.php:1414
 #, php-format
 msgid "The table %1$s could not be created: %2$s"
 msgstr "Die Tabelle %1$s ließ sich nicht anlegen: %2$s"
 
-#: includes/class-lhc-restore.php:1052 includes/class-lhc-staging.php:429
+#: includes/class-lhc-restore.php:1052 includes/class-lhc-staging.php:462 includes/class-lhc-staging.php:1440
 #, php-format
 msgid "The table %1$s could not be read: %2$s"
 msgstr "Die Tabelle %1$s ließ sich nicht lesen: %2$s"
 
-#: includes/class-lhc-staging.php:399
+#: includes/class-lhc-staging.php:432 includes/class-lhc-staging.php:1409
 #, php-format
 msgid "The table %s could not be created."
 msgstr "Die Tabelle %s ließ sich nicht anlegen."
 
-#: includes/class-lhc-staging.php:395
+#: includes/class-lhc-staging.php:428 includes/class-lhc-staging.php:1404
 #, php-format
 msgid "The table %s could not be read."
 msgstr "Die Tabelle %s ließ sich nicht lesen."
 
-#: includes/class-lhc-staging.php:887
+#: includes/class-lhc-staging.php:1529
+#, php-format
+msgid "The table %s for the site is missing."
+msgstr "Die Tabelle %s für die Seite fehlt."
+
+#: includes/class-lhc-staging.php:920
 msgid "The table prefix is missing in wp-config.php."
 msgstr "In der wp-config.php fehlt die Angabe des Tabellenpräfix."
 
 #: includes/class-lhc-restore.php:171
 msgid "The table prefix of the backup is not readable."
 msgstr "Das Tabellenpräfix der Sicherung ist nicht lesbar."
+
+#: includes/class-lhc-staging.php:1072
+msgid "The tables of the copy are incomplete; nothing transferred."
+msgstr "Die Tabellen der Kopie sind unvollständig; nichts übertragen."
 
 #: includes/class-lhc-admin.php:1165
 msgid "The technical user can only view these settings."
@@ -3500,7 +3560,7 @@ msgstr "Technischer Benutzer wird gelöscht, seine Inhalte gehen an %s"
 msgid "The technical user is managed only in the connector."
 msgstr "Der technische Benutzer wird nur im Connector verwaltet."
 
-#: includes/class-lhc-commands.php:349
+#: includes/class-lhc-commands.php:352
 msgid "The technical user of this connection is deleted"
 msgstr "Technischer Benutzer dieser Verbindung wird gelöscht"
 
@@ -3590,15 +3650,15 @@ msgstr "Der Webserver liest keine .htaccess-Dateien."
 msgid "The whole database and all files as a backup, with the right “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
 msgstr "Die ganze Datenbank und alle Dateien als Sicherung, mit dem Recht „Sichern“ (auf Anforderung); jeweils ein Teilstück liegt in einem temporären Ordner, bis Lighthouse es abgeholt hat"
 
-#: includes/class-lhc-staging.php:908
+#: includes/class-lhc-staging.php:941
 msgid "The wp-config.php of the copy could not be written."
 msgstr "Die wp-config.php der Kopie ließ sich nicht schreiben."
 
-#: includes/class-lhc-staging.php:878
+#: includes/class-lhc-staging.php:911
 msgid "The wp-config.php of the site could not be read."
 msgstr "Die wp-config.php der Seite ließ sich nicht lesen."
 
-#: includes/class-lhc-staging.php:905
+#: includes/class-lhc-staging.php:938
 msgid "The wp-config.php of the site has an unexpected format."
 msgstr "Die wp-config.php der Seite hat ein unerwartetes Format."
 
@@ -3613,6 +3673,10 @@ msgstr "Theme gelöscht."
 #: includes/class-lhc-settings.php:1045 includes/class-lhc-settings.php:1050 includes/class-lhc-settings.php:1055
 msgid "There is no choice for this field."
 msgstr "Für dieses Feld gibt es keine Auswahl."
+
+#: includes/class-lhc-staging.php:1027
+msgid "There is no finished staging copy."
+msgstr "Es gibt keine fertige Staging-Kopie."
 
 #: includes/class-lhc-privacy.php:252
 msgid "There is no staging copy at present."
@@ -3655,7 +3719,7 @@ msgstr "Dieses Recht gibt es bereits."
 msgid "This capability does not exist on the site."
 msgstr "Dieses Recht gibt es auf der Seite nicht."
 
-#: includes/class-lhc-commands.php:417
+#: includes/class-lhc-commands.php:420
 msgid "This connection does not exist on the site."
 msgstr "Diese Verbindung gibt es auf der Seite nicht."
 
@@ -3663,7 +3727,7 @@ msgstr "Diese Verbindung gibt es auf der Seite nicht."
 msgid "This connection no longer exists."
 msgstr "Diese Verbindung gibt es nicht mehr."
 
-#: includes/class-lhc-staging.php:1070
+#: includes/class-lhc-staging.php:1746
 msgid "This folder cannot be seen at the address."
 msgstr "Unter der Adresse ist dieses Verzeichnis nicht zu sehen."
 
@@ -3768,6 +3832,11 @@ msgstr "Nachvollziehbarkeit dessen, was aus Lighthouse auf der Seite ausgeführt
 msgid "Tracing who changed what on the site; notifications in Lighthouse."
 msgstr "Nachvollziehen, wer was auf der Seite geändert hat; Benachrichtigungen in Lighthouse."
 
+#: includes/class-lhc-staging.php:1630
+#, php-format
+msgid "Transfer cancelled: %1$s Files already transferred (%2$s) stay; the backup made before restores the former state."
+msgstr "Übertragung abgebrochen: %1$s Bereits übertragene Dateien (%2$s) bleiben; die vorher erstellte Sicherung stellt den alten Stand wieder her."
+
 #: includes/class-lhc-privacy-report.php:118
 msgid "Transfer to a third country"
 msgstr "Übermittlung in ein Drittland"
@@ -3775,6 +3844,11 @@ msgstr "Übermittlung in ein Drittland"
 #: includes/class-lhc-admin.php:1811
 msgid "Triggered by"
 msgstr "Ausgelöst von"
+
+#: includes/class-lhc-staging.php:167
+#, php-format
+msgid "Triggers of the database not kept: %d"
+msgstr "Nicht erhaltene Trigger der Datenbank: %d"
 
 #: includes/class-lhc-admin.php:231 includes/class-lhc-admin.php:1666
 msgid "Trusted proxies"
@@ -3788,16 +3862,20 @@ msgstr "Updates und Änderungen ausprobieren, ohne die Live-Seite zu berühren."
 msgid "Tuesday"
 msgstr "Dienstag"
 
-#: includes/class-lhc-staging.php:980
+#: includes/class-lhc-staging.php:1656
 msgid "Unexpected table prefix of the copy; nothing deleted."
 msgstr "Unerwartetes Tabellenpräfix der Kopie; nichts gelöscht."
+
+#: includes/class-lhc-staging.php:1068
+msgid "Unexpected table prefix of the copy; nothing transferred."
+msgstr "Unerwartetes Tabellenpräfix der Kopie; nichts übertragen."
 
 #: includes/class-lhc-roles.php:450
 #, php-format
 msgid "Unknown capability: %s"
 msgstr "Unbekanntes Recht: %s"
 
-#: includes/class-lhc-commands.php:362 includes/class-lhc-manage.php:145
+#: includes/class-lhc-commands.php:365 includes/class-lhc-manage.php:145
 msgid "Unknown command."
 msgstr "Unbekannter Befehl."
 
@@ -3818,17 +3896,21 @@ msgstr "Unbekannte Art von Menü."
 msgid "Unknown kind of outside check."
 msgstr "Unbekannte Art der Prüfung von außen."
 
-#: includes/class-lhc-staging.php:232
+#: includes/class-lhc-staging.php:258
 msgid "Unknown location for the copy."
 msgstr "Unbekannter Ort für die Kopie."
 
-#: includes/class-lhc-commands.php:357
+#: includes/class-lhc-commands.php:360
 msgid "Unknown operating mode."
 msgstr "Unbekannte Betriebsart."
 
-#: includes/class-lhc-commands.php:178
+#: includes/class-lhc-commands.php:179
 msgid "Unknown package source."
 msgstr "Unbekannte Paketquelle."
+
+#: includes/class-lhc-staging.php:1031
+msgid "Unknown scope of the transfer."
+msgstr "Unbekannter Umfang der Übertragung."
 
 #: includes/class-lhc-manage.php:535
 msgid "Unknown status."
@@ -4091,7 +4173,7 @@ msgstr "WordPress konnte nicht aktualisiert werden: %s"
 msgid "WordPress is already up to date."
 msgstr "WordPress ist bereits aktuell."
 
-#: includes/class-lhc-staging.php:193
+#: includes/class-lhc-staging.php:219
 msgid "WordPress lives in its own folder beside the site address; staging copies do not support this yet."
 msgstr "WordPress liegt in einem eigenen Verzeichnis neben der Adresse der Seite; dafür gibt es noch keine Staging-Kopie."
 
@@ -4134,7 +4216,7 @@ msgstr "Wörter für den Papierkorb"
 msgid "Writing"
 msgstr "Schreiben"
 
-#: includes/class-lhc-staging.php:499
+#: includes/class-lhc-staging.php:532
 #, php-format
 msgid "Writing to %1$s failed: %2$s"
 msgstr "Schreiben in %1$s fehlgeschlagen: %2$s"
@@ -4211,7 +4293,7 @@ msgstr "kein HTTPS"
 msgid "none yet"
 msgstr "noch keiner"
 
-#: includes/class-lhc-staging.php:149
+#: includes/class-lhc-staging.php:175
 #, php-format
 msgid "not copied: %d views and triggers of the database"
 msgstr "nicht kopiert: %d Ansichten und Trigger der Datenbank"

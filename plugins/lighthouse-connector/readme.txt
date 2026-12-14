@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,9 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.7.0 =
+* Transfer a staging copy back to the site: its files (plugins, themes, must-use plugins, uploads, languages), or its files and its database. Files changed on the site since the copy was built stay; the tables of the copy take the place of those of the site in one switch, the settings of the connector stay those of the site.
 
 = 1.6.0 =
 * Further security facts: drop-ins in wp-content with file name, size and date; accounts that may write content and have not signed in for 180 days (sign-ins are noted from this version on, as user meta “lhc_last_login”); pingbacks open for new posts.

@@ -17,11 +17,23 @@
   let busy = $state(false);
 
   const stateText = (g) => (g.check_error ? g.check_error : g.checked_at ? tr('gateways.ok_since', { ago: fmtAgo(g.checked_at), version: g.version || '?' }) : tr('gateways.not_checked'));
+  // A list keeps sites from being reached when it leaves them out; an old gateway relays everywhere.
+  const allowProblem = (g) => g.allow_state === 'old' || (g.missing || []).length > 0;
+  const allowText = (g) => {
+    if (g.allow_state === 'old') return tr('gateways.allow_old');
+    if (g.allow_state === 'none') return g.sites ? tr('gateways.allow_none') : tr('gateways.allow_none_unused');
+    if ((g.missing || []).length) return tr('gateways.allow_missing', { hosts: g.missing.join(', ') });
+    if (g.allow_state === 'list') return g.allow.join(', ');
+    return tr('gateways.allow_unknown');
+  };
+  const problems = $derived((list || []).filter(allowProblem).length);
+  const editing = $derived(edit?.id ? (list || []).find((g) => g.id === edit.id) : null);
   const columns = [
     { key: 'name', label: tr('common.name'), strong: true },
     { key: 'url', label: tr('common.address') },
     { key: 'sites', label: tr('common.sites'), num: true, sort: (r) => r.sites },
-    { key: 'checked_at', label: tr('common.state'), custom: true, text: stateText, sort: (r) => (r.check_error ? -1 : r.checked_at) }
+    { key: 'checked_at', label: tr('common.state'), custom: true, text: stateText, sort: (r) => (r.check_error ? -1 : r.checked_at) },
+    { key: 'allow', label: tr('gateways.col_allow'), custom: true, text: allowText, sort: (r) => (allowProblem(r) ? 0 : 1) }
   ];
 
   async function load() {
@@ -96,11 +108,14 @@
   }
 </script>
 
-{#snippet stateCell(row)}
-  {#if row.check_error}<span class="badge error">{tr('common.error')}</span> <span class="cell-clip wide" title={row.check_error}>{row.check_error}</span>{:else if row.checked_at}<span class="badge ok">{tr('gateways.reachable')}</span> {stateText(row)}{:else}<span class="muted">{tr('gateways.not_checked')}</span>{/if}
+{#snippet stateCell(row, col)}
+  {#if col?.key === 'allow'}
+    {#if allowProblem(row)}<span class="badge warn">{tr('notifications.level_warn')}</span> {/if}<span class="cell-clip wide" title={allowText(row)}>{allowText(row)}</span>
+  {:else if row.check_error}<span class="badge error">{tr('common.error')}</span> <span class="cell-clip wide" title={row.check_error}>{row.check_error}</span>{:else if row.checked_at}<span class="badge ok">{tr('gateways.reachable')}</span> {stateText(row)}{:else}<span class="muted">{tr('gateways.not_checked')}</span>{/if}
 {/snippet}
 
 <div class="table-title" id="gw-list"><h2>{tr('gateways.title')}</h2></div>
+{#if problems}<div class="banner" id="gw-allow-banner"><span>{tr('gateways.allow_problems', { count: problems })}</span></div>{/if}
 {#if list === null}
   <Loading />
 {:else}
@@ -122,6 +137,16 @@
     <form class="form" id="gw-form" onsubmit={save}>
       <div class="form-row"><label for="gw-name">{tr('common.name')}</label><input id="gw-name" class="field" bind:value={edit.name} maxlength="80" required /></div>
       <div class="form-row"><label for="gw-url">{tr('common.address')}</label><input id="gw-url" class="field" bind:value={edit.url} required placeholder="https://gateway.example.org" /></div>
+      {#if editing}
+        <div class="form-row"><span class="label">{tr('gateways.col_allow')}</span><span id="gw-allow-state">{allowText(editing)}</span></div>
+        {#if editing.suggest && (allowProblem(editing) || editing.allow_state === 'none')}
+          <div class="form-row">
+            <span class="label">{tr('gateways.allow_value')}</span>
+            <div class="secret mono" id="gw-allow-suggest">{editing.suggest}</div>
+            <div class="row"><button class="btn small" type="button" onclick={() => copyText(editing.suggest)}>{tr('common.copy')}</button></div>
+          </div>
+        {/if}
+      {/if}
     </form>
     {#snippet footer()}
       {#if edit.id}

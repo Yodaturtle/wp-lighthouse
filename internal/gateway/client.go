@@ -104,8 +104,14 @@ func (c *Client) callRaw(ctx context.Context, path string, envelope []byte) ([]b
 
 // Check tests address and token; it returns the version of the gateway.
 func (c *Client) Check(ctx context.Context) (string, error) {
-	out, err := c.call(ctx, "/check", []byte("{}"))
+	out, err := c.CheckAllow(ctx)
 	return out.Version, err
+}
+
+// CheckAllow tests address and token; the answer carries the version and, from version 1.10 of
+// the gateway, its list of allowed targets.
+func (c *Client) CheckAllow(ctx context.Context) (Response, error) {
+	return c.call(ctx, "/check", []byte("{}"))
 }
 
 // timeoutError is a timeout as the network packages report one.
@@ -136,6 +142,8 @@ func siteError(r Response, host string) error {
 		return &net.OpError{Op: "read", Net: "tcp", Err: os.NewSyscallError("read", syscall.ECONNRESET)}
 	case KindRefusedByGateway:
 		return &Error{Reason: "target not allowed on the gateway: " + r.Detail}
+	case KindNoAllowList:
+		return &Error{Reason: "no allow list on the gateway"}
 	}
 	return errors.New(strings.TrimSpace("gateway: " + r.Detail))
 }

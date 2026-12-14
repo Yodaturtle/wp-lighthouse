@@ -129,14 +129,22 @@ func (s *Server) siteGet(c *reqCtx) (any, error) {
 		report = json.RawMessage(site.Report)
 	}
 	security := s.app.SiteSecurityView(site.ID)
+	var gone []store.GoneFinding
 	if c.remote {
-		// A coupled instance keeps its own history of what its copy showed.
+		// A coupled instance takes over the history of the findings as it is kept here.
+		gone = security.Gone
+		if gone == nil {
+			gone = []store.GoneFinding{}
+		}
 		security.Gone = nil
 	}
 	out := map[string]any{
 		"site": s.viewSite(c, site), "fingerprint": s.app.SiteFingerprint(site),
 		"plugins": plugins, "themes": themes, "report": report, "log": log,
 		"security": security, "repository": s.repoEntriesFor(plugins, themes),
+	}
+	if c.remote {
+		out["finding_history"] = gone
 	}
 	if !c.remote {
 		history, _ := s.app.Store.SiteHistory(site.ID, 200)

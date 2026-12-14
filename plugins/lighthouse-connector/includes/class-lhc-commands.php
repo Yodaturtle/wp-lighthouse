@@ -73,6 +73,7 @@ class LHC_Commands {
 			case 'staging.start':
 			case 'staging.step':
 			case 'staging.delete':
+			case 'staging.publish':
 				return 'staging';
 			case 'pack.start':
 			case 'pack.read':
@@ -272,6 +273,8 @@ class LHC_Commands {
 				return LHC_Staging::step();
 			case 'staging.delete':
 				return LHC_Staging::delete();
+			case 'staging.publish':
+				return LHC_Staging::publish( $args );
 
 			case 'pack.start':
 				return LHC_Pack::start( $args );

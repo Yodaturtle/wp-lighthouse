@@ -31,16 +31,58 @@ type StagingRequest struct {
 	URL  string `json:"url,omitempty"`
 	// Rebuild removes an existing copy first.
 	Rebuild bool `json:"rebuild,omitempty"`
+	// Scope says what "staging.publish" transfers to the site: "files" or "all".
+	Scope string `json:"scope,omitempty"`
 }
 
 // Job item commands of the staging copy.
 const (
-	StagingCreate = "staging.create"
-	StagingDelete = "staging.delete"
+	StagingCreate  = "staging.create"
+	StagingDelete  = "staging.delete"
+	StagingPublish = "staging.publish"
 )
 
 // StagingMinConnector is the first connector that builds staging copies.
 const StagingMinConnector = "0.17.0"
+
+// StagingPublishMinConnector is the first connector that transfers a copy back to its site.
+const StagingPublishMinConnector = "1.7.0"
+
+// stagingPublishAllowed says why the copy of a site cannot be transferred to it, or "": there has
+// to be a finished copy, and a backup of the site has to be possible, as one is made first.
+func stagingPublishAllowed(site store.Site, scope string) string {
+	if reason := stagingAllowed(site); reason != "" {
+		return reason
+	}
+	if repo.CompareVersions(site.ConnectorVersion, StagingPublishMinConnector) < 0 {
+		return lang.Ref("jobs.reason_connector_min", lang.Params{"version": StagingPublishMinConnector})
+	}
+	if scope != "files" && scope != "all" {
+		return "@jobs.reason_publish_scope"
+	}
+	var rep struct {
+		Staging struct {
+			Current *struct {
+				Status string `json:"status"`
+			} `json:"current"`
+		} `json:"staging"`
+	}
+	if json.Unmarshal([]byte(site.Report), &rep) != nil || rep.Staging.Current == nil || rep.Staging.Current.Status != "ready" {
+		return "@jobs.reason_no_ready_copy"
+	}
+	if reason := backupAllowed(site); reason != "" {
+		return lang.Ref("jobs.reason_publish_backup", lang.Params{"reason": reason})
+	}
+	return ""
+}
+
+// publishLabel names the transfer of a copy to its site.
+func publishLabel(scope string) string {
+	if scope == "all" {
+		return lang.Ref("jobs.label_staging_publish_all", nil)
+	}
+	return lang.Ref("jobs.label_staging_publish_files", nil)
+}
 
 var (
 	stagingName  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,30}$`)
@@ -167,6 +209,24 @@ func (a *App) runStaging(item store.JobItem, site store.Site, args map[string]an
 		}
 		return p, nil
 	}
+	// drivePublish asks for steps while the copy is transferred; it ends with "ready" again.
+	drivePublish := func(p stagingProgress) (stagingProgress, error) {
+		for p.Status == "publishing" {
+			a.Store.SetItemProgress(item.ID, fmt.Sprintf("%d %% · %s", p.Percent, p.Message))
+			select {
+			case <-a.stop:
+				return p, &CommandError{"STOPPED", "@command.restarted_staging"}
+			case <-ctx.Done():
+				return p, &CommandError{"TIMEOUT", "@command.staging_timeout"}
+			default:
+			}
+			var err error
+			if p, err = send("staging.step", map[string]any{}); err != nil {
+				return p, err
+			}
+		}
+		return p, nil
+	}
 	remove := func() error {
 		p, err := send("staging.delete", map[string]any{})
 		if err != nil {
@@ -186,6 +246,28 @@ func (a *App) runStaging(item store.JobItem, site store.Site, args map[string]an
 			return finish("failed", err.Error())
 		}
 		return finish("ok", "@command.staging_deleted")
+	}
+	if item.Command == StagingPublish {
+		scope, _ := args["scope"].(string)
+		if scope != "files" && scope != "all" {
+			return finish("failed", "@jobs.reason_publish_scope")
+		}
+		// The site as it is now is kept first; without that backup nothing is transferred.
+		a.Store.SetItemProgress(item.ID, lang.Ref("command.publish_backup", nil))
+		if status, message := a.runBackup(item, site, map[string]any{}, actor); status != "ok" {
+			return finish("failed", lang.Ref("command.publish_backup_failed", lang.Params{"reason": message}))
+		}
+		p, err := send("staging.publish", map[string]any{"scope": scope})
+		if err != nil {
+			return finish("failed", err.Error())
+		}
+		if p, err = drivePublish(p); err != nil {
+			return finish("failed", err.Error())
+		}
+		if p.Status == "failed" {
+			return finish("failed", p.Message)
+		}
+		return finish("ok", p.Message)
 	}
 	var req StagingRequest
 	raw, _ := json.Marshal(args["staging"])

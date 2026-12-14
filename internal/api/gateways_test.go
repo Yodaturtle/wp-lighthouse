@@ -68,6 +68,45 @@ func TestGateways(t *testing.T) {
 		t.Fatalf("unknown route accepted: %d", status)
 	}
 	h.must("PUT", "/api/sites/"+id+"/route", map[string]any{"route": "gw:" + created.Gateway.ID}, nil)
+
+	// Without a list of allowed targets the gateway relays nothing; Lighthouse says what to enter.
+	type allowView struct {
+		AllowState string   `json:"allow_state"`
+		Missing    []string `json:"missing"`
+		Suggest    string   `json:"suggest"`
+	}
+	var gws struct {
+		Gateways []allowView `json:"gateways"`
+	}
+	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/check", map[string]any{}, nil)
+	h.must("GET", "/api/gateways", nil, &gws)
+	if len(gws.Gateways) != 1 || gws.Gateways[0].AllowState != "none" || len(gws.Gateways[0].Missing) != 1 || gws.Gateways[0].Suggest != "127.0.0.1" {
+		t.Fatalf("gateway without a list: %+v", gws)
+	}
+	if status, _ := h.call("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil); status == 200 {
+		t.Fatal("refreshed through a gateway without a list")
+	}
+	if _, body := h.get("/api/sites/" + id); !strings.Contains(body, "keine Freigabeliste") {
+		t.Fatalf("site error without a list: %s", body)
+	}
+	var notes struct {
+		Items []struct {
+			Subject string `json:"subject"`
+			Body    string `json:"body"`
+		} `json:"items"`
+	}
+	h.must("GET", "/api/notifications", nil, &notes)
+	if len(notes.Items) == 0 || notes.Items[0].Subject != "Gateway „Partner“ leitet nichts weiter" || !strings.Contains(notes.Items[0].Body, "LIGHTHOUSE_GATEWAY_ALLOW=127.0.0.1") {
+		t.Fatalf("notification: %+v", notes.Items)
+	}
+	mu.Lock()
+	handler = gateway.NewHandlerLocal(created.Token, []string{"127.0.0.1"}, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
+	mu.Unlock()
+	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/check", map[string]any{}, nil)
+	h.must("GET", "/api/gateways", nil, &gws)
+	if gws.Gateways[0].AllowState != "list" || len(gws.Gateways[0].Missing) != 0 {
+		t.Fatalf("gateway with a list: %+v", gws)
+	}
 	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
 	mu.Lock()
 	n := relays
@@ -98,7 +137,7 @@ func TestGateways(t *testing.T) {
 	}
 	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/token/show", map[string]any{}, &shown)
 	mu.Lock()
-	handler = gateway.NewHandlerLocal(shown.Token, nil, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
+	handler = gateway.NewHandlerLocal(shown.Token, []string{"127.0.0.1"}, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
 	mu.Unlock()
 	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
 

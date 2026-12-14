@@ -102,6 +102,26 @@ func TestGoneFindingsKeepTheirReason(t *testing.T) {
 		}
 	}
 
+	// A coupled instance shows the history the owning instance keeps, with its reasons.
+	var token struct {
+		Token string `json:"token"`
+	}
+	h.must("POST", "/api/coupling/tokens", map[string]any{"name": "Partner", "level": 2, "sites": true}, &token)
+	priv := newHarness(t)
+	priv.setupAndLogin()
+	priv.must("POST", "/api/coupling/remotes", map[string]any{"name": "Partner", "url": h.srv.URL, "token": token.Token, "group_id": 1}, nil)
+	var copies []struct {
+		ID string `json:"id"`
+	}
+	priv.must("GET", "/api/sites", nil, &copies)
+	copied := map[string]store.GoneFinding{}
+	for _, g := range priv.siteHistory(copies[0].ID).Security.Gone {
+		copied[g.Key] = g
+	}
+	if len(copied) != 3 || copied["advisory:WPV-aaaaaaaaaaaa"].Reason != gone["advisory:WPV-aaaaaaaaaaaa"].Reason || copied["advisory:WPV-dddddddddddd"].Decision != "accepted" || !copied["file_editor"].Fixed {
+		t.Fatalf("history of the copy: %+v", copied)
+	}
+
 	// The overview of all sites carries the same entries.
 	var overview struct {
 		Sites []struct {
