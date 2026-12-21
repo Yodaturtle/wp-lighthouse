@@ -70,8 +70,14 @@ type PluginChoice struct {
 // InstallPlugins installs several plugins on several sites in one job.
 const InstallPlugins = "plugins.install"
 
-// maxPluginChoices bounds the plugins of one "plugins.install".
-const maxPluginChoices = 30
+// maxPluginChoices bounds the plugins or themes of one job and the plugins of a bundle. It only
+// keeps a request within reason; what a site has installed lies far below it.
+const maxPluginChoices = 500
+
+// tooManyChoices is the answer to a request beyond maxPluginChoices.
+func tooManyChoices() error {
+	return InvalidP("errors.too_many_plugins", lang.Params{"max": maxPluginChoices})
+}
 
 // UpdateKey names one pending update of a site: kind is plugin (target: its file), theme
 // (target: its slug), translations or core.
@@ -304,6 +310,9 @@ func (a *App) PlanJob(req JobRequest, actor string, grants auth.Grants) (*JobPla
 		plan.Sensitive = true
 	case SettingsApply:
 		plan.Title = lang.Ref("jobs.title_settings", nil)
+		if req.Settings != nil && len(req.Settings.Values) == 0 && len(req.Settings.Caps) > 0 {
+			plan.Title = lang.Ref("jobs.title_modules", nil)
+		}
 	case "refresh":
 		plan.Title = lang.Ref("jobs.title_refresh", nil)
 	case PrivacyFetch:

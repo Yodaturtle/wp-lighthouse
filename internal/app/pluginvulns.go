@@ -199,7 +199,7 @@ func (a *App) SyncPluginVulns(ctx context.Context, now time.Time, limit int) boo
 
 // syncPluginVulnsDue runs the lookups of a round.
 func (a *App) syncPluginVulnsDue(now time.Time) {
-	if !a.AdvisorySettings().Plugins {
+	if !a.AdvisorySettings().Plugins || !a.VulnsEnabled() {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)

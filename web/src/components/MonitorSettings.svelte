@@ -4,7 +4,7 @@
   import { tr } from '../lib/i18n.js';
   import { onMount } from 'svelte';
   import { get, put } from '../lib/api.js';
-  import { fail, toast } from '../lib/app.svelte.js';
+  import { fail, toast, loadSession } from '../lib/app.svelte.js';
   import Combobox from './Combobox.svelte';
   import Loading from './Loading.svelte';
   import SettingRow from './SettingRow.svelte';
@@ -15,6 +15,9 @@
 
   let monitor = $state(null);
   let saved = $state(null);
+  // Whether the security check and the matching against vulnerability reports run in the instance.
+  let security = $state(null);
+  let savedSecurity = null;
   let periods = $state(false);
 
   const probeModes = [
@@ -33,6 +36,8 @@
       const s = await get('/api/settings');
       monitor = { ...s.monitor };
       saved = { ...s.monitor };
+      security = { ...s.security };
+      savedSecurity = { ...s.security };
     } catch (err) {
       fail(err);
     }
@@ -44,6 +49,11 @@
     const { enabled, interval, probe, inventory_hours, inventory_scope, security_hour, workers } = monitor;
     try {
       await put('/api/settings/monitor', { enabled, interval, probe, inventory_hours, inventory_scope, security_hour, workers });
+      if (security.security !== savedSecurity.security || security.vulnerabilities !== savedSecurity.vulnerabilities) {
+        await put('/api/settings/security', security);
+        // The menu and the overview follow the switch of the instance.
+        await loadSession();
+      }
       toast(tr('common.saved'));
       onsaved?.();
       await load();
@@ -92,11 +102,17 @@
     <fieldset class="settings-section">
       <legend>{tr('settings.section_security_check')}</legend>
       <div class="setting-list">
+        <SettingRow id="m-security" type="bool" label={tr('site_security.check_on_instance')}>
+          <label class="check"><input type="checkbox" id="m-security" bind:checked={security.security} /></label>
+        </SettingRow>
+        <SettingRow id="m-vulns" type="bool" label={tr('site_security.vulns_on_instance')}>
+          <label class="check"><input type="checkbox" id="m-vulns" disabled={!security.security} bind:checked={security.vulnerabilities} /></label>
+        </SettingRow>
         <SettingRow id="m-hour" label={tr('settings.security_hour')} hint={tr('settings.security_hour_hint')}>
-          <input class="field" id="m-hour" type="number" min="0" max="23" required bind:value={monitor.security_hour} />
+          <input class="field" id="m-hour" type="number" min="0" max="23" required disabled={!security.security} bind:value={monitor.security_hour} />
         </SettingRow>
         <SettingRow id="m-probe" label={tr('common.external_check')} hint={probeHints[monitor.probe] || ''}>
-          <Combobox id="m-probe" items={probeModes} bind:value={monitor.probe} />
+          <Combobox id="m-probe" items={probeModes} disabled={!security.security} bind:value={monitor.probe} />
         </SettingRow>
       </div>
     </fieldset>

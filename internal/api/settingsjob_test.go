@@ -74,4 +74,10 @@ func TestSettingsOfSeveralSitesAsJob(t *testing.T) {
 	if res.Dismissed != 1 || done.Failed != 0 || done.Dismissed != 1 || done.Items[0].Status != "dismissed" {
 		t.Fatalf("dismissed: %d %+v", res.Dismissed, done)
 	}
+
+	// Once the site has reported the lock, the job leaves it out with the reason.
+	h.must("POST", "/api/sites/"+idA+"/refresh", map[string]any{}, nil)
+	if status, message := h.refusal("POST", "/api/jobs", body, nil); status != 400 || !strings.Contains(message, "die Module sind auf der Seite gesperrt") {
+		t.Fatalf("locked modules planned: %d %s", status, message)
+	}
 }

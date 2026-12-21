@@ -2,8 +2,8 @@
   // The security checks of a site, their exceptions and the check from outside.
   import { tr } from '../../lib/i18n.js';
   import { untrack } from 'svelte';
-  import { post, patch } from '../../lib/api.js';
-  import { fail, toast, confirmAction } from '../../lib/app.svelte.js';
+  import { post, patch, put } from '../../lib/api.js';
+  import { fail, toast, confirmAction, isAdmin } from '../../lib/app.svelte.js';
   import { fmtAgo, PROBE_MODES, olderThan } from '../../lib/format.js';
   import Dialog from '../../components/Dialog.svelte';
   import Findings from '../../components/Findings.svelte';
@@ -19,12 +19,24 @@
 
   // Exceptions and the settings of the checks of this site, each in a dialog of its own.
   let exceptionsOpen = $state(false);
-  let probe = $state(null); // { mode } while the dialog is open
+  let probe = $state(null); // { mode, security, vulnerabilities } while the dialog is open
   const probeLabel = (mode) => PROBE_MODES.find((m) => m.value === (mode || ''))?.label || mode;
+  // Whether the check and the matching run for the site, and the level that switched them off.
+  const state = $derived(data?.security_state || { security: true, vulnerabilities: true, own: { security: true, vulnerabilities: true } });
+  const offBy = { instance: tr('site_security.off_by_instance'), group: tr('site_security.off_by_group'), site: tr('site_security.off_by_site') };
+  // The switches of the site are for system administrators; the check from outside for who manages the site.
+  const canSwitch = $derived(!site.remote_id && isAdmin());
+  const canProbe = $derived(!site.remote_id && site.level >= 3);
+  function openChecks() {
+    probe = { mode: site.probe_mode || '', security: state.own.security, vulnerabilities: state.own.vulnerabilities };
+  }
   async function saveProbe(e) {
     e.preventDefault();
     try {
-      await patch(`/api/sites/${encodeURIComponent(site.id)}`, { probe_mode: probe.mode });
+      if (canSwitch && (probe.security !== state.own.security || probe.vulnerabilities !== state.own.vulnerabilities)) {
+        await put(`/api/sites/${encodeURIComponent(site.id)}/security-switches`, { security: probe.security, vulnerabilities: probe.vulnerabilities });
+      }
+      if (canProbe) await patch(`/api/sites/${encodeURIComponent(site.id)}`, { probe_mode: probe.mode });
       toast(tr('common.saved'));
       probe = null;
       load();
@@ -57,6 +69,15 @@
 {#if protectable && part === 'protection'}
   <SiteProtection {site} rest={data?.report?.rest || null} onchanged={load} />
 {:else}
+{#if !state.security}
+  <div class="banner" id="site-security-off">
+    <span>{tr('site_security.check_off')} · {offBy[state.security_off] || ''}</span>
+    {#if canSwitch && state.security_off === 'site'}<button class="btn small" type="button" onclick={openChecks}>{tr('site_page.check_settings')}</button>{/if}
+  </div>
+{:else}
+{#if !state.vulnerabilities}
+  <div class="banner" id="site-vulns-off"><span>{tr('site_security.vulns_off')} · {offBy[state.vulnerabilities_off] || ''}</span></div>
+{/if}
 <Findings rows={findings} passed={withSite(data.security?.passed_list)} covered={withSite(data.security?.covered)} gone={withSite(data.security?.gone)} empty={data.security?.evaluated_at ? tr('common.no_check_in_selection') : tr('common.not_evaluated_yet')} onchange={load} />
 <div class="list-foot">
   <span class="muted">
@@ -64,14 +85,15 @@
   </span>
   <span class="foot-actions">
     <button class="btn small" type="button" id="site-exceptions-open" onclick={() => (exceptionsOpen = true)}>{tr('common.exceptions')}</button>
-    {#if !site.remote_id && site.level >= 3}
-      <button class="btn small" type="button" id="site-probe-open" title={tr('site_page.probe_label', { probeLabel: probeLabel(site.probe_mode) })} onclick={() => (probe = { mode: site.probe_mode || '' })}>{tr('site_page.check_settings')}</button>
+    {#if canProbe || canSwitch}
+      <button class="btn small" type="button" id="site-probe-open" title={tr('site_page.probe_label', { probeLabel: probeLabel(site.probe_mode) })} onclick={openChecks}>{tr('site_page.check_settings')}</button>
     {/if}
     {#if site.level >= 3}
       <button class="btn small quiet" type="button" id="site-security-reset" onclick={resetAssessment}>{tr('site_page.reset_assessment')}</button>
     {/if}
   </span>
 </div>
+{/if}
 {/if}
 
 {#if exceptionsOpen && site}
@@ -86,10 +108,16 @@
 {#if probe && site}
   <Dialog title={tr('site_page.check_settings_of_site', { name: site.name })} size="s" onclose={() => (probe = null)}>
     <form class="form" id="probe-form" onsubmit={saveProbe}>
-      <div class="form-row">
-        <label for="sp-probe">{tr('site_page.external_check')}</label>
-        <Combobox id="sp-probe" items={probeItems} bind:value={probe.mode} placeholder={probePlaceholder} />
-      </div>
+      {#if canSwitch}
+        <label class="check"><input type="checkbox" id="sp-security" bind:checked={probe.security} /> {tr('site_security.check_on')}</label>
+        <label class="check"><input type="checkbox" id="sp-vulns" disabled={!probe.security} bind:checked={probe.vulnerabilities} /> {tr('site_security.vulns_on')}</label>
+      {/if}
+      {#if canProbe}
+        <div class="form-row">
+          <label for="sp-probe">{tr('site_page.external_check')}</label>
+          <Combobox id="sp-probe" items={probeItems} bind:value={probe.mode} placeholder={probePlaceholder} />
+        </div>
+      {/if}
     </form>
     {#snippet footer()}
       <button class="btn" type="button" onclick={() => (probe = null)}>{tr('common.cancel')}</button>

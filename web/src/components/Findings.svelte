@@ -282,7 +282,7 @@
           <dt>{tr('findings.details')}</dt><dd>{current.detail}</dd>
         {/if}
         {#if current.method}<dt>{tr('findings.check_method')}</dt><dd>{current.method}</dd>{/if}
-        {#if current.headers?.length}{@render headerList(current.headers)}{/if}
+        {#if current.headers?.length}{@render headerList(current.headers, current.headers_checked)}{/if}
         {#if current.header_notes?.length}
           <dt>{tr('findings.connector_notes')}</dt>
           <dd id="fd-header-notes">{#each current.header_notes as n (n)}<div>{n}</div>{/each}</dd>
@@ -359,7 +359,7 @@
       {:else if current.why}
         <dt>{tr('findings.checked_risk')}</dt><dd>{current.why}</dd>
       {/if}
-      {#if current.state === 'passed' && current.headers?.length}{@render headerList(current.headers)}{/if}
+      {#if current.state === 'passed' && current.headers?.length}{@render headerList(current.headers, current.headers_checked)}{/if}
     </dl>
     {#snippet footer()}
       {#if showSite}<button class="btn" type="button" onclick={() => { const id = current.site.id; current = null; go(`sites/${id}/security`); }}>{tr('findings.to_site')}</button>{/if}
@@ -370,12 +370,13 @@
   </Dialog>
 {/if}
 
-{#snippet headerList(list)}
+{#snippet headerList(list, checked)}
+  {#if checked}<dt>{tr('findings.headers_checked')}</dt><dd id="fd-headers-checked"><code>{checked}</code></dd>{/if}
   <dt>{tr('findings.header_origin')}</dt>
   <dd>
     <div class="file-list" id="fd-headers">
       {#each list as h (h.name)}
-        <div data-header={h.name}><span class="file-path">{h.name}</span><span class="badge {HEADER_SOURCE[h.source]?.cls || ''}" data-source={h.source}>{HEADER_SOURCE[h.source]?.text || h.source}</span></div>
+        <div data-header={h.name}><span class="file-path">{h.name}</span><span class="badge {HEADER_SOURCE[h.source]?.cls || ''}" data-source={h.source}>{HEADER_SOURCE[h.source]?.text || h.source}</span>{#if h.value}<span class="header-value" title={h.value}>{h.value}</span>{/if}</div>
       {/each}
     </div>
   </dd>

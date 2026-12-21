@@ -233,6 +233,7 @@ func (s *Server) session(c *reqCtx) (any, error) {
 		"version":      s.app.Version,
 		"paused":       s.app.Paused(),
 		"language":     c.language().Code(),
+		"security":     s.app.InstanceSecurity(),
 	}, nil
 }
 

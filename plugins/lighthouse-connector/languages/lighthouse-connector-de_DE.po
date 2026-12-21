@@ -110,16 +110,16 @@ msgid "<span>Protected</span>"
 msgstr "<span>Geschützt</span>"
 
 #: includes/class-lhc-privacy.php:211
-msgid "A backup of another site, with the right “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile"
-msgstr "Eine Sicherung einer anderen Seite, mit dem Recht „Wiederherstellen“ (auf Anforderung): Ihre Archive liegen in einem temporären Ordner, bis sie über diese Seite entpackt sind; die Verbindung dieser Seite ist dort währenddessen beiseitegelegt"
+msgid "A backup of another site, with the module “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile"
+msgstr "Eine Sicherung einer anderen Seite, mit dem Modul „Wiederherstellen“ (auf Anforderung): Ihre Archive liegen in einem temporären Ordner, bis sie über diese Seite entpackt sind; die Verbindung dieser Seite ist dort währenddessen beiseitegelegt"
 
 #: includes/class-lhc-roles.php:598
 msgid "A capability name may contain lower-case letters, digits, “_” and “-” only (2 to 60)."
 msgstr "Der Name eines Rechts darf nur Kleinbuchstaben, Ziffern, „_“ und „-“ enthalten (2 bis 60)."
 
 #: includes/class-lhc-privacy.php:357
-msgid "A connection holds the right “activity”: the activity is noted."
-msgstr "Eine Verbindung hat das Recht „Aktivität“: Die Aktivität wird erfasst."
+msgid "A connection has the module “activity” switched on: the activity is noted."
+msgstr "Bei einer Verbindung ist das Modul „Aktivität“ eingeschaltet: Die Aktivität wird erfasst."
 
 #: includes/class-lhc-navigation.php:404
 msgid "A custom link needs a label."
@@ -533,16 +533,16 @@ msgid "Changeable only here"
 msgstr "Nur hier änderbar"
 
 #: includes/class-lhc-privacy.php:325
-msgid "Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the right “content”)"
-msgstr "Geänderter Text von Inhalten als Vergleich der geänderten Stellen (bleibt auf der Seite, in Lighthouse auf Abruf mit dem Recht „Inhalte“)"
+msgid "Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the module “content”)"
+msgstr "Geänderter Text von Inhalten als Vergleich der geänderten Stellen (bleibt auf der Seite, in Lighthouse auf Abruf mit dem Modul „Inhalte“)"
 
 #: includes/class-lhc-privacy.php:285
 msgid "Changes made on the site itself"
 msgstr "Änderungen direkt auf der Seite"
 
 #: includes/class-lhc-admin.php:1422
-msgid "Changes to the permissions"
-msgstr "Änderung der Rechte"
+msgid "Changes to the modules"
+msgstr "Änderung der Module"
 
 #: includes/class-lhc-admin.php:1793 includes/class-lhc-headers.php:818 includes/class-lhc-headers.php:821
 msgid "Check again"
@@ -602,8 +602,8 @@ msgid "Connected Lighthouse instances (the notes, for diagnosis)"
 msgstr "Verbundene Lighthouse-Instanzen (die Vermerke, zur Diagnose)"
 
 #: includes/class-lhc-privacy.php:354
-msgid "Connected Lighthouse instances with the right “activity”"
-msgstr "Verbundene Lighthouse-Instanzen mit dem Recht „Aktivität“"
+msgid "Connected Lighthouse instances with the module “activity”"
+msgstr "Verbundene Lighthouse-Instanzen mit dem Modul „Aktivität“"
 
 #: includes/class-lhc-admin.php:1356
 msgid "Connected since"
@@ -974,8 +974,8 @@ msgid "Files"
 msgstr "Dateien"
 
 #: includes/class-lhc-privacy.php:209
-msgid "Files of the WordPress folder, with the right “files” (on request)"
-msgstr "Dateien des WordPress-Ordners, mit dem Recht „Dateien“ (auf Anforderung)"
+msgid "Files of the WordPress folder, with the module “files” (on request)"
+msgstr "Dateien des WordPress-Ordners, mit dem Modul „Dateien“ (auf Anforderung)"
 
 #: includes/class-lhc-restore.php:388
 #, php-format
@@ -1603,8 +1603,8 @@ msgid "No connected Lighthouse instance offers this package."
 msgstr "Keine verbundene Lighthouse-Instanz bietet dieses Paket an."
 
 #: includes/class-lhc-privacy.php:358
-msgid "No connection holds the right “activity”: nothing is noted."
-msgstr "Keine Verbindung hat das Recht „Aktivität“: Es wird nichts erfasst."
+msgid "No connection has the module “activity” switched on: nothing is noted."
+msgstr "Bei keiner Verbindung ist das Modul „Aktivität“ eingeschaltet: Es wird nichts erfasst."
 
 #: includes/class-lhc-features.php:91
 msgid "No e-mail to the administrator about new users"
@@ -1647,8 +1647,8 @@ msgid "No new comments or pingbacks, existing ones are hidden, the comment area 
 msgstr "Keine neuen Kommentare oder Pingbacks, vorhandene werden ausgeblendet, der Kommentarbereich verschwindet aus dem Backend."
 
 #: includes/class-lhc-commands.php:379 includes/class-lhc-commands.php:438
-msgid "No permissions were given."
-msgstr "Es wurden keine Rechte übergeben."
+msgid "No modules were given."
+msgstr "Es wurden keine Module übergeben."
 
 #: includes/class-lhc-recovery.php:156
 msgid "No recovery key is stored on this site."
@@ -2015,8 +2015,8 @@ msgid "Pairing package of Lighthouse"
 msgstr "Kopplungspaket von Lighthouse"
 
 #: includes/class-lhc-admin.php:178
-msgid "Pairing, permissions and switches can then only be changed from this instance."
-msgstr "Kopplung, Rechte und Schalter lassen sich dann nur noch aus dieser Instanz ändern."
+msgid "Pairing, modules and switches can then only be changed from this instance."
+msgstr "Kopplung, Module und Schalter lassen sich dann nur noch aus dieser Instanz ändern."
 
 #: includes/class-lhc-privacy-report.php:105
 msgid "Payment service"
@@ -2043,40 +2043,40 @@ msgid "People who sign in to the site or change it: users, authors, administrato
 msgstr "Personen, die sich an der Seite anmelden oder sie ändern: Benutzer, Autoren, Administratoren"
 
 #: includes/class-lhc-embed.php:316
-msgid "Permission “Backend sign-in” missing"
-msgstr "Recht „Backend-Anmeldung“ fehlt"
+msgid "Module “Backend sign-in” switched off"
+msgstr "Modul „Backend-Anmeldung“ ausgeschaltet"
 
 #: includes/class-lhc-embed.php:313
-msgid "Permission “Embed backend” missing"
-msgstr "Recht „Backend einbetten“ fehlt"
+msgid "Module “Embed backend” switched off"
+msgstr "Modul „Backend einbetten“ ausgeschaltet"
 
 #: includes/class-lhc-admin.php:603
-msgid "Permissions changed locally"
-msgstr "Rechte lokal geändert"
+msgid "Modules changed locally"
+msgstr "Module lokal geändert"
 
 #: includes/class-lhc-commands.php:401
 #, php-format
-msgid "Permissions changed: %s"
-msgstr "Rechte geändert: %s"
+msgid "Modules changed: %s"
+msgstr "Module geändert: %s"
 
 #: includes/class-lhc-commands.php:458
 #, php-format
-msgid "Permissions of “%s” set."
-msgstr "Rechte von „%s“ festgelegt."
+msgid "Modules of “%s” set."
+msgstr "Module von „%s“ festgelegt."
 
 #: includes/class-lhc-commands.php:452
 #, php-format
-msgid "Permissions set by the primary instance: %s"
-msgstr "Rechte von der Hauptinstanz festgelegt: %s"
+msgid "Modules set by the primary instance: %s"
+msgstr "Module von der Hauptinstanz festgelegt: %s"
 
 #: includes/class-lhc-commands.php:452
 #, php-format
-msgid "Permissions set by the primary instance: %s (locked)"
-msgstr "Rechte von der Hauptinstanz festgelegt: %s (gesperrt)"
+msgid "Modules set by the primary instance: %s (locked)"
+msgstr "Module von der Hauptinstanz festgelegt: %s (gesperrt)"
 
 #: includes/class-lhc-commands.php:401
-msgid "Permissions unchanged."
-msgstr "Rechte unverändert."
+msgid "Modules unchanged."
+msgstr "Module unverändert."
 
 #: includes/class-lhc-harden.php:56
 msgid "Places a blocking .htaccess there. Works with Apache and LiteSpeed; with Nginx the rule belongs in the server configuration."
@@ -2867,12 +2867,12 @@ msgid "The block in the .htaccess had no effect and was taken out again."
 msgstr "Der Block in der .htaccess wirkte nicht und wurde wieder entfernt."
 
 #: includes/class-lhc-commands.php:376
-msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
-msgstr "Die Fähigkeiten dieser Instanz sind auf der Seite festgelegt und lassen sich von hier nicht ändern."
+msgid "The modules of this instance are fixed on the site and cannot be changed from here."
+msgstr "Die Module dieser Instanz sind auf der Seite festgelegt und lassen sich von hier nicht ändern."
 
 #: includes/class-lhc-privacy.php:310
-msgid "The changes; the login of the account only to an instance with the right “Users”; reported e-mails only to the primary instance"
-msgstr "Die Änderungen; der Anmeldename des Kontos nur an eine Instanz mit dem Recht „Benutzer“; gemeldete E-Mails nur an die Hauptinstanz"
+msgid "The changes; the login of the account only to an instance with the module “Users”; reported e-mails only to the primary instance"
+msgstr "Die Änderungen; der Anmeldename des Kontos nur an eine Instanz mit dem Modul „Benutzer“; gemeldete E-Mails nur an die Hauptinstanz"
 
 #: includes/class-lhc-privacy.php:466
 #, php-format
@@ -2990,8 +2990,8 @@ msgid "The email with the link is on its way."
 msgstr "Die E-Mail mit dem Link ist unterwegs."
 
 #: includes/class-lhc-privacy.php:355
-msgid "The entries, except the comparisons of texts; these only on request to an instance that also holds the right “content”"
-msgstr "Die Einträge ohne die Textvergleiche; diese nur auf Abruf an eine Instanz, die auch das Recht „Inhalte“ hat"
+msgid "The entries, except the comparisons of texts; these only on request to an instance that also has the module “content”"
+msgstr "Die Einträge ohne die Textvergleiche; diese nur auf Abruf an eine Instanz, die auch das Modul „Inhalte“ hat"
 
 #: includes/class-lhc-manage.php:587
 msgid "The entry could not be restored."
@@ -3299,8 +3299,8 @@ msgid "The period is set to “for good”; the oldest entries go when the limit
 msgstr "Die Frist steht auf „Dauerhaft“; die ältesten Einträge entfallen, wenn die Höchstzahl erreicht ist."
 
 #: includes/class-lhc-commands.php:376
-msgid "The permissions are locked on the site and can only be changed there."
-msgstr "Die Rechte sind auf der Seite gesperrt und lassen sich nur dort ändern."
+msgid "The modules are locked on the site and can only be changed there."
+msgstr "Die Module sind auf der Seite gesperrt und lassen sich nur dort ändern."
 
 #: includes/class-lhc-privacy.php:475
 msgid "The person themselves"
@@ -3647,8 +3647,8 @@ msgid "The web server does not read .htaccess files."
 msgstr "Der Webserver liest keine .htaccess-Dateien."
 
 #: includes/class-lhc-privacy.php:210
-msgid "The whole database and all files as a backup, with the right “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
-msgstr "Die ganze Datenbank und alle Dateien als Sicherung, mit dem Recht „Sichern“ (auf Anforderung); jeweils ein Teilstück liegt in einem temporären Ordner, bis Lighthouse es abgeholt hat"
+msgid "The whole database and all files as a backup, with the module “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
+msgstr "Die ganze Datenbank und alle Dateien als Sicherung, mit dem Modul „Sichern“ (auf Anforderung); jeweils ein Teilstück liegt in einem temporären Ordner, bis Lighthouse es abgeholt hat"
 
 #: includes/class-lhc-staging.php:941
 msgid "The wp-config.php of the copy could not be written."
@@ -4109,8 +4109,8 @@ msgid "What the connector stored, as part of backups of the site"
 msgstr "Was der Connector gespeichert hat, als Teil der Sicherungen der Seite"
 
 #: includes/class-lhc-admin.php:1407
-msgid "What this instance may do on the site"
-msgstr "Was diese Instanz auf der Seite darf"
+msgid "Modules of this instance"
+msgstr "Module dieser Instanz"
 
 #: includes/class-lhc-privacy.php:425
 msgid "What was entered for a user in a command about them, such as login name, name and e-mail address"
@@ -4149,8 +4149,8 @@ msgid "Without a selection all accounts appear; the user list of the site always
 msgstr "Ohne Auswahl erscheinen alle Konten; die Benutzerliste der Seite zeigt immer alle."
 
 #: includes/class-lhc-admin.php:1423
-msgid "Without the tick, the instance itself sets what it may do on this site."
-msgstr "Ohne Haken legt die Instanz selbst fest, was sie auf dieser Seite darf."
+msgid "Without the tick, the instance itself sets its modules on this site."
+msgstr "Ohne Haken legt die Instanz ihre Module auf dieser Seite selbst fest."
 
 #: includes/class-lhc-core-settings.php:173
 msgid "WordPress address (URL)"

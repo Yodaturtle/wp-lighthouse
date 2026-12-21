@@ -8,6 +8,7 @@ import (
 
 	"lighthouse/internal/app"
 	"lighthouse/internal/auth"
+	"lighthouse/internal/lang"
 	"lighthouse/internal/protocol"
 	"lighthouse/internal/store"
 )
@@ -18,10 +19,12 @@ type siteView struct {
 	CanLogin bool `json:"can_login"`
 	// BackupStale: a backup plugin is known on the site, and its newest backup is older than allowed or missing.
 	BackupStale bool `json:"backup_stale"`
+	// SecurityActive: whether the security check runs for the site.
+	SecurityActive bool `json:"security_active"`
 }
 
 func (s *Server) viewSite(c *reqCtx, site store.Site) siteView {
-	v := siteView{Site: site, Level: c.grants.On(site), CanLogin: c.grants.CanLogin(site.GroupID) && app.SiteHasCap(site, protocol.CapLogin)}
+	v := siteView{Site: site, Level: c.grants.On(site), CanLogin: c.grants.CanLogin(site.GroupID) && app.SiteHasCap(site, protocol.CapLogin), SecurityActive: s.app.SecurityOn(site)}
 	if site.RemoteID != 0 {
 		// On a site of a coupled instance the local rights and the scope of the coupling access both apply.
 		v.Level, v.CanLogin = min(v.Level, site.RemoteLevel), v.CanLogin && site.RemoteLogin
@@ -142,6 +145,7 @@ func (s *Server) siteGet(c *reqCtx) (any, error) {
 		"site": s.viewSite(c, site), "fingerprint": s.app.SiteFingerprint(site),
 		"plugins": plugins, "themes": themes, "report": report, "log": log,
 		"security": security, "repository": s.repoEntriesFor(plugins, themes),
+		"security_state": s.app.SecurityStateOf(site),
 	}
 	if c.remote {
 		out["finding_history"] = gone
@@ -273,6 +277,9 @@ func (s *Server) siteBulk(c *reqCtx) (any, error) {
 		SiteIDs []string `json:"site_ids"`
 		GroupID int64    `json:"group_id"`
 		Channel string   `json:"channel"`
+		// Security and Vulns: "on", "off" or "" (unchanged).
+		Security string `json:"security"`
+		Vulns    string `json:"vulnerabilities"`
 	}
 	if err := c.bind(&in); err != nil {
 		return nil, err
@@ -280,12 +287,16 @@ func (s *Server) siteBulk(c *reqCtx) (any, error) {
 	if in.Channel != "" && in.Channel != "test" && in.Channel != "stable" {
 		return nil, app.Invalid("errors.channel_invalid")
 	}
+	switchValue := func(v string) bool { return v == "" || v == "on" || v == "off" }
+	if !switchValue(in.Security) || !switchValue(in.Vulns) {
+		return nil, app.Invalid("errors.request_invalid")
+	}
 	if in.GroupID != 0 {
 		if _, err := s.app.Store.Group(in.GroupID); err != nil || c.grants.Hidden.Groups[in.GroupID] {
 			return nil, app.Invalid("errors.group_missing")
 		}
 	}
-	if in.GroupID == 0 && in.Channel == "" {
+	if in.GroupID == 0 && in.Channel == "" && in.Security == "" && in.Vulns == "" {
 		return nil, app.Invalid("errors.nothing_to_change")
 	}
 	changed, channelChanged := 0, false
@@ -301,6 +312,24 @@ func (s *Server) siteBulk(c *reqCtx) (any, error) {
 		if in.Channel != "" {
 			channel = in.Channel
 		}
+		switches := app.SecuritySwitches{Security: site.SecurityOn, Vulns: site.VulnsOn}
+		if in.Security != "" {
+			switches.Security = in.Security == "on"
+		}
+		if in.Vulns != "" {
+			switches.Vulns = in.Vulns == "on"
+		}
+		switchesChanged := switches.Security != site.SecurityOn || switches.Vulns != site.VulnsOn
+		if group == site.GroupID && channel == site.Channel && !switchesChanged {
+			continue
+		}
+		changed++
+		if switchesChanged {
+			if err := s.app.SetSiteSecurity(site, switches); err != nil {
+				return nil, err
+			}
+			s.app.Store.Audit(c.actor(), c.ip, "site.security", site.Name, securitySwitchesNote(switches))
+		}
 		if group == site.GroupID && channel == site.Channel {
 			continue
 		}
@@ -308,13 +337,46 @@ func (s *Server) siteBulk(c *reqCtx) (any, error) {
 			return nil, err
 		}
 		channelChanged = channelChanged || channel != site.Channel
-		changed++
+		if group != site.GroupID {
+			// The switches of the new group apply now.
+			defer s.app.RecomputeSecurity(site.ID, true)
+		}
 		s.app.Store.Audit(c.actor(), c.ip, "site.update", site.Name, "@auditlog.site_update")
 	}
 	if channelChanged {
 		s.app.RecomputeRepoUpdates()
 	}
 	return map[string]any{"changed": changed}, nil
+}
+
+// securitySwitchesNote describes the switches of the security check for the log.
+func securitySwitchesNote(in app.SecuritySwitches) string {
+	word := func(on bool) string {
+		if on {
+			return "@auditlog.on"
+		}
+		return "@auditlog.off"
+	}
+	return lang.Ref("auditlog.security_switches", lang.Params{"security": word(in.Security), "vulns": word(in.Vulns)})
+}
+
+// siteSecurity stores whether the security check and the matching against vulnerability
+// reports run for a site.
+func (s *Server) siteSecurity(c *reqCtx) (any, error) {
+	site, err := s.loadOwnSite(c, auth.LevelManage)
+	if err != nil {
+		return nil, err
+	}
+	in := app.SecuritySwitches{Security: site.SecurityOn, Vulns: site.VulnsOn}
+	if err := c.bind(&in); err != nil {
+		return nil, err
+	}
+	if err := s.app.SetSiteSecurity(site, in); err != nil {
+		return nil, err
+	}
+	s.app.Store.Audit(c.actor(), c.ip, "site.security", site.Name, securitySwitchesNote(in))
+	fresh, _ := s.app.Store.Site(site.ID)
+	return s.app.SecurityStateOf(fresh), nil
 }
 
 func (s *Server) siteProtect(c *reqCtx) (any, error) {

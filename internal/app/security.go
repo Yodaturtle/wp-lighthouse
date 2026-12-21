@@ -154,10 +154,11 @@ type Finding struct {
 	// For the finding about security headers: where every header comes from, what the connector
 	// noted when it set them, why Lighthouse cannot set them (empty when it can), and the lines
 	// for the configuration of the web server.
-	Headers     []HeaderState   `json:"headers,omitempty"`
-	HeaderNotes []string        `json:"header_notes,omitempty"`
-	Blocked     string          `json:"blocked,omitempty"`
-	Provider    *ProviderConfig `json:"provider_config,omitempty"`
+	Headers        []HeaderState   `json:"headers,omitempty"`
+	HeadersChecked string          `json:"headers_checked,omitempty"`
+	HeaderNotes    []string        `json:"header_notes,omitempty"`
+	Blocked        string          `json:"blocked,omitempty"`
+	Provider       *ProviderConfig `json:"provider_config,omitempty"`
 }
 
 // SourceAdvisory marks a finding that stems from an advisory of the CERT-Bund.
@@ -435,7 +436,8 @@ type PassedCheck struct {
 	// Why says what the check protects against, so the list shows what is looked at.
 	Why string `json:"why,omitempty"`
 	// Headers: where every security header comes from (the check of the headers only).
-	Headers []HeaderState `json:"headers,omitempty"`
+	Headers        []HeaderState `json:"headers,omitempty"`
+	HeadersChecked string        `json:"headers_checked,omitempty"`
 }
 
 var securityIndex = func() map[string]int {
@@ -509,6 +511,10 @@ type ProbeResult struct {
 	MissingHeaders []string `json:"missing_headers"`
 	// HTTPS: the site was looked at over HTTPS, so HSTS was checked.
 	HTTPS bool `json:"https"`
+	// Checked is the address whose answer the headers were read from, after redirects;
+	// HeaderValues are the security headers as they arrived there.
+	Checked      string            `json:"checked,omitempty"`
+	HeaderValues map[string]string `json:"header_values,omitempty"`
 }
 
 // phpSupportEnds lists the end of security support per PHP branch.

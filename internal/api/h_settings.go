@@ -21,6 +21,7 @@ func (s *Server) settingsGet(c *reqCtx) (any, error) {
 		"retention":       s.app.Retention(),
 		"mail":            s.mailView(),
 		"advisories":      map[string]any{"settings": s.app.AdvisorySettings(), "state": s.app.AdvisoryState()},
+		"security":        s.app.InstanceSecurity(),
 		"monitor":         map[string]any{"enabled": s.app.MonitorEnabled(), "interval": int(s.app.MonitorInterval().Minutes()), "probe": s.app.SecurityProbeMode(), "inventory_hours": s.app.InventoryHours(), "inventory_scope": s.app.InventoryScope(), "workers": s.app.JobWorkers(), "security_hour": s.app.SecurityHour(), "backup_days": s.app.BackupMaxAge(), "backup_encrypt": s.app.BackupEncryptNew()},
 		"server_time":     time.Now().Format("15:04"),
 		"timezone":        time.Now().Location().String(),
@@ -105,4 +106,18 @@ func (s *Server) settingsRekey(c *reqCtx) (any, error) {
 		return nil, err
 	}
 	return map[string]any{"results": results, "fingerprint": keys.Fingerprint(s.app.Keys.PublicKey())}, nil
+}
+
+// settingsSecurity stores whether the security check and the matching against vulnerability
+// reports run in this instance.
+func (s *Server) settingsSecurity(c *reqCtx) (any, error) {
+	in := s.app.InstanceSecurity()
+	if err := c.bind(&in); err != nil {
+		return nil, err
+	}
+	if err := s.app.SetInstanceSecurity(in); err != nil {
+		return nil, err
+	}
+	s.app.Store.Audit(c.actor(), c.ip, "settings.security", "", securitySwitchesNote(in))
+	return s.app.InstanceSecurity(), nil
 }

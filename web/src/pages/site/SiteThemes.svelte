@@ -1,7 +1,7 @@
 <script>
   // The themes of a site.
   import { tr } from '../../lib/i18n.js';
-  import { toast, confirmAction } from '../../lib/app.svelte.js';
+  import { toast, confirmAction, manyCheck } from '../../lib/app.svelte.js';
   import { SOURCE_LABELS, noZero, olderThan } from '../../lib/format.js';
   import DataTable from '../../components/DataTable.svelte';
   import ThemePicker from '../../components/ThemePicker.svelte';
@@ -56,7 +56,7 @@
   }
   async function deletePicked() {
     const rows = pickedInactive;
-    if (!(await confirmAction({ title: tr('site_page.delete_themes'), message: tr('site_page.delete_themes_question', { n: rows.length, names: rows.map((t) => t.name).join(', '), site: site.name }), action: tr('common.delete'), danger: true }))) return;
+    if (!(await confirmAction({ title: tr('site_page.delete_themes'), message: tr('site_page.delete_themes_question', { n: rows.length, names: rows.map((t) => t.name).join(', '), site: site.name }), action: tr('common.delete'), danger: true, check: manyCheck(rows.length) }))) return;
     if (await job({ action: 'theme.delete', site_ids: [site.id], themes: rows.map((t) => t.slug) })) pickedThemes = [];
   }
 </script>

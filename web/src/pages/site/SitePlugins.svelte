@@ -1,7 +1,7 @@
 <script>
   // The plugins of a site.
   import { tr } from '../../lib/i18n.js';
-  import { go, toast, confirmAction } from '../../lib/app.svelte.js';
+  import { go, toast, confirmAction, manyCheck } from '../../lib/app.svelte.js';
   import { SOURCE_LABELS, noZero, olderThan } from '../../lib/format.js';
   import { backend, restoreUpdate, startJob } from '../../lib/actions.js';
   import IgnoreUpdateDialog from '../../components/IgnoreUpdateDialog.svelte';
@@ -86,7 +86,7 @@
   {#if canManage}
     <button class="btn" type="button" id="sp-plugins-activate" disabled={!pickedInactive.length} onclick={() => pluginJobs('plugin.activate', pickedInactive)}>{noZero(tr('site_page.activate_n', { n: pickedInactive.length }))}</button>
     <button class="btn" type="button" id="sp-plugins-deactivate" disabled={!pickedActive.length} onclick={() => pluginJobs('plugin.deactivate', pickedActive)}>{noZero(tr('site_page.deactivate_n', { n: pickedActive.length }))}</button>
-    <button class="btn danger" type="button" id="sp-plugins-delete" disabled={!pickedOwn.length} onclick={() => pluginJobs('plugin.delete', pickedOwn, { title: tr('site_page.delete_plugins'), message: tr('site_page.delete_plugins_question', { n: pickedOwn.length, names: pickedOwn.map((p) => p.name).join(', '), site: site.name }), action: tr('common.delete'), danger: true })}>{noZero(tr('site_page.delete_n', { n: pickedOwn.length }))}</button>
+    <button class="btn danger" type="button" id="sp-plugins-delete" disabled={!pickedOwn.length} onclick={() => pluginJobs('plugin.delete', pickedOwn, { title: tr('site_page.delete_plugins'), message: tr('site_page.delete_plugins_question', { n: pickedOwn.length, names: pickedOwn.map((p) => p.name).join(', '), site: site.name }), action: tr('common.delete'), danger: true, check: manyCheck(pickedOwn.length) })}>{noZero(tr('site_page.delete_n', { n: pickedOwn.length }))}</button>
   {/if}
 {/snippet}
 <DataTable rows={data.plugins} {find} columns={pluginColumns} menu={(r) => pluginMenu(r, true, canManage && successorOf(r) ? () => (replacing = r) : null, moreOf(r))} rowKey={(r) => r.file} sortKey="name" searchPlaceholder={tr('common.search_plugin')} empty={tr('site_page.no_inventory')} bind:selected={pickedPlugins} selectable={() => canManage || canUpdate} selection={canManage || canUpdate ? pluginSelection : null} selectionId="sp-plugins-bar">

@@ -206,9 +206,9 @@ class LHC_Privacy {
 					$field( __( 'Content (on request)', 'lighthouse-connector' ), 'free_text' ),
 					$field( __( 'Media (on request)', 'lighthouse-connector' ) ),
 					$field( __( 'Folders of plugins and themes as an archive (on request)', 'lighthouse-connector' ) ),
-					$field( __( 'Files of the WordPress folder, with the right “files” (on request)', 'lighthouse-connector' ), 'free_text' ),
-					$field( __( 'The whole database and all files as a backup, with the right “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it', 'lighthouse-connector' ), 'free_text' ),
-					$field( __( 'A backup of another site, with the right “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile', 'lighthouse-connector' ), 'free_text' ),
+					$field( __( 'Files of the WordPress folder, with the module “files” (on request)', 'lighthouse-connector' ), 'free_text' ),
+					$field( __( 'The whole database and all files as a backup, with the module “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it', 'lighthouse-connector' ), 'free_text' ),
+					$field( __( 'A backup of another site, with the module “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile', 'lighthouse-connector' ), 'free_text' ),
 					$field( __( 'Settings (on request)', 'lighthouse-connector' ) ),
 				),
 				'purpose'   => __( 'Managing, updating and assessing the site from Lighthouse.', 'lighthouse-connector' ),
@@ -307,7 +307,7 @@ class LHC_Privacy {
 					? $term( 'none', __( 'The period is set to “for good”; the oldest entries go when the limit is reached.', 'lighthouse-connector' ) . ' ' . $uninstall )
 					: $term( 'automatic', $uninstall ),
 				'access'    => array( $admins ),
-				'transfer'  => $to( __( 'The changes; the login of the account only to an instance with the right “Users”; reported e-mails only to the primary instance', 'lighthouse-connector' ), __( 'Notifications in Lighthouse.', 'lighthouse-connector' ) ),
+				'transfer'  => $to( __( 'The changes; the login of the account only to an instance with the module “Users”; reported e-mails only to the primary instance', 'lighthouse-connector' ), __( 'Notifications in Lighthouse.', 'lighthouse-connector' ) ),
 			),
 			array(
 				'id'        => 'activity',
@@ -322,7 +322,7 @@ class LHC_Privacy {
 					$field( __( 'Login of the account that acted; for sessions opened from Lighthouse also the name of the person there', 'lighthouse-connector' ), 'identifier' ),
 					$field( __( 'Sign-ins and sign-outs; failed sign-ins of existing accounts, counted per quarter of an hour; no IP addresses', 'lighthouse-connector' ), 'identifier' ),
 					$field( __( 'Title, type and changed fields of content, terms and menus; old and new title, status, address and author', 'lighthouse-connector' ) ),
-					$field( __( 'Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the right “content”)', 'lighthouse-connector' ), 'free_text' ),
+					$field( __( 'Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the module “content”)', 'lighthouse-connector' ), 'free_text' ),
 					$field( __( 'File name, type and size of uploaded media (not the file)', 'lighthouse-connector' ) ),
 					$field( __( 'Moderation of comments without text and name of the author', 'lighthouse-connector' ) ),
 					$field( __( 'Accounts created, changed or deleted, with old and new e-mail address and name; changes of roles and passwords (not the password)', 'lighthouse-connector' ), 'identifier' ),
@@ -351,11 +351,11 @@ class LHC_Privacy {
 				'deletion'  => 0 === $activity
 					? $term( 'none', __( 'The period is set to “for good”; the oldest entries go when the limit is reached.', 'lighthouse-connector' ) . ' ' . $uninstall )
 					: $term( 'automatic', $uninstall ),
-				'access'    => array( __( 'Connected Lighthouse instances with the right “activity”', 'lighthouse-connector' ) ),
-				'transfer'  => $to( __( 'The entries, except the comparisons of texts; these only on request to an instance that also holds the right “content”', 'lighthouse-connector' ), __( 'Activity log and notifications in Lighthouse.', 'lighthouse-connector' ) ),
+				'access'    => array( __( 'Connected Lighthouse instances with the module “activity”', 'lighthouse-connector' ) ),
+				'transfer'  => $to( __( 'The entries, except the comparisons of texts; these only on request to an instance that also has the module “content”', 'lighthouse-connector' ), __( 'Activity log and notifications in Lighthouse.', 'lighthouse-connector' ) ),
 				'note'      => LHC_Activity::enabled()
-					? __( 'A connection holds the right “activity”: the activity is noted.', 'lighthouse-connector' )
-					: __( 'No connection holds the right “activity”: nothing is noted.', 'lighthouse-connector' ),
+					? __( 'A connection has the module “activity” switched on: the activity is noted.', 'lighthouse-connector' )
+					: __( 'No connection has the module “activity” switched on: nothing is noted.', 'lighthouse-connector' ),
 			),
 			array(
 				'id'        => 'last_login',

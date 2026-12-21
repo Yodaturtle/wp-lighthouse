@@ -69,6 +69,20 @@ func (a *App) RecomputeSecurity(siteID string, quiet ...bool) {
 		return
 	}
 	state := a.Store.SiteSecurity(siteID)
+	if !a.SecurityOn(site) {
+		// Switched off: nothing is listed and nothing reported. The decisions stay, so the check
+		// takes them up again when it is switched on.
+		if state.Findings != "[]" || site.SecurityFindings != -1 {
+			scanAt := int64(0)
+			if rep.Scan != nil {
+				scanAt = rep.Scan.At
+			}
+			a.Store.SaveFindings(siteID, "[]", "[]", "[]", -1, 0, scanAt)
+			a.shareSecurity(site)
+		}
+		return
+	}
+	vulns := a.VulnsOn(site)
 	in := secInput{site: site, rep: rep, now: a.Clock(), except: a.Store.ScanExceptionsFor(siteID), backupDays: a.BackupMaxAge(), advisoryWindow: a.advisoryWindow()}
 	// What other instances of the site noted applies here too, unless this instance set it aside.
 	ignores := a.Store.ForeignIgnores(siteID)
@@ -96,11 +110,15 @@ func (a *App) RecomputeSecurity(siteID string, quiet ...bool) {
 	findings, passed := evaluateSecurity(in)
 	// Advisories that name the versions installed here: the ones that hit become findings,
 	// the ones the installed versions already fix are kept for display.
+	var hits []Finding
+	var covered []AdvisoryMatch
 	advisories := a.cachedAdvisories()
-	hits, covered := matchAdvisories(site, rep, in.plugins, advisories, in.now, in.advisoryWindow)
+	if vulns {
+		hits, covered = matchAdvisories(site, rep, in.plugins, advisories, in.now, in.advisoryWindow)
+	}
 	findings = append(findings, hits...)
 	// The same for the vulnerabilities looked up per plugin; what an advisory reported is not listed twice.
-	if vulns := a.cachedPluginVulns(); len(vulns) > 0 {
+	if vulns := a.cachedPluginVulns(); len(vulns) > 0 && a.VulnsOn(site) {
 		reported := map[string]bool{}
 		for _, h := range hits {
 			for _, adv := range advisories {
@@ -122,7 +140,18 @@ func (a *App) RecomputeSecurity(siteID string, quiet ...bool) {
 	for _, f := range findings {
 		keys = append(keys, f.Key)
 	}
-	if err := a.Store.SyncFindingStates(siteID, keys); err != nil {
+	// Without the matching, the findings from vulnerability reports are not gone, only not looked
+	// at: their decisions stay and they do not enter the history as dealt with.
+	kept := keys
+	if !vulns {
+		kept = append([]string{}, keys...)
+		for key := range before {
+			if strings.HasPrefix(key, advisoryPrefix) {
+				kept = append(kept, key)
+			}
+		}
+	}
+	if err := a.Store.SyncFindingStates(siteID, kept); err != nil {
 		return
 	}
 	states, _ := a.Store.FindingStates(siteID)
@@ -197,6 +226,9 @@ func (a *App) RecomputeSecurity(siteID string, quiet ...bool) {
 		pc := PassedCheck{Key: key, Title: title, Why: why}
 		if key == "headers" {
 			pc.Headers = headerStates(in.probe, rep.Headers)
+			if in.probe != nil {
+				pc.HeadersChecked = in.probe.Checked
+			}
 		}
 		passedList = append(passedList, pc)
 	}
@@ -215,7 +247,7 @@ func (a *App) RecomputeSecurity(siteID string, quiet ...bool) {
 	}
 	// What the last evaluation listed and this one does not goes into the history.
 	nowKeys, nowPassed := map[string]bool{}, map[string]bool{}
-	for _, k := range keys {
+	for _, k := range kept {
 		nowKeys[k] = true
 	}
 	for _, k := range passed {

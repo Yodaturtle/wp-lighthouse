@@ -27,15 +27,19 @@ type SiteGroup struct {
 	AutoWeekday int    `json:"auto_weekday"` // -1 = every day, 0 = Sunday … 6 = Saturday
 	AutoHour    int    `json:"auto_hour"`
 	AutoLastRun int64  `json:"auto_last_run"`
+	// SecurityOn and VulnsOn: whether the security check and the matching against vulnerability
+	// reports run for the sites of the group.
+	SecurityOn bool `json:"security_on"`
+	VulnsOn    bool `json:"vulns_on"`
 }
 
 const groupCols = `g.id, g.name, (SELECT COUNT(*) FROM sites WHERE group_id=g.id), g.auto_scope, g.auto_weekday, g.auto_hour, g.auto_last_run,
- g.backup_on, g.backup_weekday, g.backup_hour, g.backup_last_run, g.backup_keep, g.notify_to, g.backup_storage`
+ g.backup_on, g.backup_weekday, g.backup_hour, g.backup_last_run, g.backup_keep, g.notify_to, g.backup_storage, g.security_on, g.vulns_on`
 
 func scanGroup(r *sql.Rows) (SiteGroup, error) {
 	var g SiteGroup
 	err := r.Scan(&g.ID, &g.Name, &g.SiteCount, &g.AutoScope, &g.AutoWeekday, &g.AutoHour, &g.AutoLastRun,
-		&g.BackupOn, &g.BackupWeekday, &g.BackupHour, &g.BackupLastRun, &g.BackupKeep, &g.NotifyTo, &g.BackupStorage)
+		&g.BackupOn, &g.BackupWeekday, &g.BackupHour, &g.BackupLastRun, &g.BackupKeep, &g.NotifyTo, &g.BackupStorage, &g.SecurityOn, &g.VulnsOn)
 	return g, err
 }
 
@@ -81,6 +85,16 @@ func (s *Store) ClaimGroupRun(id, slot int64) bool {
 	}
 	n, _ := res.RowsAffected()
 	return n == 1
+}
+
+// SetGroupSecurity stores whether the security check and the matching against vulnerability
+// reports run for the sites of a group.
+func (s *Store) SetGroupSecurity(id int64, security, vulns bool) error {
+	_, err := s.db.Exec(`UPDATE site_groups SET security_on=?, vulns_on=? WHERE id=?`, security, vulns, id)
+	if err == nil {
+		s.changed("sites")
+	}
+	return err
 }
 
 // SetGroupNotify stores the further recipients of the notifications about the sites of a group.
@@ -207,6 +221,12 @@ type Site struct {
 	// Route: how Lighthouse reaches the site: "" directly, "gw:<id>" through a gateway,
 	// "auto:<id>" directly and through the gateway when the site refuses the connection.
 	Route string `json:"route"`
+	// SecurityOn and VulnsOn: whether the security check and the matching against vulnerability
+	// reports run for this site; GroupSecurityOn and GroupVulnsOn: the same for its group.
+	SecurityOn      bool `json:"security_on"`
+	VulnsOn         bool `json:"vulns_on"`
+	GroupSecurityOn bool `json:"group_security_on"`
+	GroupVulnsOn    bool `json:"group_vulns_on"`
 }
 
 // pluginIgnored and themeIgnored tell in a query whether the update of row p or t is ignored.
@@ -225,7 +245,8 @@ const siteCols = `s.id, s.name, s.url, s.endpoint, s.group_id, g.name, s.channel
  s.http_state, s.http_status, s.http_error, s.http_ms, s.http_fails, s.http_since, s.http_checked_at, s.cert_expires_at, s.cert_warned_for,
  s.remote_id, s.remote_site_id, COALESCE((SELECT r.name FROM remote_instances r WHERE r.id=s.remote_id), ''), s.remote_level, s.remote_login,
  s.last_poll_at, s.site_mode, COALESCE((SELECT MAX(o.packages) FROM remote_instances r JOIN remote_instances o ON o.id=r.id OR (o.remote_instance_id<>'' AND o.remote_instance_id=r.remote_instance_id) WHERE r.id=s.remote_id), 0), s.probe_mode,
- s.backup_at, s.backup_by, s.backup_tools, s.site_uid, s.inventory_hours, s.route, s.probe_keyword`
+ s.backup_at, s.backup_by, s.backup_tools, s.site_uid, s.inventory_hours, s.route, s.probe_keyword,
+ s.security_on, s.vulns_on, g.security_on, g.vulns_on`
 
 func scanSite(r *sql.Rows) (Site, error) {
 	var si Site
@@ -237,7 +258,8 @@ func scanSite(r *sql.Rows) (Site, error) {
 		&si.HTTPState, &si.HTTPStatus, &si.HTTPError, &si.HTTPMillis, &si.HTTPFails, &si.HTTPSince, &si.HTTPCheckedAt, &si.CertExpiresAt, &si.CertWarnedFor,
 		&si.RemoteID, &si.RemoteSiteID, &si.RemoteName, &si.RemoteLevel, &si.RemoteLogin,
 		&si.LastPollAt, &si.SiteMode, &si.RemotePackages, &si.ProbeMode,
-		&si.BackupAt, &si.BackupBy, &si.BackupTools, &si.SiteUID, &si.InventoryHours, &si.Route, &si.ProbeKeyword)
+		&si.BackupAt, &si.BackupBy, &si.BackupTools, &si.SiteUID, &si.InventoryHours, &si.Route, &si.ProbeKeyword,
+		&si.SecurityOn, &si.VulnsOn, &si.GroupSecurityOn, &si.GroupVulnsOn)
 	si.RequestedCaps, si.Caps = []string{}, []string{}
 	json.Unmarshal([]byte(reqCaps), &si.RequestedCaps)
 	json.Unmarshal([]byte(caps), &si.Caps)
@@ -271,6 +293,16 @@ func (s *Store) CreateSite(si Site) error {
 // SetSiteProbeKeyword stores the word the public address of a site has to show.
 func (s *Store) SetSiteProbeKeyword(id, keyword string) error {
 	_, err := s.db.Exec(`UPDATE sites SET probe_keyword=? WHERE id=?`, keyword, id)
+	return err
+}
+
+// SetSiteSecurity stores whether the security check and the matching against vulnerability
+// reports run for a site.
+func (s *Store) SetSiteSecurity(id string, security, vulns bool) error {
+	_, err := s.db.Exec(`UPDATE sites SET security_on=?, vulns_on=? WHERE id=?`, security, vulns, id)
+	if err == nil {
+		s.changed("sites")
+	}
 	return err
 }
 

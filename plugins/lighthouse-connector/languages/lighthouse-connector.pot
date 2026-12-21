@@ -109,7 +109,7 @@ msgid "<span>Protected</span>"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:211
-msgid "A backup of another site, with the right “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile"
+msgid "A backup of another site, with the module “restore” (on request): its archives lie in a temporary folder until they are unpacked over this site; the connection of this site is kept aside there meanwhile"
 msgstr ""
 
 #: includes/class-lhc-roles.php:598
@@ -117,7 +117,7 @@ msgid "A capability name may contain lower-case letters, digits, “_” and “
 msgstr ""
 
 #: includes/class-lhc-privacy.php:357
-msgid "A connection holds the right “activity”: the activity is noted."
+msgid "A connection has the module “activity” switched on: the activity is noted."
 msgstr ""
 
 #: includes/class-lhc-navigation.php:404
@@ -532,7 +532,7 @@ msgid "Changeable only here"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:325
-msgid "Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the right “content”)"
+msgid "Changed text of content as a comparison of the changed passages (stays on the site, shown in Lighthouse on request with the module “content”)"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:285
@@ -540,7 +540,7 @@ msgid "Changes made on the site itself"
 msgstr ""
 
 #: includes/class-lhc-admin.php:1422
-msgid "Changes to the permissions"
+msgid "Changes to the modules"
 msgstr ""
 
 #: includes/class-lhc-admin.php:1793 includes/class-lhc-headers.php:818 includes/class-lhc-headers.php:821
@@ -601,7 +601,7 @@ msgid "Connected Lighthouse instances (the notes, for diagnosis)"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:354
-msgid "Connected Lighthouse instances with the right “activity”"
+msgid "Connected Lighthouse instances with the module “activity”"
 msgstr ""
 
 #: includes/class-lhc-admin.php:1356
@@ -973,7 +973,7 @@ msgid "Files"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:209
-msgid "Files of the WordPress folder, with the right “files” (on request)"
+msgid "Files of the WordPress folder, with the module “files” (on request)"
 msgstr ""
 
 #: includes/class-lhc-restore.php:388
@@ -1602,7 +1602,7 @@ msgid "No connected Lighthouse instance offers this package."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:358
-msgid "No connection holds the right “activity”: nothing is noted."
+msgid "No connection has the module “activity” switched on: nothing is noted."
 msgstr ""
 
 #: includes/class-lhc-features.php:91
@@ -1646,7 +1646,7 @@ msgid "No new comments or pingbacks, existing ones are hidden, the comment area 
 msgstr ""
 
 #: includes/class-lhc-commands.php:379 includes/class-lhc-commands.php:438
-msgid "No permissions were given."
+msgid "No modules were given."
 msgstr ""
 
 #: includes/class-lhc-recovery.php:156
@@ -2014,7 +2014,7 @@ msgid "Pairing package of Lighthouse"
 msgstr ""
 
 #: includes/class-lhc-admin.php:178
-msgid "Pairing, permissions and switches can then only be changed from this instance."
+msgid "Pairing, modules and switches can then only be changed from this instance."
 msgstr ""
 
 #: includes/class-lhc-privacy-report.php:105
@@ -2042,39 +2042,39 @@ msgid "People who sign in to the site or change it: users, authors, administrato
 msgstr ""
 
 #: includes/class-lhc-embed.php:316
-msgid "Permission “Backend sign-in” missing"
+msgid "Module “Backend sign-in” switched off"
 msgstr ""
 
 #: includes/class-lhc-embed.php:313
-msgid "Permission “Embed backend” missing"
+msgid "Module “Embed backend” switched off"
 msgstr ""
 
 #: includes/class-lhc-admin.php:603
-msgid "Permissions changed locally"
+msgid "Modules changed locally"
 msgstr ""
 
 #: includes/class-lhc-commands.php:401
 #, php-format
-msgid "Permissions changed: %s"
+msgid "Modules changed: %s"
 msgstr ""
 
 #: includes/class-lhc-commands.php:458
 #, php-format
-msgid "Permissions of “%s” set."
+msgid "Modules of “%s” set."
 msgstr ""
 
 #: includes/class-lhc-commands.php:452
 #, php-format
-msgid "Permissions set by the primary instance: %s"
+msgid "Modules set by the primary instance: %s"
 msgstr ""
 
 #: includes/class-lhc-commands.php:452
 #, php-format
-msgid "Permissions set by the primary instance: %s (locked)"
+msgid "Modules set by the primary instance: %s (locked)"
 msgstr ""
 
 #: includes/class-lhc-commands.php:401
-msgid "Permissions unchanged."
+msgid "Modules unchanged."
 msgstr ""
 
 #: includes/class-lhc-harden.php:56
@@ -2866,11 +2866,11 @@ msgid "The block in the .htaccess had no effect and was taken out again."
 msgstr ""
 
 #: includes/class-lhc-commands.php:376
-msgid "The capabilities of this instance are fixed on the site and cannot be changed from here."
+msgid "The modules of this instance are fixed on the site and cannot be changed from here."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:310
-msgid "The changes; the login of the account only to an instance with the right “Users”; reported e-mails only to the primary instance"
+msgid "The changes; the login of the account only to an instance with the module “Users”; reported e-mails only to the primary instance"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:466
@@ -2989,7 +2989,7 @@ msgid "The email with the link is on its way."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:355
-msgid "The entries, except the comparisons of texts; these only on request to an instance that also holds the right “content”"
+msgid "The entries, except the comparisons of texts; these only on request to an instance that also has the module “content”"
 msgstr ""
 
 #: includes/class-lhc-manage.php:587
@@ -3298,7 +3298,7 @@ msgid "The period is set to “for good”; the oldest entries go when the limit
 msgstr ""
 
 #: includes/class-lhc-commands.php:376
-msgid "The permissions are locked on the site and can only be changed there."
+msgid "The modules are locked on the site and can only be changed there."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:475
@@ -3646,7 +3646,7 @@ msgid "The web server does not read .htaccess files."
 msgstr ""
 
 #: includes/class-lhc-privacy.php:210
-msgid "The whole database and all files as a backup, with the right “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
+msgid "The whole database and all files as a backup, with the module “backup” (on request); one part at a time lies in a temporary folder until Lighthouse has fetched it"
 msgstr ""
 
 #: includes/class-lhc-staging.php:941
@@ -4108,7 +4108,7 @@ msgid "What the connector stored, as part of backups of the site"
 msgstr ""
 
 #: includes/class-lhc-admin.php:1407
-msgid "What this instance may do on the site"
+msgid "Modules of this instance"
 msgstr ""
 
 #: includes/class-lhc-privacy.php:425
@@ -4148,7 +4148,7 @@ msgid "Without a selection all accounts appear; the user list of the site always
 msgstr ""
 
 #: includes/class-lhc-admin.php:1423
-msgid "Without the tick, the instance itself sets what it may do on this site."
+msgid "Without the tick, the instance itself sets its modules on this site."
 msgstr ""
 
 #: includes/class-lhc-core-settings.php:173

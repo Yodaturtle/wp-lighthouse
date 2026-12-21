@@ -45,15 +45,15 @@
     { value: false, label: tr('common.off') },
     { value: true, label: tr('settings.backup_scheduled') }
   ];
-  const editGroup = (g) => (groupDialog = { id: g.id, name: g.name, notify_to: g.notify_to || '', scope: g.auto_scope || 'off', weekday: g.auto_weekday, hour: g.auto_hour, saved: g.auto_scope, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: g.backup_keep ?? 0, backup_storage: g.backup_storage || '' });
+  const editGroup = (g) => (groupDialog = { id: g.id, name: g.name, notify_to: g.notify_to || '', scope: g.auto_scope || 'off', weekday: g.auto_weekday, hour: g.auto_hour, saved: g.auto_scope, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: g.backup_keep ?? 0, backup_storage: g.backup_storage || '', security_on: g.security_on !== false, vulns_on: g.vulns_on !== false });
   async function saveGroup(e) {
     e.preventDefault();
     const g = groupDialog;
-    const body = { name: g.name, notify_to: g.notify_to || '', auto_scope: g.scope === 'off' ? '' : g.scope, auto_weekday: g.weekday, auto_hour: g.hour, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: Number(g.backup_keep) || 0, backup_storage: g.backup_storage || '' };
+    const body = { name: g.name, notify_to: g.notify_to || '', auto_scope: g.scope === 'off' ? '' : g.scope, auto_weekday: g.weekday, auto_hour: g.hour, backup_on: !!g.backup_on, backup_weekday: g.backup_weekday ?? -1, backup_hour: g.backup_hour ?? 2, backup_keep: Number(g.backup_keep) || 0, backup_storage: g.backup_storage || '', security_on: g.security_on !== false, vulns_on: g.vulns_on !== false };
     await save(async () => {
       if (g.id) return patch(`/api/groups/${g.id}`, body);
       const created = await post('/api/groups', { name: g.name });
-      if (body.auto_scope || body.backup_on || body.notify_to || body.backup_storage) await patch(`/api/groups/${created.id}`, body);
+      if (body.auto_scope || body.backup_on || body.notify_to || body.backup_storage || !body.security_on || !body.vulns_on) await patch(`/api/groups/${created.id}`, body);
     });
     groupDialog = null;
   }
@@ -84,14 +84,15 @@
     { key: 'name', label: tr('common.name'), strong: true },
     { key: 'site_count', label: tr('common.sites'), num: true, sort: (r) => r.site_count },
     { key: 'auto_scope', label: tr('settings.auto_updates'), text: policyText },
-    { key: 'backup_on', label: tr('settings.backups_scheduled'), text: backupText }
+    { key: 'backup_on', label: tr('settings.backups_scheduled'), text: backupText },
+    { key: 'security_on', label: tr('site_security.check'), text: (g) => (g.security_on === false ? tr('common.off') : g.vulns_on === false ? tr('site_security.without_vulns') : tr('common.on')) }
   ];
 </script>
 
 <DataTable rows={groups} columns={groupColumns} sortKey="name" search={false} empty={tr('settings.no_groups')} onrow={editGroup}>
   {#snippet tools()}
     <span class="spacer"></span>
-    <button class="btn primary" type="button" onclick={() => (groupDialog = { id: 0, name: '', notify_to: '', scope: 'off', weekday: -1, hour: 3, saved: '', backup_on: false, backup_weekday: -1, backup_hour: 2, backup_keep: 0, backup_storage: '' })}>{tr('settings.add_group')}</button>
+    <button class="btn primary" type="button" onclick={() => (groupDialog = { id: 0, name: '', notify_to: '', scope: 'off', weekday: -1, hour: 3, saved: '', backup_on: false, backup_weekday: -1, backup_hour: 2, backup_keep: 0, backup_storage: '', security_on: true, vulns_on: true })}>{tr('settings.add_group')}</button>
   {/snippet}
   {#snippet actions(row)}
     <button class="btn small" type="button" onclick={() => hideGroup(row)}>{tr('hidden.hide')}</button>
@@ -151,6 +152,11 @@
       <div class="form-row">
         <label for="gr-backup-storage">{tr('storages.place')}</label>
         <Combobox id="gr-backup-storage" items={storageItems} bind:value={groupDialog.backup_storage} />
+      </div>
+      <div class="form-row">
+        <div class="label">{tr('site_security.check')}</div>
+        <label class="check"><input type="checkbox" id="gr-security" bind:checked={groupDialog.security_on} /> {tr('site_security.check_on_group')}</label>
+        <label class="check"><input type="checkbox" id="gr-vulns" disabled={!groupDialog.security_on} bind:checked={groupDialog.vulns_on} /> {tr('site_security.vulns_on')}</label>
       </div>
     </form>
     {#snippet footer()}

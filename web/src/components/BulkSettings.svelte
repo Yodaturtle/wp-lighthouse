@@ -134,7 +134,7 @@
       })
       .filter((m) => m.fields.length);
     if (rightsSites.length < 2) return shared;
-    const section = { key: '__rights', label: tr('common.rights') };
+    const section = { key: '__rights', label: tr('common.modules') };
     const own = shared.find((p) => p.slug === CONNECTOR);
     if (own) return shared.map((p) => (p === own ? { ...p, sections: [section, ...(p.sections || [])], fields: [rightsField(), ...p.fields] } : p));
     return [{ slug: CONNECTOR, title: tr('shell.connector'), hash: '', sections: [section], fields: [rightsField()], members: [], count: tr('bulk_settings.n_sites_rights', { rightsSites: rightsSites.length }) }, ...shared];

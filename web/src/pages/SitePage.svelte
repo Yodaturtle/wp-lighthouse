@@ -167,7 +167,9 @@
   const lastBackup = $derived(data?.backups || null);
   const tiles = $derived(site ? [
     { key: 'updates', num: allUpdates, cap: tr('common.open_updates'), kind: allUpdates ? 'warn' : data.plugins.length ? 'ok' : '', href: '#/' + base + '/plugins' },
-    { key: 'security', num: site.security_findings >= 0 ? site.security_findings : '–', cap: tr('common.security_findings'), kind: highFindings ? 'error' : site.security_findings > 0 ? 'warn' : site.security_findings === 0 ? 'ok' : '', href: '#/' + base + '/security' },
+    site.security_active
+      ? { key: 'security', num: site.security_findings >= 0 ? site.security_findings : '–', cap: tr('common.security_findings'), kind: highFindings ? 'error' : site.security_findings > 0 ? 'warn' : site.security_findings === 0 ? 'ok' : '', href: '#/' + base + '/security' }
+      : { key: 'security', num: tr('common.off'), cap: tr('site_security.check'), kind: '', href: '#/' + base + '/security' },
     pull
       ? { key: 'reach', num: site.http_state === 'down' ? tr('site_page.overdue') : site.last_poll_at ? tr('common.active') : '–', cap: site.last_poll_at ? tr('site_page.poll_last_ago', { fmtAgo: fmtAgo(site.last_poll_at) }) : tr('site_page.poll'), kind: site.http_state === 'down' ? 'error' : site.last_poll_at ? 'ok' : '' }
       : { key: 'reach', num: lockedOut(site) ? tr('common.no_access_site') : site.http_state === 'down' ? tr('common.disturbed') : site.http_state === 'up' ? tr('site_page.reachable') : '–', cap: site.cert_expires_at ? tr('site_page.frontend_cert_until', { fmtDay: fmtDay(site.cert_expires_at) }) : tr('site_page.frontend'), kind: site.http_state === 'down' ? 'error' : certExpiring(site) ? 'warn' : site.http_state === 'up' ? 'ok' : '' },
@@ -219,7 +221,7 @@
     add('staging', tr('site_page.staging'), ov, tr('site_search.kw_staging'), () => reveal(base, '#site-staging'));
     if (data.recovery) add('recovery', tr('site_page.recovery_key'), ov, tr('site_search.kw_recovery'), () => reveal(base, '#recovery-line'));
     add('health', tr('site_health.title'), ov, tr('site_search.kw_health'), () => reveal(base, '#site-health'));
-    add('rights', tr('common.rights'), ov, tr('site_search.kw_rights'), () => reveal(base, '#site-rights'));
+    add('rights', tr('common.modules'), ov, tr('site_search.kw_rights'), () => reveal(base, '#site-rights'));
     add('protect', tr('site_page.connector_protection'), ov, tr('site_search.kw_protect'), () => reveal(base, '#site-protect'));
     add('connection', tr('common.connection'), ov, tr('site_search.kw_connection'), () => reveal(base, '#site-connection'));
     if (paired) add('scan', tr('site_page.scan_site'), tr('site_search.action'), '', scan);

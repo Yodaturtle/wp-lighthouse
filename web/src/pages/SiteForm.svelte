@@ -220,7 +220,7 @@
       {/if}
       {#if mode !== 'edit'}
         <fieldset class="settings-section" id="sf-caps">
-          <legend>{tr('common.rights')}</legend>
+          <legend>{tr('common.modules')}</legend>
           <div class="check-grid">
             <label class="check"><input type="checkbox" checked disabled /> {CAP_LABELS.inventory}</label>
             {#each requestable as cap (cap)}

@@ -551,7 +551,7 @@ func (a *App) announceAdvisories(fresh []store.Advisory) {
 // syncAdvisoriesDue runs the fetching when it is time: every ten minutes, and round
 // after round while the history is still being read.
 func (a *App) syncAdvisoriesDue(now time.Time) {
-	if !a.AdvisorySettings().Enabled {
+	if !a.AdvisorySettings().Enabled || !a.VulnsEnabled() {
 		return
 	}
 	last, _ := strconv.ParseInt(a.Store.Setting("advisories_run_at", "0"), 10, 64)

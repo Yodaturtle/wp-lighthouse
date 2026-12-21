@@ -85,6 +85,14 @@ func (a *App) planSettings(req JobRequest, site store.Site, actor string) ([]pla
 	if setCaps && site.RemoteID != 0 {
 		return nil, "@jobs.reason_caps_remote"
 	}
+	if setCaps {
+		var rep struct {
+			CapsLocked bool `json:"caps_locked"`
+		}
+		if json.Unmarshal([]byte(site.Report), &rep) == nil && rep.CapsLocked {
+			return nil, "@jobs.reason_caps_locked"
+		}
+	}
 	if hasValues && !SiteHasCap(site, protocol.CapSettings) {
 		return nil, "@jobs.reason_not_allowed"
 	}

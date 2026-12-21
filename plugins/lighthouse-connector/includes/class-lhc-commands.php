@@ -373,10 +373,10 @@ class LHC_Commands {
 	 */
 	private static function set_caps( array $args ) {
 		if ( LHC_State::caps_locked() ) {
-			return new WP_Error( 'lhc_locked', LHC_State::is_primary() ? __( 'The permissions are locked on the site and can only be changed there.', 'lighthouse-connector' ) : __( 'The capabilities of this instance are fixed on the site and cannot be changed from here.', 'lighthouse-connector' ) );
+			return new WP_Error( 'lhc_locked', LHC_State::is_primary() ? __( 'The modules are locked on the site and can only be changed there.', 'lighthouse-connector' ) : __( 'The modules of this instance are fixed on the site and cannot be changed from here.', 'lighthouse-connector' ) );
 		}
 		if ( ! isset( $args['capabilities'] ) || ! is_array( $args['capabilities'] ) ) {
-			return new WP_Error( 'lhc_args', __( 'No permissions were given.', 'lighthouse-connector' ) );
+			return new WP_Error( 'lhc_args', __( 'No modules were given.', 'lighthouse-connector' ) );
 		}
 		$before = LHC_State::caps();
 		LHC_State::set_caps( array_map( 'strval', $args['capabilities'] ) );
@@ -398,7 +398,7 @@ class LHC_Commands {
 		}
 		return self::with_report(
 			array(
-				'message'      => $changes ? sprintf( __( 'Permissions changed: %s', 'lighthouse-connector' ), implode( ', ', $changes ) ) : __( 'Permissions unchanged.', 'lighthouse-connector' ),
+				'message'      => $changes ? sprintf( __( 'Modules changed: %s', 'lighthouse-connector' ), implode( ', ', $changes ) ) : __( 'Modules unchanged.', 'lighthouse-connector' ),
 				'capabilities' => $after,
 			)
 		);
@@ -435,7 +435,7 @@ class LHC_Commands {
 			// What a further instance may do on the site, set by the primary one. Locked, the
 			// instance cannot change it itself.
 			if ( ! isset( $args['capabilities'] ) || ! is_array( $args['capabilities'] ) ) {
-				return new WP_Error( 'lhc_args', __( 'No permissions were given.', 'lighthouse-connector' ) );
+				return new WP_Error( 'lhc_args', __( 'No modules were given.', 'lighthouse-connector' ) );
 			}
 			$caps   = array_map( 'strval', $args['capabilities'] );
 			$locked = ! empty( $args['locked'] );
@@ -449,13 +449,13 @@ class LHC_Commands {
 					} else {
 						LHC_Tech_User::destroy_sessions();
 					}
-					LHC_State::log( 'caps', '', true, sprintf( $locked ? __( 'Permissions set by the primary instance: %s (locked)', 'lighthouse-connector' ) : __( 'Permissions set by the primary instance: %s', 'lighthouse-connector' ), implode( ', ', LHC_State::caps() ) ) );
+					LHC_State::log( 'caps', '', true, sprintf( $locked ? __( 'Modules set by the primary instance: %s (locked)', 'lighthouse-connector' ) : __( 'Modules set by the primary instance: %s', 'lighthouse-connector' ), implode( ', ', LHC_State::caps() ) ) );
 					if ( LHC_State::is_approved() ) {
 						LHC_Heartbeat::send();
 					}
 				}
 			);
-			return self::with_report( array( 'message' => sprintf( __( 'Permissions of “%s” set.', 'lighthouse-connector' ), $name ) ) );
+			return self::with_report( array( 'message' => sprintf( __( 'Modules of “%s” set.', 'lighthouse-connector' ), $name ) ) );
 		}
 		LHC_State::remove_slot( $slot );
 		return self::with_report( array( 'message' => sprintf( __( 'Connection to “%s” removed.', 'lighthouse-connector' ), $name ) ) );

@@ -76,7 +76,9 @@ func (s *Server) groupRename(c *reqCtx) (any, error) {
 		BackupKeep    int    `json:"backup_keep"`
 		BackupStorage string `json:"backup_storage"`
 		NotifyTo      string `json:"notify_to"`
-	}{group.Name, group.AutoScope, group.AutoWeekday, group.AutoHour, group.BackupOn, group.BackupWeekday, group.BackupHour, group.BackupKeep, group.BackupStorage, group.NotifyTo}
+		SecurityOn    bool   `json:"security_on"`
+		VulnsOn       bool   `json:"vulns_on"`
+	}{group.Name, group.AutoScope, group.AutoWeekday, group.AutoHour, group.BackupOn, group.BackupWeekday, group.BackupHour, group.BackupKeep, group.BackupStorage, group.NotifyTo, group.SecurityOn, group.VulnsOn}
 	if err := c.bind(&in); err != nil {
 		return nil, err
 	}
@@ -109,6 +111,13 @@ func (s *Server) groupRename(c *reqCtx) (any, error) {
 	}
 	if err := s.app.SetGroupBackupStorage(group, in.BackupStorage, c.actor(), c.ip); err != nil {
 		return nil, err
+	}
+	if in.SecurityOn != group.SecurityOn || in.VulnsOn != group.VulnsOn {
+		switches := app.SecuritySwitches{Security: in.SecurityOn, Vulns: in.VulnsOn}
+		if err := s.app.SetGroupSecurity(id, switches); err != nil {
+			return nil, err
+		}
+		s.app.Store.Audit(c.actor(), c.ip, "group.security", group.Name, securitySwitchesNote(switches))
 	}
 	return nil, nil
 }

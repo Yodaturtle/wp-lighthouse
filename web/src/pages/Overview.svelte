@@ -2,7 +2,7 @@
   import { tr } from '../lib/i18n.js';
   import { onMount } from 'svelte';
   import { get, put } from '../lib/api.js';
-  import { app, fail, go, toast } from '../lib/app.svelte.js';
+  import { app, fail, go, toast, securityEnabled } from '../lib/app.svelte.js';
   import { fmtDate, fmtSize, siteStatus } from '../lib/format.js';
   import { startJob, chooseUpdates } from '../lib/actions.js';
   import DataTable from '../components/DataTable.svelte';
@@ -77,6 +77,8 @@
     { key: 'running', label: tr('overview.running_jobs'), href: '#/jobs', num: () => app.running.length, kind: (n) => (n ? 'info' : '') },
     { key: 'backup', label: tr('overview.without_backup'), href: '#/sites?filter=backup', num: () => sites.filter((s) => s.backup_stale).length, kind: (n) => (n ? 'warn' : 'ok') }
   ];
+  // Key figures and charts that belong to the security check; without it they stay away.
+  const SECURITY_PARTS = ['findings', 'severity'];
   const DEFAULT_TILES = ['sites', 'disturbed', 'updates', 'core', 'findings', 'unconfirmed', 'repo'];
   const tileByKey = Object.fromEntries(TILES.map((t) => [t.key, t]));
 
@@ -118,8 +120,8 @@
   }
 
   const view = $derived({
-    tiles: (Array.isArray(prefs.overview?.tiles) ? prefs.overview.tiles : DEFAULT_TILES).filter((k) => tileByKey[k]),
-    charts: (Array.isArray(prefs.overview?.chart_list) ? prefs.overview.chart_list : DEFAULT_CHARTS).filter((k) => chartByKey[k]),
+    tiles: (Array.isArray(prefs.overview?.tiles) ? prefs.overview.tiles : DEFAULT_TILES).filter((k) => tileByKey[k] && (securityEnabled() || !SECURITY_PARTS.includes(k))),
+    charts: (Array.isArray(prefs.overview?.chart_list) ? prefs.overview.chart_list : DEFAULT_CHARTS).filter((k) => chartByKey[k] && (securityEnabled() || !SECURITY_PARTS.includes(k))),
     sections: sectionsOf(prefs.overview),
     list: prefs.overview?.list === 'all' ? 'all' : 'attention',
     // Charts side by side: 0 lets the width decide.
@@ -249,7 +251,7 @@
     { key: 'wp_version', label: 'WordPress', custom: true, text: (r) => r.wp_version + (r.core_update ? ' ' + r.core_update : '') },
     { key: 'php_version', label: 'PHP', text: (r) => r.php_version || '–' },
     { key: 'update_count', label: tr('common.updates'), num: true, sort: (r) => r.update_count },
-    { key: 'security_findings', label: tr('common.security'), custom: true, num: true, text: (r) => (r.security_findings < 0 ? '' : String(r.security_findings)), sort: (r) => r.security_findings },
+    ...(securityEnabled() ? [{ key: 'security_findings', label: tr('common.security'), custom: true, num: true, text: (r) => (!r.security_active ? tr('common.off') : r.security_findings < 0 ? '' : String(r.security_findings)), sort: (r) => (r.security_active ? r.security_findings : -2) }] : []),
     { key: 'status', label: tr('common.status'), custom: true, text: (r) => siteStatus(r).text }
   ];
   const jobColumns = [
@@ -339,7 +341,7 @@
               {#if col.key === 'wp_version'}
                 {row.wp_version || '–'}{#if row.core_update}&nbsp;<span class="badge warn" title={tr('common.update_available')}>{row.core_update}</span>{/if}
               {:else if col.key === 'security_findings'}
-                {#if row.security_findings < 0}<span class="muted">–</span>{:else}<span class="badge {(dash?.high_sites || []).includes(row.id) ? 'error' : row.security_findings === 0 ? 'ok' : 'warn'}" title={(dash?.high_sites || []).includes(row.id) ? tr('overview.open_findings_high') : tr('overview.open_findings')}>{row.security_findings}</span>{/if}
+                {#if !row.security_active}<span class="badge">{tr('common.off')}</span>{:else if row.security_findings < 0}<span class="muted">–</span>{:else}<span class="badge {(dash?.high_sites || []).includes(row.id) ? 'error' : row.security_findings === 0 ? 'ok' : 'warn'}" title={(dash?.high_sites || []).includes(row.id) ? tr('overview.open_findings_high') : tr('overview.open_findings')}>{row.security_findings}</span>{/if}
               {:else}
                 <span class="badge {siteStatus(row).kind}" title={row.last_error || (row.http_state === 'down' ? row.http_error : '')}>{siteStatus(row).text}</span>
               {/if}

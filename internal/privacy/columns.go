@@ -136,7 +136,7 @@ var columns = map[string]map[string]string{
 	},
 	"site_groups": {
 		"id": NotPersonal, "name": NotPersonal, "created_at": NotPersonal, "auto_scope": NotPersonal, "backup_on": NotPersonal, "backup_weekday": NotPersonal, "backup_hour": NotPersonal, "backup_last_run": NotPersonal, "backup_keep": NotPersonal, "auto_weekday": NotPersonal,
-		"auto_hour": NotPersonal, "auto_last_run": NotPersonal, "notify_to": Configuration, "backup_storage": NotPersonal,
+		"auto_hour": NotPersonal, "auto_last_run": NotPersonal, "notify_to": Configuration, "backup_storage": NotPersonal, "security_on": NotPersonal, "vulns_on": NotPersonal,
 	},
 	"site_plugins": {
 		"site_id": NotPersonal, "file": NotPersonal, "slug": NotPersonal, "name": NotPersonal, "version": NotPersonal, "active": NotPersonal,
@@ -161,7 +161,7 @@ var columns = map[string]map[string]string{
 		"http_error": NotPersonal, "http_ms": NotPersonal, "http_fails": NotPersonal, "http_since": NotPersonal, "http_checked_at": NotPersonal,
 		"cert_expires_at": NotPersonal, "cert_warned_for": NotPersonal, "remote_id": NotPersonal, "remote_site_id": NotPersonal,
 		"remote_level": NotPersonal, "remote_login": NotPersonal, "last_poll_at": NotPersonal, "site_mode": NotPersonal, "probe_mode": NotPersonal,
-		"backup_at": NotPersonal, "backup_by": NotPersonal, "backup_tools": NotPersonal, "site_uid": NotPersonal, "inventory_hours": NotPersonal, "probe_keyword": NotPersonal,
+		"backup_at": NotPersonal, "backup_by": NotPersonal, "backup_tools": NotPersonal, "site_uid": NotPersonal, "inventory_hours": NotPersonal, "probe_keyword": NotPersonal, "security_on": NotPersonal, "vulns_on": NotPersonal,
 	},
 	"update_ignores": {
 		"id": NotPersonal, "site_id": NotPersonal, "kind": NotPersonal, "slug": NotPersonal, "version": NotPersonal, "note": Sites, "created_by": Sites, "created_at": NotPersonal,

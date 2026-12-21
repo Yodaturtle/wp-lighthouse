@@ -4,7 +4,7 @@
   // name, with the matches in a list below the field. Ctrl+K (⌘K) leads into it from anywhere.
   import { onMount } from 'svelte';
   import { get } from '../lib/api.js';
-  import { app, go, isAdmin, canManageAny, canRepo } from '../lib/app.svelte.js';
+  import { app, go, isAdmin, canManageAny, canRepo, securityEnabled } from '../lib/app.svelte.js';
   import { readableUrl } from '../lib/format.js';
   import { stack } from './Dialog.svelte';
   import { settingsIndex, settingsParts } from '../lib/settingsindex.js';
@@ -65,7 +65,7 @@
       area(tr('quick_search.plugins_own'), 'repo', 'Repository'),
       area(tr('quick_search.plugins_bundles'), 'bundles'),
       ...(canManageAny() ? [area(tr('quick_search.plugins_store'), 'store')] : []),
-      area(tr('common.security'), 'security'),
+      ...(securityEnabled() ? [area(tr('common.security'), 'security')] : []),
       ...(canManageAny() ? [area(tr('site_backups.title'), 'backups', 'Backup'), area(tr('common.users'), 'users')] : []),
       area(tr('quick_search.activity_history'), 'jobs'),
       ...(isAdmin()

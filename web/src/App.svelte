@@ -4,7 +4,7 @@
   import { PRODUCT, instanceName } from './lib/format.js';
   import { onMount, untrack } from 'svelte';
   import { fly, fade } from 'svelte/transition';
-  import { app, parseRoute, loadInfo, loadSession, initTheme, setTheme, go, toast, clearToasts, closeConfirm, isAdmin, canManageAny, refreshRunning } from './lib/app.svelte.js';
+  import { app, parseRoute, loadInfo, loadSession, initTheme, setTheme, go, toast, clearToasts, closeConfirm, isAdmin, canManageAny, refreshRunning, securityEnabled } from './lib/app.svelte.js';
   import { api, onStepUp, post, put } from './lib/api.js';
   import Dialog from './components/Dialog.svelte';
   import ContextMenu from './components/ContextMenu.svelte';
@@ -151,7 +151,7 @@
     { name: 'overview', label: tr('common.overview') },
     { name: 'sites', label: tr('common.sites') },
     { name: 'plugins', label: tr('common.plugins'), also: ['repo', 'bundles', 'store'] },
-    { name: 'security', label: tr('common.security') },
+    ...(securityEnabled() ? [{ name: 'security', label: tr('common.security') }] : []),
     ...(canManageAny() ? [{ name: 'backups', label: tr('site_backups.title') }, { name: 'users', label: tr('common.users') }] : []),
     { name: 'jobs', label: tr('common.activity'), also: ['audit', 'notifications', 'site-activity', 'activity-rules'] },
     ...(isAdmin() ? [{ name: 'privacy', label: tr('common.privacy') }, { name: 'settings', label: tr('common.settings') }] : [])
@@ -420,9 +420,12 @@
 {#if app.confirm}
   <Dialog title={app.confirm.title} size="s" onclose={() => closeConfirm(false)}>
     <p>{app.confirm.message}</p>
+    {#if app.confirm.check}
+      <label class="check" id="confirm-check"><input type="checkbox" bind:checked={app.confirm.checked} /> {app.confirm.check}</label>
+    {/if}
     {#snippet footer()}
       <button class="btn" type="button" onclick={() => closeConfirm(false)}>{app.confirm.cancel || tr('common.cancel')}</button>
-      <button class="btn {app.confirm.danger ? 'danger' : 'primary'}" type="button" onclick={() => closeConfirm(true)}>{app.confirm.action}</button>
+      <button class="btn {app.confirm.danger ? 'danger' : 'primary'}" type="button" id="confirm-action" disabled={!!app.confirm.check && !app.confirm.checked} onclick={() => closeConfirm(true)}>{app.confirm.action}</button>
     {/snippet}
   </Dialog>
 {/if}

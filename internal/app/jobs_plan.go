@@ -672,14 +672,29 @@ const (
 	ThemesMinConnector = "0.29.0"
 )
 
-// themeSlug is the form of a theme name on WordPress.org and in the theme directory of a site.
+// themeSlug is the form of a theme name on WordPress.org, the only source a theme is installed
+// from by its name.
 var themeSlug = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,99}$`)
+
+// themeFolder reports whether a name can be the folder of a theme installed on a site: theme
+// folders keep the case and dots their makers gave them, but never lead out of the theme directory.
+func themeFolder(name string) bool {
+	if name == "" || len(name) > 200 || name[0] == '.' || strings.Contains(name, "..") || strings.ContainsAny(name, "/\\:") {
+		return false
+	}
+	for _, r := range name {
+		if r < 0x20 || r == 0x7f {
+			return false
+		}
+	}
+	return true
+}
 
 // themeFor finds the theme a request is about among the themes of a site and says why the
 // action is not possible: a theme to install must be new, one to activate or delete must be
 // installed and not the active one.
 func themeFor(req JobRequest, themes []store.SiteTheme) (store.SiteTheme, string) {
-	if !themeSlug.MatchString(req.Theme) {
+	if (req.Action == ThemeInstall && !themeSlug.MatchString(req.Theme)) || !themeFolder(req.Theme) {
 		return store.SiteTheme{}, lang.Ref("jobs.reason_no_theme", nil)
 	}
 	var found *store.SiteTheme
@@ -775,7 +790,7 @@ func (a *App) planInstallPlugins(req JobRequest, actor string, grants auth.Grant
 		return nil, Invalid("errors.no_plugin_chosen")
 	}
 	if len(req.Plugins) > maxPluginChoices {
-		return nil, Invalid("errors.too_many_plugins")
+		return nil, tooManyChoices()
 	}
 	var parts []planPart
 	seen := map[string]bool{}
@@ -815,7 +830,7 @@ func (a *App) planInstallPlugins(req JobRequest, actor string, grants auth.Grant
 // plugins of the chosen sites as one job.
 func (a *App) planManyPlugins(req JobRequest, actor string, grants auth.Grants) (*JobPlan, error) {
 	if len(req.Files) > maxPluginChoices {
-		return nil, Invalid("errors.too_many_plugins")
+		return nil, tooManyChoices()
 	}
 	var parts []planPart
 	seen := map[string]bool{}
@@ -848,7 +863,7 @@ func (a *App) planManyPlugins(req JobRequest, actor string, grants auth.Grants) 
 // planManyThemes plans deleting several themes of the chosen sites as one job.
 func (a *App) planManyThemes(req JobRequest, actor string, grants auth.Grants) (*JobPlan, error) {
 	if len(req.Themes) > maxPluginChoices {
-		return nil, Invalid("errors.too_many_plugins")
+		return nil, tooManyChoices()
 	}
 	var parts []planPart
 	seen := map[string]bool{}

@@ -985,4 +985,11 @@ ALTER TABLE gateways ADD COLUMN allow TEXT NOT NULL DEFAULT '';
 ALTER TABLE gateways ADD COLUMN allow_note TEXT NOT NULL DEFAULT '';
 -- An entry taken over from a coupled instance keeps whether it was dealt with there.
 ALTER TABLE site_finding_history ADD COLUMN fixed INTEGER NOT NULL DEFAULT 0;
+`, `
+-- Whether the security check and the matching against vulnerability reports run for a site
+-- group and for a site; switched off at any level, they are off for the site.
+ALTER TABLE site_groups ADD COLUMN security_on INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE site_groups ADD COLUMN vulns_on INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE sites ADD COLUMN security_on INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE sites ADD COLUMN vulns_on INTEGER NOT NULL DEFAULT 1;
 `}

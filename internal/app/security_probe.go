@@ -113,6 +113,7 @@ func (a *App) ProbeSite(ctx context.Context, site store.Site, info *SecurityInfo
 	root := strings.TrimRight(base.String(), "/")
 	noRedirect := *a.Probe
 	noRedirect.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	final := ""
 	fetch := func(client *http.Client, method, target, body string, limit int64) (int, http.Header, string) {
 		var rd io.Reader
 		if body != "" {
@@ -131,6 +132,9 @@ func (a *App) ProbeSite(ctx context.Context, site store.Site, info *SecurityInfo
 			return 0, nil, ""
 		}
 		defer resp.Body.Close()
+		if resp.Request != nil && resp.Request.URL != nil {
+			final = resp.Request.URL.String()
+		}
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, limit))
 		return resp.StatusCode, resp.Header, string(raw)
 	}
@@ -140,11 +144,23 @@ func (a *App) ProbeSite(ctx context.Context, site store.Site, info *SecurityInfo
 		return res
 	}
 	res.Reachable = true
-	res.HTTPS = base.Scheme == "https"
-	if base.Scheme == "https" && header.Get("Strict-Transport-Security") == "" {
+	// The headers count where the start page ends up: an address with http that leads to https
+	// is judged by the answer over https, HSTS included.
+	res.Checked = final
+	res.HTTPS = base.Scheme == "https" || strings.HasPrefix(final, "https://")
+	res.HeaderValues = map[string]string{}
+	for _, h := range securityHeaders {
+		if v := strings.Join(header.Values(h.Name), ", "); v != "" {
+			res.HeaderValues[h.Name] = truncateText(v, 300)
+		}
+	}
+	if csp := header.Get("Content-Security-Policy"); strings.Contains(strings.ToLower(csp), "frame-ancestors") {
+		res.HeaderValues["Content-Security-Policy"] = truncateText(csp, 300)
+	}
+	if res.HTTPS && !validHSTS(header.Get("Strict-Transport-Security")) {
 		res.MissingHeaders = append(res.MissingHeaders, "Strict-Transport-Security")
 	}
-	if !strings.EqualFold(header.Get("X-Content-Type-Options"), "nosniff") {
+	if !hasToken(header.Values("X-Content-Type-Options"), "nosniff") {
 		res.MissingHeaders = append(res.MissingHeaders, "X-Content-Type-Options")
 	}
 	if header.Get("X-Frame-Options") == "" && !strings.Contains(strings.ToLower(header.Get("Content-Security-Policy")), "frame-ancestors") {
@@ -191,6 +207,34 @@ func (a *App) ProbeSite(ctx context.Context, site store.Site, info *SecurityInfo
 	status, header, _ = fetch(&noRedirect, http.MethodGet, root+"/?author=1", "", 4<<10)
 	res.AuthorEnum = status >= 300 && status < 400 && strings.Contains(header.Get("Location"), "/author/")
 	return res
+}
+
+// validHSTS reports whether an HSTS header asks the browser to keep to HTTPS: a max-age above
+// zero. "max-age=0" switches HSTS off.
+func validHSTS(v string) bool {
+	// A header set twice arrives as "max-age=…, max-age=…"; the browser keeps the first.
+	v, _, _ = strings.Cut(v, ",")
+	for _, part := range strings.Split(v, ";") {
+		name, value, ok := strings.Cut(strings.TrimSpace(part), "=")
+		if !ok || !strings.EqualFold(strings.TrimSpace(name), "max-age") {
+			continue
+		}
+		n, err := strconv.ParseInt(strings.Trim(strings.TrimSpace(value), `"`), 10, 64)
+		return err == nil && n > 0
+	}
+	return false
+}
+
+// hasToken reports whether one of the comma-separated values of a header is the token.
+func hasToken(values []string, token string) bool {
+	for _, v := range values {
+		for _, part := range strings.Split(v, ",") {
+			if strings.EqualFold(strings.TrimSpace(part), token) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // runProbe checks a site from outside, stores the result and evaluates the site again.
@@ -242,7 +286,7 @@ func (a *App) CheckDueSecurity(now time.Time) {
 		if site.Status != "paired" || site.RemoteID != 0 || site.Report == "" || states[site.ID].ProbeAt >= due {
 			continue
 		}
-		if a.ProbeModeOf(site) == ProbeOff {
+		if a.ProbeModeOf(site) == ProbeOff || !a.SecurityOn(site) {
 			// Without the checks from outside the site is still evaluated once a day.
 			a.Store.TouchProbe(site.ID, a.Clock().Unix())
 			a.RecomputeSecurity(site.ID)
@@ -361,7 +405,10 @@ func (a *App) SecurityCheckNow(ctx context.Context, site store.Site, actor strin
 	if fresh, ferr := a.Store.Site(site.ID); ferr == nil {
 		site = fresh
 	}
-	if a.ProbeModeOf(site) != ProbeOff {
+	if !a.SecurityOn(site) && err == nil {
+		message = "@checks.scan_security_off"
+	}
+	if a.ProbeModeOf(site) != ProbeOff && a.SecurityOn(site) {
 		a.runProbe(ctx, site)
 	} else {
 		// A result of an earlier look must not linger once the look is switched off for this site.

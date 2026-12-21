@@ -6,7 +6,7 @@
   import Loading from './Loading.svelte';
   import { onMount } from 'svelte';
   import { get, post, put, patch, del } from '../lib/api.js';
-  import { app, go, fail, toast, confirmAction, canRepo } from '../lib/app.svelte.js';
+  import { app, go, fail, toast, confirmAction, canRepo, manyCheck } from '../lib/app.svelte.js';
   import { fmtDate, fmtSize, channelLabel, SOURCE_LABELS, periodSince, periodSinceTitle } from '../lib/format.js';
   import ExtLink from './ExtLink.svelte';
   import PluginSource from './PluginSource.svelte';
@@ -197,7 +197,7 @@
   const mayHaveSuccessor = $derived(own && !theme && pluginSlug !== 'lighthouse-connector');
 
   const uninstallSelected = () =>
-    bulkPlugin('plugin.delete', pickedRows, { title: tr('plugin_page.uninstall_title'), message: tr('plugin_page.uninstall_question', { name, where: where(pickedRows) }), action: tr('plugin_page.uninstall'), danger: true });
+    bulkPlugin('plugin.delete', pickedRows, { title: tr('plugin_page.uninstall_title'), message: tr('plugin_page.uninstall_question', { name, where: where(pickedRows) }), action: tr('plugin_page.uninstall'), danger: true, check: manyCheck(pickedRows.length) });
 
   const pickerColumns = [
     { key: 'name', label: tr('common.site'), strong: true },

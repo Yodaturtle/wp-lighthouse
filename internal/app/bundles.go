@@ -31,7 +31,7 @@ func (a *App) SaveBundle(in store.Bundle, actor string) (store.Bundle, error) {
 		return store.Bundle{}, Invalid("errors.no_plugin_chosen")
 	}
 	if len(in.Items) > maxPluginChoices {
-		return store.Bundle{}, Invalid("errors.too_many_plugins")
+		return store.Bundle{}, tooManyChoices()
 	}
 	seen := map[string]bool{}
 	items := make([]store.BundleItem, 0, len(in.Items))

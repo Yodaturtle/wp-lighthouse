@@ -1,6 +1,6 @@
 <script>
   // The overview of a site as a dashboard: its state, system, backups, protection, connection and
-  // rights in cards, and what happened last.
+  // modules in cards, and what happened last.
   import { tr } from '../../lib/i18n.js';
   import ExtLink from '../../components/ExtLink.svelte';
   import { post, put, del } from '../../lib/api.js';
@@ -8,6 +8,7 @@
   import { fmtDate, fmtAgo, fmtDay, fmtSize, certExpiring, channelLabel, CAP_LABELS, lockedOut, readableUrl, JOB_STATUS, webLink, olderThan } from '../../lib/format.js';
   import { startJob, copyText } from '../../lib/actions.js';
   import Dialog from '../../components/Dialog.svelte';
+  import BulkModules from '../../components/BulkModules.svelte';
   import { REQUESTABLE_CAPS, toggleCap, shownCaps } from '../../lib/caps.js';
   import SiteHealthDialog from '../../components/SiteHealthDialog.svelte';
 
@@ -158,6 +159,7 @@
     const ok = await confirmAction({ title: tr('common.update_wordpress'), message: tr('site_page.update_wordpress_question', { name: site.name, wp_version: site.wp_version, core_update: site.core_update }), action: tr('common.update') });
     if (ok) await job({ action: 'core.update', site_ids: [site.id] });
   }
+  let modulesOpen = $state(false);
 </script>
 
 <div class="dash">
@@ -362,13 +364,13 @@
   </section>
 
   <section class="dash-card" id="site-rights">
-    <h3>{tr('common.rights')}</h3>
+    <h3>{tr('common.modules')}</h3>
     <div class="row wrap">
       {#each shownCaps(site.caps) as cap (cap)}<span class="badge">{CAP_LABELS[cap] || cap}</span>{:else}–{/each}
       {#if report.caps_locked}<span class="badge warn" title={tr('site_page.only_here_changeable')}>{tr('site_page.locked_on_site')}</span>{/if}
     </div>
     {#if isAdmin() && !site.remote_id && site.status === 'paired'}
-      <div class="dd-actions"><button class="btn small" id="caps-edit" type="button" onclick={() => go(`sites/${encodeURIComponent(site.id)}/settings?plugin=lighthouse-connector`)}>{tr('common.change')}</button></div>
+      <div class="dd-actions"><button class="btn small" id="caps-edit" type="button" onclick={() => (modulesOpen = true)}>{tr('common.change')}</button></div>
     {/if}
     {#if others.length}
       <h4>{tr('site_page.further_instances')}</h4>
@@ -530,4 +532,8 @@
 
 {#if healthOpen && health}
   <SiteHealthDialog {health} name={site.name} onclose={() => (healthOpen = false)} />
+{/if}
+
+{#if modulesOpen}
+  <BulkModules sites={[site]} onclose={() => { modulesOpen = false; load?.(); }} />
 {/if}

@@ -3,7 +3,7 @@
   import ExtLink from '../components/ExtLink.svelte';
   import { onMount, untrack } from 'svelte';
   import { get, post } from '../lib/api.js';
-  import { app, fail, go, toast, isAdmin, busyItems, confirmAction } from '../lib/app.svelte.js';
+  import { app, fail, go, toast, isAdmin, busyItems, confirmAction, securityEnabled } from '../lib/app.svelte.js';
   import { fmtAgo, channelLabel, siteStatus, CHANNELS, readableUrl, noZero } from '../lib/format.js';
   import Dialog from '../components/Dialog.svelte';
   import { startJob, chooseUpdates } from '../lib/actions.js';
@@ -12,6 +12,7 @@
   import FilterSelect from '../components/FilterSelect.svelte';
   import SitePage from './SitePage.svelte';
   import SiteForm from './SiteForm.svelte';
+  import BulkModules from '../components/BulkModules.svelte';
   import BulkSettings from '../components/BulkSettings.svelte';
   import PluginPicker from '../components/PluginPicker.svelte';
   import BundleChooser from '../components/BundleChooser.svelte';
@@ -81,11 +82,16 @@
       selected = [];
     }
   }
+  const SWITCH_ITEMS = [
+    { value: 'on', label: tr('common.on') },
+    { value: 'off', label: tr('common.off') }
+  ];
   let bulkSettings = $state(null);
   let bulkProtection = $state(null);
+  let bulkModules = $state(null);
   async function saveBulk() {
     try {
-      const res = await post('/api/sites/bulk', { site_ids: bulkTargets.map((s) => s.id), group_id: bulk.group_id || 0, channel: bulk.channel || '' });
+      const res = await post('/api/sites/bulk', { site_ids: bulkTargets.map((s) => s.id), group_id: bulk.group_id || 0, channel: bulk.channel || '', security: bulk.security || '', vulnerabilities: bulk.vulnerabilities || '' });
       toast(res.changed === 1 ? tr('sites.one_site_changed') : tr('sites.n_sites_changed', { changed: res.changed }));
       bulk = null;
       selected = [];
@@ -122,7 +128,7 @@
     { key: 'wp_version', label: 'WordPress', custom: true, filter: { all: tr('sites.all_wordpress_versions'), desc: true, none: tr('common.not_specified') } },
     { key: 'php_version', label: 'PHP', filter: { all: tr('sites.all_php_versions'), desc: true, values: (r) => (r.php_version || '').split('.').slice(0, 2).join('.'), label: (v) => `PHP ${v}` } },
     { key: 'update_count', label: tr('common.updates'), num: true, sort: (r) => r.update_count },
-    { key: 'security_findings', label: tr('common.security'), custom: true, num: true, text: (r) => (r.security_findings < 0 ? '' : String(r.security_findings)), sort: (r) => r.security_findings },
+    ...(securityEnabled() ? [{ key: 'security_findings', label: tr('common.security'), custom: true, num: true, text: (r) => (!r.security_active ? tr('common.off') : r.security_findings < 0 ? '' : String(r.security_findings)), sort: (r) => (r.security_active ? r.security_findings : -2) }] : []),
     { key: 'status', label: tr('common.status'), custom: true, text: (r) => siteStatus(r).text },
     { key: 'last_seen_at', label: tr('common.last_contact'), text: (r) => fmtAgo(r.last_seen_at), sort: (r) => r.last_seen_at }
   ];
@@ -196,8 +202,9 @@
       <button class="btn" type="button" id="sites-bundle" disabled={!installable.length} onclick={() => (bundling = installable)}>{tr('sites.install_bundle')}</button>
       <button class="btn" type="button" disabled={!coreTargets.length} onclick={updateCore}>{noZero(tr('sites.update_wordpress_n', { coreTargets: coreTargets.length }))}</button>
       <button class="btn" type="button" id="sites-protection" disabled={!configurable.length} onclick={() => (bulkProtection = configurable)}>{tr('site_security.protection')}</button>
+      {#if isAdmin()}<button class="btn" type="button" id="sites-modules" disabled={!bulkTargets.length} onclick={() => (bulkModules = bulkTargets)}>{tr('common.modules')}</button>{/if}
       <button class="btn" type="button" disabled={configurable.length < 2} onclick={() => (bulkSettings = configurable)}>{tr('sites.plugin_settings')}</button>
-      {#if isAdmin()}<button class="btn" type="button" disabled={!bulkTargets.length} onclick={() => (bulk = { group_id: '', channel: '' })}>{tr('sites.group_and_channel')}</button>{/if}
+      {#if isAdmin()}<button class="btn" type="button" disabled={!bulkTargets.length} onclick={() => (bulk = { group_id: '', channel: '', security: '', vulnerabilities: '' })}>{tr('sites.group_and_channel')}</button>{/if}
       <button class="btn danger" type="button" disabled={!manageable.length} onclick={cleanup}>{tr('sites.delete_inactive_plugins')}</button>
       <span data-menu-heading>{tr('common.all_sites')}</span>
       <button class="btn" type="button" id="sites-scan-all" disabled={!checkable.length} title={tr('sites.scan_all_hint')} onclick={() => scan(checkable)}>{tr('common.scan_all')}</button>
@@ -218,7 +225,7 @@
       {:else if col.key === 'wp_version'}
         {row.wp_version || '–'}{#if row.core_update}&nbsp;<span class="badge warn" title={tr('common.update_available')}>{row.core_update}</span>{/if}
       {:else if col.key === 'security_findings'}
-        {#if row.security_findings < 0}<span class="muted">–</span>{:else}<span class="badge {row.security_findings === 0 ? 'ok' : 'warn'}" title={tr('sites.findings')}>{row.security_findings}</span>{/if}
+        {#if !row.security_active}<span class="badge" data-security-off>{tr('common.off')}</span>{:else if row.security_findings < 0}<span class="muted">–</span>{:else}<span class="badge {row.security_findings === 0 ? 'ok' : 'warn'}" title={tr('sites.findings')}>{row.security_findings}</span>{/if}
       {:else if busyItems(row.id).length}
         <span class="badge busy" title={busyItems(row.id).map((i) => i.label).join(', ')}>{tr('common.running_short')}</span>
       {:else}
@@ -241,18 +248,32 @@
           <label for="bk-channel">{tr('common.channel')}</label>
           <Combobox id="bk-channel" items={CHANNELS} bind:value={bulk.channel} placeholder={tr('sites.unchanged')} />
         </div>
+        {#if securityEnabled()}
+          <div class="form-row">
+            <label for="bk-security">{tr('site_security.check')}</label>
+            <Combobox id="bk-security" items={SWITCH_ITEMS} bind:value={bulk.security} placeholder={tr('sites.unchanged')} />
+          </div>
+          <div class="form-row">
+            <label for="bk-vulns">{tr('site_security.vulns')}</label>
+            <Combobox id="bk-vulns" items={SWITCH_ITEMS} bind:value={bulk.vulnerabilities} placeholder={tr('sites.unchanged')} />
+          </div>
+        {/if}
       </div>
       {#if selected.length > bulkTargets.length}<p class="hint">{tr('sites.remote_sites_unchanged')}</p>{/if}
     </div>
     {#snippet footer()}
       <button class="btn" type="button" onclick={() => (bulk = null)}>{tr('common.cancel')}</button>
-      <button class="btn primary" type="button" disabled={!bulk.group_id && !bulk.channel} onclick={saveBulk}>{tr('common.apply')}</button>
+      <button class="btn primary" type="button" disabled={!bulk.group_id && !bulk.channel && !bulk.security && !bulk.vulnerabilities} onclick={saveBulk}>{tr('common.apply')}</button>
     {/snippet}
   </Dialog>
 {/if}
 
 {#if bulkSettings}
   <BulkSettings sites={bulkSettings} onclose={() => (bulkSettings = null)} />
+{/if}
+
+{#if bulkModules}
+  <BulkModules sites={bulkModules} onclose={() => (bulkModules = null)} />
 {/if}
 
 {#if bulkProtection}

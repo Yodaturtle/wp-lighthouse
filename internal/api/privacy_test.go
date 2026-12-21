@@ -354,12 +354,12 @@ func TestPrivacyPDFExports(t *testing.T) {
 		}
 	}
 
-	// A site without the right to its settings is listed with the reason and left out of the job.
+	// A site without the settings module is listed with the reason and left out of the job.
 	g := newFakeSite(t)
 	gID := h.addSite(g, "Beta", 1, "stable")
 	h.must("GET", "/api/privacy/center", nil, &overview)
 	for _, s := range overview.Sites {
-		if s.ID == gID && s.Blocked != "Die Seite gibt Lighthouse das Recht „Einstellungen“ nicht." {
+		if s.ID == gID && s.Blocked != "Auf der Seite ist das Modul „Einstellungen“ nicht eingeschaltet." {
 			t.Fatalf("site without settings: %+v", s)
 		}
 	}

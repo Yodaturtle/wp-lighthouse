@@ -129,7 +129,7 @@
 
   // The connector mask gets the rights as its first section; without it the rights stand alone.
   function withRights(list) {
-    const section = { key: '__rights', label: tr('common.rights') };
+    const section = { key: '__rights', label: tr('common.modules') };
     const own = list.find((p) => p.slug === CONNECTOR);
     if (own) {
       return list.map((p) => (p.slug === CONNECTOR ? { ...p, sections: [section, ...(p.sections || [])], fields: [rightsField(), ...(p.fields || [])] } : p));

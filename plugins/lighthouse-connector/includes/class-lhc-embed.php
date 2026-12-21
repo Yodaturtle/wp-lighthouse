@@ -310,10 +310,10 @@ class LHC_Embed {
 			$out[] = __( 'not paired', 'lighthouse-connector' );
 		}
 		if ( ! LHC_State::has_cap( 'embed' ) ) {
-			$out[] = __( 'Permission “Embed backend” missing', 'lighthouse-connector' );
+			$out[] = __( 'Module “Embed backend” switched off', 'lighthouse-connector' );
 		}
 		if ( ! LHC_State::has_cap( 'login' ) ) {
-			$out[] = __( 'Permission “Backend sign-in” missing', 'lighthouse-connector' );
+			$out[] = __( 'Module “Backend sign-in” switched off', 'lighthouse-connector' );
 		}
 		if ( '' === self::origin() ) {
 			$out[] = __( 'Address of Lighthouse unknown', 'lighthouse-connector' );

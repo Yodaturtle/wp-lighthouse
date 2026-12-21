@@ -49,6 +49,7 @@ type HeadersReport struct {
 type HeaderState struct {
 	Name   string `json:"name"`
 	Source string `json:"source"`
+	Value  string `json:"value,omitempty"`
 }
 
 // ProviderConfig holds the lines a hosting provider or the admin of a proxy can put into the
@@ -100,7 +101,10 @@ func headerStates(probe *ProbeResult, rep *HeadersReport) []HeaderState {
 		if h.Key == "hsts" && !https {
 			continue
 		}
-		st := HeaderState{Name: h.Name, Source: "missing"}
+		st := HeaderState{Name: h.Name, Source: "missing", Value: probe.HeaderValues[h.Name]}
+		if st.Value == "" && h.Key == "frame" {
+			st.Value = probe.HeaderValues["Content-Security-Policy"]
+		}
 		if !missing[h.Name] {
 			st.Source = "upstream"
 			if rep != nil && rep.On[h.Key] && (rep.Sources[h.Key] == "htaccess" || rep.Sources[h.Key] == "php") {
@@ -201,6 +205,9 @@ func headersBlocked(site store.Site, missing []string, rep *HeadersReport) strin
 func decorateHeaders(f *Finding, site store.Site, probe *ProbeResult, rep Report) {
 	hr := rep.Headers
 	f.Headers = headerStates(probe, hr)
+	if probe != nil {
+		f.HeadersChecked = probe.Checked
+	}
 	f.HeaderNotes = headerNotes(hr)
 	var missing []string
 	if probe != nil {

@@ -234,6 +234,9 @@ export function grants() {
   return app.session?.grants || {};
 }
 
+// Whether the security check runs in this instance at all.
+export const securityEnabled = () => app.session?.security?.security !== false;
+
 export function isAdmin() {
   return !!grants().sysadmin;
 }
@@ -272,11 +275,19 @@ export function fail(err) {
 }
 
 // ---- confirm dialog ----
-export function confirmAction({ title, message, action = tr('common.confirm'), danger = false, cancel = '' }) {
+// check: a box that has to be ticked before the action can be chosen, for steps that touch many
+// entries at once.
+export function confirmAction({ title, message, action = tr('common.confirm'), danger = false, cancel = '', check = '' }) {
   return new Promise((resolve) => {
-    app.confirm = { title, message, action, danger, cancel, resolve };
+    app.confirm = { title, message, action, danger, cancel, check, checked: false, resolve };
   });
 }
+
+// From this many entries on, deleting them at once asks for the box above as well.
+export const MANY_TO_DELETE = 10;
+
+// The box for deleting n entries at once, or none below MANY_TO_DELETE.
+export const manyCheck = (n) => (n >= MANY_TO_DELETE ? tr('common.delete_all_n', { n }) : '');
 
 export function closeConfirm(result) {
   const c = app.confirm;

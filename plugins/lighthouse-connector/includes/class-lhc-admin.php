@@ -175,7 +175,7 @@ class LHC_Admin {
 				'label'   => __( 'Lock the connector settings in WordPress', 'lighthouse-connector' ),
 				'type'    => 'bool',
 				'section' => 'management',
-				'help'    => __( 'Pairing, permissions and switches can then only be changed from this instance.', 'lighthouse-connector' ),
+				'help'    => __( 'Pairing, modules and switches can then only be changed from this instance.', 'lighthouse-connector' ),
 			);
 			$fields[] = array(
 				'key'     => 'approval_required',
@@ -600,7 +600,7 @@ class LHC_Admin {
 				} else {
 					LHC_Tech_User::destroy_sessions();
 				}
-				LHC_State::log( 'settings', wp_get_current_user()->user_login, true, __( 'Permissions changed locally', 'lighthouse-connector' ) );
+				LHC_State::log( 'settings', wp_get_current_user()->user_login, true, __( 'Modules changed locally', 'lighthouse-connector' ) );
 			}
 		);
 		LHC_Heartbeat::soon();
@@ -1404,7 +1404,7 @@ class LHC_Admin {
 			'login'      => __( 'Opens the backend with your own account of the site.', 'lighthouse-connector' ),
 			'login_tech' => __( 'Opens the backend as the technical user, without an account of your own. Only through Lighthouse; a session lasts at most 8 hours.', 'lighthouse-connector' ),
 		);
-		echo '<div class="lhc-card"><h2>' . esc_html__( 'What this instance may do on the site', 'lighthouse-connector' ) . '</h2>';
+		echo '<div class="lhc-card"><h2>' . esc_html__( 'Modules of this instance', 'lighthouse-connector' ) . '</h2>';
 		self::form_open( 'lhc_save', $tab, $slot, array( 'id' => $form ) );
 		echo '<fieldset' . ( $editable ? '' : ' disabled' ) . '>';
 		foreach ( $labels as $cap => $label ) {
@@ -1419,8 +1419,8 @@ class LHC_Admin {
 				)
 			);
 		}
-		echo '<h3>' . esc_html__( 'Changes to the permissions', 'lighthouse-connector' ) . '</h3>';
-		self::switch_row( 'lhc_caps_locked', LHC_State::caps_locked(), __( 'Changeable only here', 'lighthouse-connector' ), __( 'Without the tick, the instance itself sets what it may do on this site.', 'lighthouse-connector' ) );
+		echo '<h3>' . esc_html__( 'Changes to the modules', 'lighthouse-connector' ) . '</h3>';
+		self::switch_row( 'lhc_caps_locked', LHC_State::caps_locked(), __( 'Changeable only here', 'lighthouse-connector' ), __( 'Without the tick, the instance itself sets its modules on this site.', 'lighthouse-connector' ) );
 		echo '<h3>' . esc_html__( 'Technical user', 'lighthouse-connector' ) . '</h3>';
 		printf( '<p>%s</p>', $tech ? '<code>' . esc_html( $tech->user_login ) . '</code> – ' . esc_html__( 'Sign-in only through this instance', 'lighthouse-connector' ) : esc_html__( 'Not created yet.', 'lighthouse-connector' ) );
 		self::switch_row( 'lhc_hide_user', ! empty( $state['hide_tech_user'] ), __( 'Hide in the user list', 'lighthouse-connector' ) );

@@ -16,6 +16,8 @@
   let saved = $state(null);
   let advisoryState = $state(null);
   let mailOn = $state(false);
+  // The matching of the instance as a whole; without it nothing is fetched.
+  let matching = $state(true);
   let syncing = $state(false);
 
   async function load() {
@@ -25,6 +27,7 @@
       saved = { ...s.advisories.settings };
       advisoryState = s.advisories.state;
       mailOn = s.mail.mode !== 'off';
+      matching = s.security.security && s.security.vulnerabilities;
     } catch (err) {
       fail(err);
     }
@@ -66,10 +69,13 @@
     <div class="settings-head settings-bar">
       <div class="settings-title"><h2>{title}</h2></div>
       <div class="settings-actions">
-        <button class="btn" type="button" id="adv-sync" disabled={syncing || (!saved.enabled && !saved.plugins)} onclick={sync}>{syncing ? tr('settings.fetching') : tr('settings.fetch_now')}</button>
+        <button class="btn" type="button" id="adv-sync" disabled={syncing || !matching || (!saved.enabled && !saved.plugins)} onclick={sync}>{syncing ? tr('settings.fetching') : tr('settings.fetch_now')}</button>
         <button class="btn primary" type="submit">{tr('common.save')}</button>
       </div>
     </div>
+    {#if !matching}
+      <div class="banner" id="adv-matching-off"><span>{tr('site_security.vulns_off')} · {tr('site_security.off_by_instance')}</span></div>
+    {/if}
     <fieldset class="settings-section">
       <legend>{tr('settings.section_cert')}</legend>
       <div class="setting-list">

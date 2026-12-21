@@ -43,7 +43,7 @@ func (a *App) PrivacyReport() (privacyreport.Report, error) {
 		AuditDays: r.AuditDays, JobDays: r.JobDays, HistoryDays: r.HistoryDays, MailLogDays: mail.LogDays, NotificationDays: r.NotificationDays, ActivityDays: r.ActivityDays, FetchedDays: r.FetchedDays, BackupDays: r.BackupDays,
 		SessionHours: int(a.SessionMaxAge().Hours()), IdleHours: int(SessionIdle.Hours()),
 		MailMode: mail.Mode, SignIn: oidc.Enabled, Directory: a.DirectoryEnabled(), LoginLog: a.Cfg.LoginLog != "",
-		Advisories: adv.Enabled, PluginVulns: adv.Plugins, Sources: len(sources) > 0,
+		Advisories: adv.Enabled && a.VulnsEnabled(), PluginVulns: adv.Plugins && a.VulnsEnabled(), Sources: len(sources) > 0,
 	}
 	if cfg := a.SignInConfig(); oidc.Enabled && cfg.OrphanDelete {
 		v.OrphanDays = cfg.OrphanDays

@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -23,7 +23,7 @@ The connector accepts only commands signed by the paired Lighthouse instance. Li
 * Manage pages, posts, media, users and the WordPress settings from Lighthouse
 * Protective switches against common attack surfaces, each switchable on its own
 * Security headers (HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy) through a block of its own in the .htaccess or through PHP, checked after every change
-* Several Lighthouse instances on one site: per instance its own key, permissions, technical user and log
+* Several Lighthouse instances on one site: per instance its own key, modules, technical user and log
 * Settings lockable in WordPress, so that only the primary instance changes them
 * Local log of all received commands
 * Emergency unlock through the constant LIGHTHOUSE_CONNECTOR_UNLOCK in wp-config.php
@@ -36,6 +36,9 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.8.0 =
+* What an instance may do on the site is now called “modules” in all texts: the card “Modules of this instance”, the activity log, the privacy report and the messages. Capabilities of WordPress roles keep their name.
 
 = 1.7.0 =
 * Transfer a staging copy back to the site: its files (plugins, themes, must-use plugins, uploads, languages), or its files and its database. Files changed on the site since the copy was built stay; the tables of the copy take the place of those of the site in one switch, the settings of the connector stay those of the site.
