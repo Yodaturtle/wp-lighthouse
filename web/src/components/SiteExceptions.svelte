@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { tr } from '../lib/i18n.js';
   // Exceptions of the file checks that apply to one site: its own and those for all sites.
   // For a site of a coupled instance they are read from that instance.
@@ -8,6 +9,8 @@
   import DataTable from './DataTable.svelte';
 
   let { site, onchange } = $props();
+  // Only another site starts the view over, not a reloaded copy of the same one.
+  const siteId = $derived(site.id);
   let rows = $state(null);
   let remoteName = $state('');
   let manage = $state(false);
@@ -28,8 +31,10 @@
     }
   }
   $effect(() => {
-    site.id;
-    load();
+    siteId;
+    untrack(() => {
+      load();
+    });
   });
 
   const scopeOf = (r) =>

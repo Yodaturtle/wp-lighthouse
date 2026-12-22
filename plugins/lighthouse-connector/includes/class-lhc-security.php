@@ -960,8 +960,10 @@ class LHC_Security {
 		if ( '' === $url || ! is_writable( $dir ) ) {
 			return 'unknown';
 		}
+		LHC_Temp::drop_old( $dir, 'lhc-test-*.php' );
 		$token = wp_generate_password( 20, false, false );
 		$file  = trailingslashit( $dir ) . 'lhc-test-' . strtolower( wp_generate_password( 12, false, false ) ) . '.php';
+		LHC_Temp::drop_at_end( $file );
 		// Run, the file answers with the joined text; delivered as text, the source contains it only in parts.
 		if ( false === @file_put_contents( $file, "<?php\necho 'lhc-' . 'probe-' . '" . $token . "';\n" ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- short-lived test file.
 			return 'unknown';

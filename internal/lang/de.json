@@ -1242,7 +1242,9 @@
     "title_translations": "Übersetzungen aktualisieren",
     "translation_pack": "{name} ({language}, {date})",
     "reason_caps_locked": "die Module sind auf der Seite gesperrt",
-    "title_modules": "Module festlegen"
+    "title_modules": "Module festlegen",
+    "restore_done_extra_one": "{result} Nicht in der Sicherung und unverändert geblieben: {count} Datei der Zielseite.",
+    "restore_done_extra_other": "{result} Nicht in der Sicherung und unverändert geblieben: {count} Dateien der Zielseite."
   },
   "login": {
     "account_locked": "Das Konto ist gesperrt.",
@@ -4192,7 +4194,8 @@
     "upload_progress": "{name}: {done} von {all}",
     "upload_start": "Hochladen",
     "upload_title": "Sicherung hochladen",
-    "uploaded": "hochgeladen"
+    "uploaded": "hochgeladen",
+    "restore_exact_needs_safety": "Nur zusammen mit der Sicherung des aktuellen Stands"
   },
   "site_security": {
     "checks": "Prüfungen",

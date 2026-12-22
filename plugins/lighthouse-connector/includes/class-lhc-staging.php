@@ -991,6 +991,13 @@ add_action( 'template_redirect', function () {
 		auth_redirect();
 	}
 }, 0 );
+add_filter( 'rest_authentication_errors', function ( $result ) {
+	if ( is_wp_error( $result ) || is_user_logged_in() ) {
+		return $result;
+	}
+	return new WP_Error( 'rest_not_logged_in', 'Staging', array( 'status' => 401 ) );
+}, 99 );
+add_filter( 'xmlrpc_enabled', '__return_false' );
 add_action( 'admin_bar_menu', function ( $bar ) {
 	$bar->add_node( array( 'id' => 'lighthouse-staging', 'title' => 'Staging', 'meta' => array( 'title' => __( 'Staging copy', 'lighthouse-connector' ) ) ) );
 }, 1 );
@@ -1724,8 +1731,10 @@ PHP;
 	 * @return true|string
 	 */
 	private static function reachable( $dir, $url ) {
+		LHC_Temp::drop_old( $dir, 'lighthouse-staging-check-*.txt' );
 		$name  = 'lighthouse-staging-check-' . strtolower( wp_generate_password( 8, false, false ) ) . '.txt';
 		$token = wp_generate_password( 24, false, false );
+		LHC_Temp::drop_at_end( $dir . '/' . $name );
 		if ( false === file_put_contents( $dir . '/' . $name, $token ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- short check.
 			return __( 'The folder is not writable.', 'lighthouse-connector' );
 		}

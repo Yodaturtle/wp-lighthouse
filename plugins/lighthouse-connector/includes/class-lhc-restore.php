@@ -231,6 +231,8 @@ class LHC_Restore {
 			'prune_pos'  => -1,
 			'removed'    => 0,
 			'dropped'    => 0,
+			// Files of the site the backup does not hold, counted when they stay; -1: not counted.
+			'extra'      => -1,
 			'cursor'     => null,
 			'offset'     => 0,
 			'log'        => array(),
@@ -405,6 +407,7 @@ class LHC_Restore {
 			'rewritten'  => $state['rewritten'],
 			'removed'    => isset( $state['removed'] ) ? $state['removed'] : 0,
 			'dropped'    => isset( $state['dropped'] ) ? $state['dropped'] : 0,
+			'extra'      => isset( $state['extra'] ) ? $state['extra'] : -1,
 			'log'        => array_values( $state['log'] ),
 			'error'      => $state['error'],
 			'quiet'      => 'done' !== $state['status'] && 'failed' !== $state['status'],
@@ -609,9 +612,40 @@ class LHC_Restore {
 			if ( function_exists( 'opcache_reset' ) ) {
 				@opcache_reset(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- not allowed everywhere.
 			}
+			if ( ! $state['exact'] ) {
+				self::count_extra( $state );
+			}
 			$state['phase'] = $state['exact'] ? 'prune' : ( isset( $state['archives']['database'] ) ? 'unpack' : 'finish' );
 		}
 		return true;
+	}
+
+	/**
+	 * Counts the files of the site that the files archive does not hold and that therefore stay.
+	 * The count is given up when the time of the step runs out.
+	 *
+	 * @param array $state State.
+	 */
+	private static function count_extra( array &$state ) {
+		$root = trailingslashit( $state['to']['root'] );
+		$keep = self::kept_paths( $state );
+		$held = self::archive_names( $state );
+		if ( null === $held ) {
+			return;
+		}
+		$count = 0;
+		$items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
+		foreach ( $items as $item ) {
+			if ( self::out_of_time() ) {
+				return;
+			}
+			$rel = substr( wp_normalize_path( $item->getPathname() ), strlen( $root ) );
+			if ( $item->isLink() || ! $item->isFile() || isset( $held[ $rel ] ) || self::is_kept( $rel, $keep ) ) {
+				continue;
+			}
+			++$count;
+		}
+		$state['extra'] = $count;
 	}
 
 	/**
@@ -669,9 +703,10 @@ class LHC_Restore {
 			if ( '' === $part || '.' === $part || '..' === $part ) {
 				return null;
 			}
-			if ( 0 === strpos( $part, '.lhc-part-' ) ) {
-				return null;
-			}
+		}
+		// Temporary files of a connector are never part of a site.
+		if ( LHC_Temp::is_path( $rel ) ) {
+			return null;
 		}
 		return $rel;
 	}
@@ -1137,7 +1172,7 @@ class LHC_Restore {
 			$items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 			foreach ( $items as $item ) {
 				$rel = substr( wp_normalize_path( $item->getPathname() ), strlen( $root ) );
-				if ( $item->isLink() || ! $item->isFile() || false !== strpos( $rel, "\n" ) || isset( $held[ $rel ] ) || self::is_kept( $rel, $keep ) ) {
+				if ( $item->isLink() || ! $item->isFile() || false !== strpos( $rel, "\n" ) || isset( $held[ $rel ] ) || self::is_kept( $rel, $keep, $root ) ) {
 					continue;
 				}
 				fwrite( $out, $rel . "\n" );
@@ -1184,7 +1219,7 @@ class LHC_Restore {
 			}
 		);
 		foreach ( $list as $folder ) {
-			while ( '' !== $folder && '.' !== $folder && ! self::is_kept( $folder, $keep ) ) {
+			while ( '' !== $folder && '.' !== $folder && ! self::is_kept( $folder, $keep, $root ) ) {
 				$full = $root . $folder;
 				if ( ! is_dir( $full ) || is_link( $full ) || count( (array) scandir( $full ) ) > 2 || ! @rmdir( $full ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 					break;
@@ -1200,18 +1235,24 @@ class LHC_Restore {
 	/**
 	 * Whether a path is one the restore leaves as it is, or lies in such a folder.
 	 *
+	 * A temporary file or working folder of the connector stays while a request may still use it;
+	 * with the WordPress folder given, one that is older than that does not count as kept.
+	 *
 	 * @param string   $rel  Path inside the WordPress folder.
 	 * @param string[] $keep Kept paths.
+	 * @param string   $root WordPress folder with a trailing slash, or empty.
 	 * @return bool
 	 */
-	private static function is_kept( $rel, array $keep ) {
+	private static function is_kept( $rel, array $keep, $root = '' ) {
 		foreach ( $keep as $path ) {
 			if ( $rel === $path || 0 === strpos( $rel . '/', $path . '/' ) ) {
 				return true;
 			}
 		}
-		$base = basename( $rel );
-		return 0 === strpos( $base, 'lhc-restore-' ) || 0 === strpos( $base, 'lhc-backup-' ) || 0 === strpos( $base, '.lhc-part-' );
+		if ( ! LHC_Temp::is_path( $rel ) && ! LHC_Temp::is_dir( basename( $rel ) ) ) {
+			return false;
+		}
+		return '' === $root || ! LHC_Temp::is_stale( $root . $rel );
 	}
 
 	/**
@@ -1316,6 +1357,10 @@ class LHC_Restore {
 		if ( $state['exact'] ) {
 			/* translators: 1: number of files, 2: number of tables */
 			$state['log'][] = sprintf( __( 'Exact: %1$d files and %2$d tables that the backup does not hold were removed', 'lighthouse-connector' ), $state['removed'], $state['dropped'] );
+		}
+		if ( ! $state['exact'] && $state['extra'] > 0 ) {
+			/* translators: %d: number of files */
+			$state['log'][] = sprintf( __( '%d files of the site are not in the backup and stayed as they were', 'lighthouse-connector' ), $state['extra'] );
 		}
 		LHC_State::log( 'restore', '', true, __( 'Restore complete; the site is open again', 'lighthouse-connector' ) );
 		return true;

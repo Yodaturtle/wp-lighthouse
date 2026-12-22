@@ -790,6 +790,10 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 			st["status"], st["phase"], st["error"] = "failed", "db", "Die Datenbank hat eine Anweisung verweigert."
 		} else if f.restoreSteps >= 3 {
 			st["status"], st["phase"], st["files"], st["tables"], st["rewritten"], st["log"] = "done", "done", 3, 2, 4, []string{"3 Dateien geschrieben"}
+			// What the site kept although the backup does not hold it (connector 1.8.1).
+			if exact, _ := f.restoreStart["exact"].(bool); !exact {
+				st["extra"] = 2
+			}
 		}
 		f.answer(w, cmd, true, "", "", st)
 	case "restore.cancel":

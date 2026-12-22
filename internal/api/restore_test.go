@@ -109,6 +109,10 @@ func TestRestoreOntoAnotherSite(t *testing.T) {
 	if done.Items[0].Status != "ok" || !strings.Contains(done.Items[0].Message, "3 Dateien, 2 Tabellen, 4 Zeilen") {
 		t.Fatalf("restore: %+v", done.Items[0])
 	}
+	// Without "exact", the files of the target the backup does not hold stay, and the job says how many.
+	if !strings.Contains(done.Items[0].Message, "unverändert geblieben: 2 Dateien der Zielseite") {
+		t.Fatalf("files that stayed are not named: %s", done.Items[0].Message)
+	}
 	kept, _ := h.app.Store.Backups(sourceID)
 	target.mu.Lock()
 	start := target.restoreStart

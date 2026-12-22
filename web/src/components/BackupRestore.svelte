@@ -104,7 +104,7 @@
         <input type="checkbox" id="sb-restore-safety" bind:checked={safety} disabled={!canSafety} />
         {tr('site_backups.restore_safety')}
       </label>
-      <label class="check" class:disabled={!canOptions || !canSafety || !safety}>
+      <label class="check" class:disabled={!canOptions || !canSafety || !safety} title={chosenTarget && canOptions && !(canSafety && safety) ? tr('site_backups.restore_exact_needs_safety') : undefined}>
         <input type="checkbox" id="sb-restore-exact" bind:checked={exact} disabled={!canOptions || !canSafety || !safety} />
         {tr('site_backups.restore_exact')}
       </label>

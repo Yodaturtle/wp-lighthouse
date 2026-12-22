@@ -16,6 +16,7 @@ return array (
     '%1$s by %2$s' => '%1$s von %2$s',
     '%1$s · ID %2$s' => '%1$s · Kennung %2$s',
     '%d entry' . "\0" . '%d entries' => '%d Eintrag' . "\0" . '%d Einträge',
+    '%d files of the site are not in the backup and stayed as they were' => '%d Dateien der Seite sind nicht in der Sicherung und blieben unverändert',
     '%d instance connected' . "\0" . '%d instances connected' => '%d Instanz verbunden' . "\0" . '%d Instanzen verbunden',
     '%d translation updated.' . "\0" . '%d translations updated.' => '%d Übersetzung aktualisiert.' . "\0" . '%d Übersetzungen aktualisiert.',
     '%s is set elsewhere in the .htaccess but does not arrive.' => '%s steht bereits an anderer Stelle in der .htaccess, kommt aber nicht an.',

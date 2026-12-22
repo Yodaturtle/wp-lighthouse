@@ -664,7 +664,7 @@ class LHC_Backup {
 			foreach ( $items as $item ) {
 				$rel = substr( wp_normalize_path( $item->getPathname() ), strlen( $root ) + 1 );
 				// Links are left out, and so is what a line of the list could not name.
-				if ( $item->isLink() || ! $item->isFile() || false !== strpos( $rel, "\n" ) || 0 === strpos( basename( $rel ), '.lhc-part-' ) ) {
+				if ( $item->isLink() || ! $item->isFile() || false !== strpos( $rel, "\n" ) || LHC_Temp::is_path( $rel ) ) {
 					++$state['left_out'];
 					continue;
 				}

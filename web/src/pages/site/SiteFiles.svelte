@@ -1,5 +1,6 @@
 <script>
   // The files of the WordPress folder of a site: look, download, upload, delete, edit text.
+  import { untrack } from 'svelte';
   import { tr, txt } from '../../lib/i18n.js';
   import { get, post, put, del, ApiError } from '../../lib/api.js';
   import { fail, toast, confirmAction } from '../../lib/app.svelte.js';
@@ -9,7 +10,9 @@
   import FileIcon, { fileKind } from '../../components/FileIcon.svelte';
 
   let { site } = $props();
-  const base = $derived('/api/sites/' + encodeURIComponent(site.id) + '/files');
+  // Only another site starts the view over, not a reloaded copy of the same one.
+  const siteId = $derived(site.id);
+  const base = $derived('/api/sites/' + encodeURIComponent(siteId) + '/files');
 
   let path = $state('');
   let listing = $state(null);
@@ -43,9 +46,11 @@
   }
   const parent = $derived(path.split('/').slice(0, -1).join('/'));
   $effect(() => {
-    site.id;
-    listing = null;
-    load('');
+    siteId;
+    untrack(() => {
+      listing = null;
+      load('');
+    });
   });
 
   const rows = $derived((listing?.entries || []).map((e) => ({ ...e, id: e.name })));

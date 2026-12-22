@@ -51,6 +51,7 @@ class LHC_Commands {
 			case 'plugin.activate':
 			case 'plugin.deactivate':
 			case 'plugin.delete':
+				return 'plugins';
 			case 'theme.install':
 				// Replacing an installed theme with a package of Lighthouse is an update.
 				$theme = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? (string) $args['slug'] : '';

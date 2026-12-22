@@ -721,6 +721,7 @@ class LHC_State {
 		LHC_Files::prune();
 		LHC_Backup::prune();
 		LHC_Restore::prune();
+		LHC_Temp::sweep();
 		foreach ( self::slots() as $slot ) {
 			self::in_slot(
 				$slot,

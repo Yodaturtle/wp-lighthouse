@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,13 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.8.1 =
+* Restore: without “exact”, the result names how many files of the site are not in the backup and stayed.
+* Temporary files of the connector that a broken-off request left behind are removed: by an exact restore, when their folder is listed and with the heartbeat. Backups leave them out, a restore never writes them.
+* The test file of the security check and the check file of a staging copy also go when the request ends with an error.
+* Staging copy: its REST API answers signed-in users only, XML-RPC is off (applies to copies built from now on).
+* Activating, deactivating and deleting a plugin always need the module “Plugins”.
 
 = 1.8.0 =
 * What an instance may do on the site is now called “modules” in all texts: the card “Modules of this instance”, the activity log, the privacy report and the messages. Capabilities of WordPress roles keep their name.

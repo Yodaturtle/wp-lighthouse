@@ -148,14 +148,14 @@ func (a *App) SiteGDPR(ctx context.Context, site store.Site, actor string, refre
 	activeTheme := ""
 	for _, p := range inv.Plugins {
 		out.Extensions = append(out.Extensions, GDPRExtension{Kind: "plugin", File: p.File, Slug: p.Slug, Name: p.Name, Version: p.Version, Active: p.Active,
-			Source: p.Source, URI: p.URI, Author: p.Author, About: p.About, Report: reports[p.Slug]})
+			Source: p.Source, URI: pluginPage(p.URI), Author: p.Author, About: p.About, Report: reports[p.Slug]})
 	}
 	for _, m := range inv.MUPlugins {
-		m.Kind, m.Active = "mu", true
+		m.Kind, m.Active, m.URI = "mu", true, pluginPage(m.URI)
 		out.Extensions = append(out.Extensions, m)
 	}
 	for _, d := range inv.Dropins {
-		d.Kind, d.Active = "dropin", true
+		d.Kind, d.Active, d.URI = "dropin", true, pluginPage(d.URI)
 		out.Extensions = append(out.Extensions, d)
 	}
 	for _, t := range inv.Themes {
@@ -163,7 +163,7 @@ func (a *App) SiteGDPR(ctx context.Context, site store.Site, actor string, refre
 			activeTheme = t.Name
 		}
 		out.Extensions = append(out.Extensions, GDPRExtension{Kind: "theme", Slug: t.Slug, Name: t.Name, Version: t.Version, Active: t.Active,
-			Source: t.Source, URI: t.URI, Author: t.Author, About: t.About, Report: reports[t.Slug]})
+			Source: t.Source, URI: pluginPage(t.URI), Author: t.Author, About: t.About, Report: reports[t.Slug]})
 	}
 
 	address := inv.HomeURL

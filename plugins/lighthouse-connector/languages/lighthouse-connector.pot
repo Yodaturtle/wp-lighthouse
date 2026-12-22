@@ -52,6 +52,12 @@ msgstr ""
 msgid "%1$s · ID %2$s"
 msgstr ""
 
+#. translators: %d: number of files
+#: includes/class-lhc-restore.php:1363
+#, php-format
+msgid "%d files of the site are not in the backup and stayed as they were"
+msgstr ""
+
 #: includes/class-lhc-headers.php:688
 #, php-format
 msgid "%s is set elsewhere in the .htaccess but does not arrive."

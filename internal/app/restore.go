@@ -42,21 +42,23 @@ const (
 
 // restoreStatus is what the connector reports about a restore under way.
 type restoreStatus struct {
-	ID         string   `json:"id"`
-	Status     string   `json:"status"`
-	Phase      string   `json:"phase"`
-	Text       string   `json:"text"`
-	Files      int      `json:"files"`
-	Skipped    int      `json:"skipped"`
-	Tables     int      `json:"tables"`
-	Statements int      `json:"statements"`
-	Rewritten  int      `json:"rewritten"`
-	Removed    int      `json:"removed"`
-	Dropped    int      `json:"dropped"`
-	Log        []string `json:"log"`
-	Error      string   `json:"error"`
-	Received   int64    `json:"received"`
-	Complete   bool     `json:"complete"`
+	ID         string `json:"id"`
+	Status     string `json:"status"`
+	Phase      string `json:"phase"`
+	Text       string `json:"text"`
+	Files      int    `json:"files"`
+	Skipped    int    `json:"skipped"`
+	Tables     int    `json:"tables"`
+	Statements int    `json:"statements"`
+	Rewritten  int    `json:"rewritten"`
+	Removed    int    `json:"removed"`
+	Dropped    int    `json:"dropped"`
+	// Extra: files of the site that the backup does not hold and that stayed (connector 1.8.1); -1 or 0: none known.
+	Extra    int      `json:"extra"`
+	Log      []string `json:"log"`
+	Error    string   `json:"error"`
+	Received int64    `json:"received"`
+	Complete bool     `json:"complete"`
 }
 
 // restoreAllowed tells why a site cannot take a backup from here; empty when it can.
@@ -297,6 +299,9 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 			message := lang.Ref("jobs.restore_done", lang.Params{"files": st.Files, "tables": st.Tables, "rows": st.Rewritten})
 			if exact, _ := args["exact"].(bool); exact {
 				message = lang.Ref("jobs.restore_done_exact", lang.Params{"files": st.Files, "tables": st.Tables, "rows": st.Rewritten, "removed": st.Removed, "dropped": st.Dropped})
+			}
+			if exact, _ := args["exact"].(bool); !exact && st.Extra > 0 {
+				message = lang.Ref("jobs.restore_done_extra", lang.Params{"result": lang.Render(message), "count": st.Extra})
 			}
 			if testCopy, _ := args["testcopy"].(bool); testCopy {
 				message = lang.Ref("jobs.restore_done_testcopy", lang.Params{"result": lang.Render(message)})

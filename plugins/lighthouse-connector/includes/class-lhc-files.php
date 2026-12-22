@@ -45,7 +45,15 @@ class LHC_Files {
 		$more    = false;
 		foreach ( $names as $name ) {
 			// Names that cannot be told in the answer are left out.
-			if ( '.' === $name || '..' === $name || 0 === strpos( $name, '.lhc-part-' ) || ! wp_check_invalid_utf8( $name ) || preg_match( '/[\x00-\x1f\x7f]/', $name ) ) {
+			if ( '.' === $name || '..' === $name || ! wp_check_invalid_utf8( $name ) || preg_match( '/[\x00-\x1f\x7f]/', $name ) ) {
+				continue;
+			}
+			// A file in the middle of being written is not shown; one a broken-off request left behind goes.
+			if ( LHC_Temp::is_file( $name ) ) {
+				$left = $at['full'] . '/' . $name;
+				if ( is_file( $left ) && ! is_link( $left ) && LHC_Temp::is_stale( $left ) ) {
+					wp_delete_file( $left );
+				}
 				continue;
 			}
 			if ( count( $entries ) >= self::MAX_ENTRIES ) {

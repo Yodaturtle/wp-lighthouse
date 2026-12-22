@@ -1,5 +1,6 @@
 <script>
   // The backups of a site kept by this instance: start one, download its archives, delete it.
+  import { untrack } from 'svelte';
   import { tr } from '../../lib/i18n.js';
   import { get, del } from '../../lib/api.js';
   import { fail, toast, confirmAction } from '../../lib/app.svelte.js';
@@ -16,6 +17,8 @@
   import { checkBackup, checkable } from '../../lib/backups.js';
 
   let { site } = $props();
+  // Only another site starts the view over, not a reloaded copy of the same one.
+  const siteId = $derived(site.id);
   let backups = $state(null);
   let notes = $state(null); // backup whose notes are shown
   let uploading = $state(false);
@@ -33,11 +36,13 @@
     }
   }
   $effect(() => {
-    site.id;
-    backups = null;
-    load();
-    window.addEventListener('lh-jobs', load);
-    window.addEventListener('lh-backups', load);
+    siteId;
+    untrack(() => {
+      backups = null;
+      load();
+      window.addEventListener('lh-jobs', load);
+      window.addEventListener('lh-backups', load);
+    });
     return () => {
       window.removeEventListener('lh-jobs', load);
       window.removeEventListener('lh-backups', load);

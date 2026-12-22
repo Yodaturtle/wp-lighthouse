@@ -1,16 +1,19 @@
 <script>
+  import { untrack } from 'svelte';
   import { tr } from '../../lib/i18n.js';
   // The privacy report of the whole site: what runs on it, the settings of WordPress that matter
   // for a privacy statement and the privacy reports of its plugins, with exports as PDF and Markdown.
   import { get } from '../../lib/api.js';
   import { fail, toast } from '../../lib/app.svelte.js';
-  import { fmtAgo } from '../../lib/format.js';
+  import { fmtAgo, webLink } from '../../lib/format.js';
   import DataTable from '../../components/DataTable.svelte';
   import Dialog from '../../components/Dialog.svelte';
   import Loading from '../../components/Loading.svelte';
   import SitePrivacy from '../../components/SitePrivacy.svelte';
 
   let { site } = $props();
+  // Only another site starts the view over, not a reloaded copy of the same one.
+  const siteId = $derived(site.id);
   let data = $state(null);
   let busy = $state(false);
   let detail = $state(null);
@@ -27,8 +30,10 @@
     busy = false;
   }
   $effect(() => {
-    site.id;
-    load();
+    siteId;
+    untrack(() => {
+      load();
+    });
   });
 
   const kindText = (r) => tr('gdpr.kind_' + r.kind);
@@ -93,7 +98,7 @@
       <dt>{tr('gdpr.col_state')}</dt><dd>{stateText(detail)}</dd>
       <dt>{tr('gdpr.col_source')}</dt><dd>{sourceText(detail)}</dd>
       {#if detail.about}<dt>{tr('gdpr.about')}</dt><dd>{detail.about}</dd>{/if}
-      {#if detail.uri}<dt>{tr('gdpr.uri')}</dt><dd><a href={detail.uri} target="_blank" rel="noopener noreferrer">{detail.uri}</a></dd>{/if}
+      {#if webLink(detail.uri)}<dt>{tr('gdpr.uri')}</dt><dd><a href={webLink(detail.uri)} target="_blank" rel="noopener noreferrer">{detail.uri}</a></dd>{/if}
       {#if detail.file}<dt>{tr('gdpr.file')}</dt><dd class="mono">{detail.file}</dd>{/if}
     </dl>
     {#if detail.report}<SitePrivacy {site} slug={detail.slug} />{/if}

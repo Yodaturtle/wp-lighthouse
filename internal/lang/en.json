@@ -1242,7 +1242,9 @@
     "title_translations": "Update translations",
     "translation_pack": "{name} ({language}, {date})",
     "reason_caps_locked": "the modules are locked on the site",
-    "title_modules": "Set modules"
+    "title_modules": "Set modules",
+    "restore_done_extra_one": "{result} Not in the backup and left as it was: {count} file of the target site.",
+    "restore_done_extra_other": "{result} Not in the backup and left as they were: {count} files of the target site."
   },
   "login": {
     "account_locked": "The account is locked.",
@@ -4192,7 +4194,8 @@
     "upload_progress": "{name}: {done} of {all}",
     "upload_start": "Upload",
     "upload_title": "Upload backup",
-    "uploaded": "uploaded"
+    "uploaded": "uploaded",
+    "restore_exact_needs_safety": "Only together with the backup of the present state"
   },
   "site_security": {
     "checks": "Checks",
