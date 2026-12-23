@@ -349,7 +349,9 @@
     "scan_qr_hint": "Den QR-Code mit der Authenticator-App einlesen und den angezeigten Code eingeben.",
     "second_factor": "Zweiter Faktor",
     "title_with_user": "Mein Konto · {username}",
-    "usage": "Verwendung"
+    "usage": "Verwendung",
+    "setup_title": "Zweiten Faktor einrichten",
+    "last_factor": "Der zweite Faktor ist Pflicht"
   },
   "activity_tabs": {
     "audit_hint": "Wer hat in Lighthouse was geändert",
@@ -1017,7 +1019,15 @@
     "wed_short": "Mi",
     "wednesday": "Mittwoch",
     "wpvuln_hint": "Einmal täglich je Plugin bei wpvulnerability.net. Übermittelt wird nur der Name des Plugins; Plugins aus dem eigenen Repository werden nicht genannt.",
-    "wpvuln_lookup": "Plugins von WordPress.org in der Datenbank WPVulnerability nachschlagen"
+    "wpvuln_lookup": "Plugins von WordPress.org in der Datenbank WPVulnerability nachschlagen",
+    "second_factor_required": "Zweiter Faktor für lokale Konten Pflicht",
+    "factor_exempt": "Ohne zweiten Faktor",
+    "factor_exempt_on": "Zugelassen",
+    "factor_exempt_allow": "Zulassen",
+    "factor_exempt_revoke": "Aufheben",
+    "factor_exempt_question": "{username} meldet sich dann nur mit dem Passwort an, auch wenn der zweite Faktor Pflicht ist.",
+    "factor_exempt_short": "Ohne zweiten Faktor zugelassen",
+    "factor_missing": "Zweiter Faktor fehlt"
   },
   "audit": {
     "all_areas": "Alle Bereiche",
@@ -2191,7 +2201,9 @@
     "version_of_missing": "Die Version {version} von „{name}“ gibt es im Repository nicht.",
     "view_settings_too_large": "Die Einstellungen der Ansicht sind zu umfangreich.",
     "vulnerability_not_intended": "Eine Sicherheitslücke lässt sich nicht als gewollt vermerken.",
-    "wporg_unreachable": "WordPress.org ist gerade nicht erreichbar."
+    "wporg_unreachable": "WordPress.org ist gerade nicht erreichbar.",
+    "second_factor_required": "Für dieses Konto muss zuerst ein zweiter Faktor eingerichtet werden.",
+    "second_factor_keep": "Der zweite Faktor ist Pflicht. Der letzte lässt sich nicht entfernen."
   },
   "mail_texts": {
     "advisory_affected": "Betroffen: {sites}",
@@ -3017,7 +3029,10 @@
     "weekday_4": "donnerstags",
     "weekday_5": "freitags",
     "weekday_6": "samstags",
-    "security_switches": "Sicherheitsprüfung {security}, Schwachstellenabgleich {vulns}"
+    "security_switches": "Sicherheitsprüfung {security}, Schwachstellenabgleich {vulns}",
+    "second_factor_required": "Zweiter Faktor für lokale Konten Pflicht: {state}",
+    "user_factor_exempt_on": "Vom zweiten Faktor ausgenommen",
+    "user_factor_exempt_off": "Ausnahme vom zweiten Faktor aufgehoben"
   },
   "monitor": {
     "bad_address": "Ungültige Adresse",
@@ -3301,7 +3316,7 @@
     "c_accounts_access": "Systemadministratoren; Jede Person für ihr eigenes Konto",
     "c_accounts_deletion": "Durch Systemadministratoren (Einstellungen → Anmeldung & Konten → Konten). Mit dem Konto werden seine Anmeldefaktoren, Sitzungen, Anzeigeeinstellungen und ausgeblendeten Gruppen und Seiten gelöscht.",
     "c_accounts_deletion_orphans": "Zentrale Konten ohne Zugang zusätzlich automatisch nach Ablauf der Frist oder gesammelt über „Verwaiste Konten prüfen“.",
-    "c_accounts_fields": "Benutzername [identifier]; Anzeigename; E-Mail-Adresse; Art des Kontos (lokal oder zentral); Kennung beim Identity Provider [identifier]; Berechtigungen; Sperrvermerk; Zeitpunkt der Anlage und der letzten Anmeldung; Persönliche Anzeigeeinstellungen; Gewählte Sprache der Oberfläche; Für das eigene Konto ausgeblendete Gruppen und Seiten mit Zeitpunkt; Zeitpunkt der Verknüpfung (zentrale Konten); Zuletzt ermittelte Berechtigungen (zentrale Konten); Vermerk „Kein Zugang“ mit Grund und Zeitpunkt (zentrale Konten)",
+    "c_accounts_fields": "Benutzername [identifier]; Anzeigename; E-Mail-Adresse; Art des Kontos (lokal oder zentral); Kennung beim Identity Provider [identifier]; Berechtigungen; Sperrvermerk; Ausnahme vom zweiten Faktor (lokale Konten); Zeitpunkt der Anlage und der letzten Anmeldung; Persönliche Anzeigeeinstellungen; Gewählte Sprache der Oberfläche; Für das eigene Konto ausgeblendete Gruppen und Seiten mit Zeitpunkt; Zeitpunkt der Verknüpfung (zentrale Konten); Zuletzt ermittelte Berechtigungen (zentrale Konten); Vermerk „Kein Zugang“ mit Grund und Zeitpunkt (zentrale Konten)",
     "c_accounts_origin_provider": "Kennung, Benutzername, Anzeigename, E-Mail-Adresse, Gruppen und Rollen; mit „Benutzer vorab anlegen“ schon vor der ersten Anmeldung aus dem Verzeichnis",
     "c_accounts_persons": "Personen mit Zugang zu dieser Anwendung",
     "c_accounts_purpose": "Anmeldung und Zuordnung von Berechtigungen.",

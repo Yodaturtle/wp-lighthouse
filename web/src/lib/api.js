@@ -58,6 +58,8 @@ export async function api(method, path, body, opts = {}) {
     }
     // Only a missing session ends the visit; a wrong password or code in a dialog is an ordinary error.
     if (code === 'UNAUTHENTICATED' && !opts.quiet) window.dispatchEvent(new CustomEvent('lh-unauthenticated'));
+    // The account has to set up its second factor first: the interface shows the set-up instead.
+    if (code === 'SECOND_FACTOR_REQUIRED') window.dispatchEvent(new CustomEvent('lh-factor-required'));
     throw new ApiError(res.status, code, message);
   }
   return data;

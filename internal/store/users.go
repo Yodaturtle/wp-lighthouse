@@ -24,15 +24,23 @@ type User struct {
 	Rights string `json:"-"`
 	// Language the person chose for the interface; empty follows the instance.
 	Language string `json:"language"`
+	// FactorExempt: a local account that may do without a second factor where one is required.
+	FactorExempt bool `json:"factor_exempt"`
 }
 
-const userCols = `id, kind, subject, username, display_name, email, password_hash, disabled, created_at, last_login_at, totp_secret, totp_enabled, totp_last_step, rights, language`
+const userCols = `id, kind, subject, username, display_name, email, password_hash, disabled, created_at, last_login_at, totp_secret, totp_enabled, totp_last_step, rights, language, factor_exempt`
 
 func scanUser(r *sql.Rows) (User, error) {
 	var u User
 	err := r.Scan(&u.ID, &u.Kind, &u.Subject, &u.Username, &u.DisplayName, &u.Email, &u.PasswordHash, &u.Disabled, &u.CreatedAt, &u.LastLoginAt,
-		&u.TOTPSecret, &u.TOTPEnabled, &u.TOTPLastStep, &u.Rights, &u.Language)
+		&u.TOTPSecret, &u.TOTPEnabled, &u.TOTPLastStep, &u.Rights, &u.Language, &u.FactorExempt)
 	return u, err
+}
+
+// SetUserFactorExempt notes whether a local account may do without a second factor.
+func (s *Store) SetUserFactorExempt(id int64, exempt bool) error {
+	_, err := s.db.Exec(`UPDATE users SET factor_exempt=? WHERE id=? AND kind='local'`, exempt, id)
+	return err
 }
 
 // SetUserLanguage stores the language a person chose for the interface; "" follows the instance.

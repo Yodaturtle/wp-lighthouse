@@ -89,6 +89,7 @@ func (s *Server) loadSession(c *reqCtx) error {
 	c.user = &user
 	json.Unmarshal([]byte(s.sessions.GetString(ctx, sessGrants)), &c.grants)
 	c.grants.Hidden.Groups, c.grants.Hidden.Sites = s.app.Store.HiddenOf(user.ID)
+	c.needsFactor = s.app.NeedsSecondFactor(user)
 	return nil
 }
 

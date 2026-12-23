@@ -199,7 +199,7 @@ func (s *Server) storageConnect(c *reqCtx) (any, error) {
 // that started it; the answer of the provider in another session is refused.
 func (s *Server) storageCallback(w http.ResponseWriter, r *http.Request) {
 	c := &reqCtx{w: w, r: r, ip: s.clientIP(r)}
-	if err := s.loadSession(c); err != nil {
+	if err := s.loadSession(c); err != nil || c.needsFactor {
 		http.Redirect(w, r, "/#/", http.StatusFound)
 		return
 	}

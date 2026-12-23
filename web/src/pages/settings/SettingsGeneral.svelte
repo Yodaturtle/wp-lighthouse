@@ -44,6 +44,9 @@
       <SettingRow id="g-stepup" type="bool" label={tr('settings.stepup_required')}>
         <label class="check"><input type="checkbox" id="g-stepup" bind:checked={general.stepup_required} /></label>
       </SettingRow>
+      <SettingRow id="g-second-factor" type="bool" label={tr('settings.second_factor_required')}>
+        <label class="check"><input type="checkbox" id="g-second-factor" bind:checked={general.second_factor_required} /></label>
+      </SettingRow>
     </div>
   </fieldset>
   <fieldset class="settings-section" id="emergency-stop">

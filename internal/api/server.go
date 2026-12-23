@@ -66,6 +66,9 @@ type reqCtx struct {
 	remote bool
 	// token is the coupling access of a remote request.
 	token *store.AccessToken
+	// needsFactor: the account has to set up a second factor first; until then only what that
+	// takes is open to it.
+	needsFactor bool
 }
 
 // language is the language of the person behind the request: the one they chose, otherwise
@@ -527,8 +530,22 @@ func (s *Server) authed(h handler) http.HandlerFunc {
 			writeError(w, err)
 			return
 		}
+		if c.needsFactor && !factorSetupRoutes[r.Method+" "+r.URL.Path] {
+			writeError(w, app.Fail(http.StatusForbidden, "SECOND_FACTOR_REQUIRED", "errors.second_factor_required"))
+			return
+		}
 		s.finish(c, h)
 	}
+}
+
+// factorSetupRoutes is what an account may call while it still has to set up its second factor:
+// reading its session, signing out, confirming its sign-in, and the set-up itself.
+var factorSetupRoutes = map[string]bool{
+	"GET /api/session": true, "POST /api/logout": true, "POST /api/stepup": true,
+	"GET /api/account/security": true, "PUT /api/account/language": true,
+	"POST /api/account/totp/start": true, "POST /api/account/totp/enable": true,
+	"POST /api/account/passkeys/start": true, "POST /api/account/passkeys/finish": true,
+	"POST /api/account/backup-codes": true,
 }
 
 func (s *Server) admin(h handler) http.HandlerFunc {

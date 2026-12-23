@@ -217,6 +217,7 @@ var columns = map[string]map[string]string{
 		"id": Accounts, "kind": Accounts, "subject": Accounts, "username": Accounts, "display_name": Accounts, "email": Accounts,
 		"password_hash": Credentials, "totp_secret": Credentials, "disabled": Accounts, "created_at": Accounts, "last_login_at": Accounts,
 		"totp_enabled": Credentials, "totp_last_step": Credentials, "webauthn_handle": Credentials, "rights": Accounts, "language": Accounts,
+		"factor_exempt": Accounts,
 	},
 	"webauthn_ceremonies": {"id": NotPersonal, "kind": NotPersonal, "user_id": Credentials, "data": Credentials, "expires_at": NotPersonal},
 	"wporg_status":        {"slug": NotPersonal, "last_updated": NotPersonal, "closed": NotPersonal, "reason": NotPersonal, "checked_at": NotPersonal},

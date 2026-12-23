@@ -349,7 +349,9 @@
     "scan_qr_hint": "Scan the QR code with the authenticator app and enter the code shown.",
     "second_factor": "Second factor",
     "title_with_user": "My account · {username}",
-    "usage": "Usage"
+    "usage": "Usage",
+    "setup_title": "Set up a second factor",
+    "last_factor": "A second factor is required"
   },
   "activity_tabs": {
     "audit_hint": "Who changed what in Lighthouse",
@@ -1017,7 +1019,15 @@
     "wed_short": "Wed",
     "wednesday": "Wednesday",
     "wpvuln_hint": "Once a day per plugin at wpvulnerability.net. Only the name of the plugin is transmitted; plugins from the own repository are not named.",
-    "wpvuln_lookup": "Look up plugins from WordPress.org in the WPVulnerability database"
+    "wpvuln_lookup": "Look up plugins from WordPress.org in the WPVulnerability database",
+    "second_factor_required": "Second factor required for local accounts",
+    "factor_exempt": "Without second factor",
+    "factor_exempt_on": "Allowed",
+    "factor_exempt_allow": "Allow",
+    "factor_exempt_revoke": "Revoke",
+    "factor_exempt_question": "{username} then signs in with the password alone, even where a second factor is required.",
+    "factor_exempt_short": "Allowed without second factor",
+    "factor_missing": "Second factor missing"
   },
   "audit": {
     "all_areas": "All areas",
@@ -2191,7 +2201,9 @@
     "version_of_missing": "Version {version} of “{name}” does not exist in the repository.",
     "view_settings_too_large": "The settings of the view are too extensive.",
     "vulnerability_not_intended": "A vulnerability cannot be marked as intended.",
-    "wporg_unreachable": "WordPress.org is currently not reachable."
+    "wporg_unreachable": "WordPress.org is currently not reachable.",
+    "second_factor_required": "This account has to set up a second factor first.",
+    "second_factor_keep": "A second factor is required. The last one cannot be removed."
   },
   "mail_texts": {
     "advisory_affected": "Affected: {sites}",
@@ -3017,7 +3029,10 @@
     "weekday_4": "Thursdays",
     "weekday_5": "Fridays",
     "weekday_6": "Saturdays",
-    "security_switches": "Security check {security}, vulnerability matching {vulns}"
+    "security_switches": "Security check {security}, vulnerability matching {vulns}",
+    "second_factor_required": "Second factor required for local accounts: {state}",
+    "user_factor_exempt_on": "Exempt from the second factor",
+    "user_factor_exempt_off": "Exemption from the second factor removed"
   },
   "monitor": {
     "bad_address": "Invalid address",
@@ -3301,7 +3316,7 @@
     "c_accounts_access": "System administrators; Every person for their own account",
     "c_accounts_deletion": "By system administrators (Settings → Sign-in & accounts → Accounts). With the account its sign-in factors, sessions, display settings and hidden groups and sites are deleted.",
     "c_accounts_deletion_orphans": "Central accounts without access additionally automatically after the period expires or collectively via “Check orphaned accounts”.",
-    "c_accounts_fields": "Username [identifier]; Display name; Email address; Kind of account (local or central); Identifier at the identity provider [identifier]; Permissions; Lock flag; Time of creation and of the last sign-in; Personal display settings; Chosen language of the interface; Groups and sites hidden for the own account with time; Time of linking (central accounts); Permissions last determined (central accounts); Flag “No access” with reason and time (central accounts)",
+    "c_accounts_fields": "Username [identifier]; Display name; Email address; Kind of account (local or central); Identifier at the identity provider [identifier]; Permissions; Lock flag; Exemption from the second factor (local accounts); Time of creation and of the last sign-in; Personal display settings; Chosen language of the interface; Groups and sites hidden for the own account with time; Time of linking (central accounts); Permissions last determined (central accounts); Flag “No access” with reason and time (central accounts)",
     "c_accounts_origin_provider": "Identifier, username, display name, email address, groups and roles; with “Create users in advance” from the directory even before the first sign-in",
     "c_accounts_persons": "Persons with access to this application",
     "c_accounts_purpose": "Sign-in and assignment of permissions.",

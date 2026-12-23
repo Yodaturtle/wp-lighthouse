@@ -112,6 +112,8 @@ func (s *Server) userUpdate(c *reqCtx) (any, error) {
 	var in struct {
 		Disabled *bool   `json:"disabled"`
 		Email    *string `json:"email"`
+		// FactorExempt: the account may do without a second factor where one is required.
+		FactorExempt *bool `json:"factor_exempt"`
 	}
 	if err := c.bind(&in); err != nil {
 		return nil, err
@@ -138,6 +140,19 @@ func (s *Server) userUpdate(c *reqCtx) (any, error) {
 			return nil, err
 		}
 		s.app.Store.Audit(c.actor(), c.ip, "user.update", user.Username, lang.Ref("auditlog.user_email", lang.Params{"email": email}))
+	}
+	// Who may sign in with a password alone is a way into the instance: it takes a fresh sign-in.
+	if in.FactorExempt != nil && *in.FactorExempt != user.FactorExempt {
+		if user.Kind != "local" {
+			return nil, app.Invalid("errors.central_account_managed")
+		}
+		if err := s.requireFreshAuth(c); err != nil {
+			return nil, err
+		}
+		if err := s.app.Store.SetUserFactorExempt(id, *in.FactorExempt); err != nil {
+			return nil, err
+		}
+		s.app.Store.Audit(c.actor(), c.ip, "user.factor_exempt", user.Username, map[bool]string{true: "@auditlog.user_factor_exempt_on", false: "@auditlog.user_factor_exempt_off"}[*in.FactorExempt])
 	}
 	if in.Disabled == nil {
 		return nil, nil

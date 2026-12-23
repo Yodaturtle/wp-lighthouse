@@ -143,7 +143,7 @@ func (s *Server) settingsMailDisconnect(c *reqCtx) (any, error) {
 func (s *Server) mailCallback(w http.ResponseWriter, r *http.Request) {
 	c := &reqCtx{w: w, r: r, ip: s.clientIP(r)}
 	back := "/#/settings/mail"
-	if err := s.loadSession(c); err != nil || !c.grants.Sysadmin {
+	if err := s.loadSession(c); err != nil || !c.grants.Sysadmin || c.needsFactor {
 		http.Redirect(w, r, back+"?mail_connect=session", http.StatusFound)
 		return
 	}

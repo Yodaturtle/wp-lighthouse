@@ -49,6 +49,7 @@ export function settingsIndex() {
     ['general', tr('settings.public_address')],
     ['general', tr('settings.default_language')],
     ['general', tr('settings.stepup_required')],
+    ['general', tr('settings.second_factor_required')],
     ['checks', tr('settings.section_reach')],
     ['checks', tr('settings.section_inventory')],
     ['checks', tr('settings.section_security_check')],

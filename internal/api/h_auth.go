@@ -234,6 +234,9 @@ func (s *Server) session(c *reqCtx) (any, error) {
 		"paused":       s.app.Paused(),
 		"language":     c.language().Code(),
 		"security":     s.app.InstanceSecurity(),
+		// The second factor: whether local accounts need one, and whether this one still has to set it up.
+		"second_factor_required": s.app.SecondFactorRequired(),
+		"second_factor_setup":    c.needsFactor,
 	}, nil
 }
 
@@ -387,6 +390,9 @@ func (s *Server) totpDisable(c *reqCtx) (any, error) {
 			return nil, err
 		}
 	}
+	if err := s.lastFactorKept(c, false); err != nil {
+		return nil, err
+	}
 	if err := s.app.Store.ClearTOTP(c.user.ID); err != nil {
 		return nil, err
 	}
@@ -461,7 +467,7 @@ func (s *Server) oidcStart(w http.ResponseWriter, r *http.Request) {
 	case "test":
 		// Only an administrator tries the settings; the result goes to the session that asked.
 		c := &reqCtx{w: w, r: r, ip: ip}
-		if err := s.loadSession(c); err != nil || !c.grants.Sysadmin {
+		if err := s.loadSession(c); err != nil || !c.grants.Sysadmin || c.needsFactor {
 			s.oidcFail(w, r, "session")
 			return
 		}
@@ -609,7 +615,7 @@ func (s *Server) signInTestCallback(c *reqCtx, st store.OIDCState, code string) 
 		s.app.KeepSignInTest(st.SessionRef, t)
 		http.Redirect(c.w, c.r, "/#/signin-test", http.StatusFound)
 	}
-	if err := s.loadSession(c); err != nil || !c.grants.Sysadmin || c.sess.Ref != st.SessionRef {
+	if err := s.loadSession(c); err != nil || !c.grants.Sysadmin || c.needsFactor || c.sess.Ref != st.SessionRef {
 		s.oidcFail(c.w, c.r, "session")
 		return
 	}

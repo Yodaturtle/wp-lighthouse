@@ -54,7 +54,7 @@
   const parts = $derived(tabs.find((t) => t.key === tab).parts);
 
   let settings = $state(null);
-  let general = $state({ app_name: '', base_url: '', stepup_required: true, language: '' });
+  let general = $state({ app_name: '', base_url: '', stepup_required: true, second_factor_required: false, language: '' });
   let retention = $state({ audit_days: 365, job_days: 180, history_days: 730, mail_log_days: 90, notification_days: 90, fetched_days: 7, backup_days: 30 });
   let groups = $state([]);
   let users = $state([]);
@@ -77,7 +77,7 @@
       // What can be handed over: plugins uploaded here. The connector lives in every instance already.
       ownPlugins = rp.filter((x) => !x.remote_id && x.slug !== 'lighthouse-connector').sort((a, b) => a.name.localeCompare(b.name));
       settings = s;
-      general = { app_name: s.app_name, base_url: s.base_url, stepup_required: s.stepup_required, language: s.language };
+      general = { app_name: s.app_name, base_url: s.base_url, stepup_required: s.stepup_required, second_factor_required: s.second_factor_required, language: s.language };
       retention = { ...s.retention };
       groups = g;
       users = u;

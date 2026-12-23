@@ -14,7 +14,8 @@
   import DataTable from './DataTable.svelte';
   import QrCode from './QrCode.svelte';
 
-  let { onclose } = $props();
+  // setup: the account has to set up its second factor; nothing else is offered, and leaving signs out.
+  let { onclose, setup = false } = $props();
 
   const user = $derived(app.session.user);
   const local = $derived(user.kind === 'local');
@@ -32,6 +33,7 @@
   async function load() {
     try {
       security = await get('/api/account/security');
+      if (setup && tab === 'passkeys' && !canAdd && !passkey) tab = 'totp';
     } catch (err) {
       fail(err);
     }
@@ -40,17 +42,28 @@
   // Pages that show accounts take up what changed here.
   const changed = () => window.dispatchEvent(new CustomEvent('lh-account-changed'));
 
-  const tabList = $derived([
-    ...(local
+  const tabList = $derived(
+    setup
       ? [
           { key: 'passkeys', label: tr('common.passkeys') },
-          { key: 'totp', label: tr('account.second_factor') },
-          { key: 'backup', label: tr('common.backup_codes') },
-          { key: 'password', label: tr('common.password') }
+          { key: 'totp', label: tr('account.second_factor') }
         ]
-      : [{ key: 'account', label: tr('account.account') }]),
-    { key: 'hidden', label: tr('hidden.tab') }
-  ]);
+      : [
+          ...(local
+            ? [
+                { key: 'passkeys', label: tr('common.passkeys') },
+                { key: 'totp', label: tr('account.second_factor') },
+                { key: 'backup', label: tr('common.backup_codes') },
+                { key: 'password', label: tr('common.password') }
+              ]
+            : [{ key: 'account', label: tr('account.account') }]),
+          { key: 'hidden', label: tr('hidden.tab') }
+        ]
+  );
+  // Where a second factor is required, the last one of the account stays.
+  const lastFactor = $derived(
+    local && !!app.session.second_factor_required && !user.factor_exempt && !!security && (security.totp_enabled ? 1 : 0) + security.passkeys.length <= 1
+  );
   const hiddenColumns = [
     { key: 'name', label: tr('common.name'), strong: true },
     { key: 'kind', label: tr('hidden.kind'), text: (r) => (r.kind === 'group' ? tr('hidden.kind_group') : tr('hidden.kind_site')) },
@@ -181,7 +194,7 @@
   }
 </script>
 
-<Dialog title={tr('account.title_with_user', { username: user.username })} size="m" {onclose} flush={(local && tab === 'passkeys' && !passkey) || tab === 'hidden'}>
+<Dialog title={setup ? tr('account.setup_title') : tr('account.title_with_user', { username: user.username })} size="m" {onclose} guard={!setup} flush={(local && tab === 'passkeys' && !passkey) || tab === 'hidden'}>
   {#snippet tabs()}
     <div class="tabs" role="tablist">
       {#each tabList as t (t.key)}
@@ -267,7 +280,7 @@
       <dd>
         <span class="badge {security.totp_enabled ? 'ok' : ''}">{security.totp_enabled ? tr('common.active') : tr('common.off')}</span>
         {#if security.totp_enabled}
-          <button class="btn small" type="button" onclick={() => (totp = { mode: 'off', password: '', code: '', secret: '', uri: '' })}>{tr('common.switch_off')}</button>
+          <button class="btn small" type="button" disabled={lastFactor} title={lastFactor ? tr('account.last_factor') : ''} onclick={() => (totp = { mode: 'off', password: '', code: '', secret: '', uri: '' })}>{tr('common.switch_off')}</button>
         {:else}
           <button class="btn small" type="button" onclick={() => (totp = { mode: 'setup', password: '', code: '', secret: '', uri: '' })}>{tr('common.set_up')}</button>
         {/if}
@@ -308,7 +321,7 @@
 
   {#snippet footer()}
     {#if local && passkey}
-      {#if passkey.id}<button class="btn danger" type="button" style="margin-right: auto" onclick={removePasskey}>{tr('common.remove')}</button>{/if}
+      {#if passkey.id}<button class="btn danger" type="button" style="margin-right: auto" disabled={lastFactor} title={lastFactor ? tr('account.last_factor') : ''} onclick={removePasskey}>{tr('common.remove')}</button>{/if}
       <button class="btn" type="button" onclick={() => (passkey = null)}>{tr('common.back')}</button>
       <button class="btn primary" type="submit" form="account-form" disabled={busy}>{passkey.id ? tr('common.save') : tr('account.create_passkey')}</button>
     {:else if local && totp}
@@ -317,7 +330,7 @@
     {:else if local && codes}
       <button class="btn primary" type="button" onclick={() => (codes = null)}>{tr('common.done')}</button>
     {:else}
-      <button class="btn" type="button" onclick={() => onclose?.()}>{tr('common.close')}</button>
+      <button class="btn" type="button" onclick={() => onclose?.()}>{setup ? tr('common.sign_out') : tr('common.close')}</button>
       {#if local && tab === 'password'}<button class="btn primary" type="submit" form="account-form" disabled={busy}>{tr('account.change_password')}</button>{/if}
     {/if}
   {/snippet}

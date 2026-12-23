@@ -50,7 +50,7 @@ func scanLinked(r *sql.Rows) (LinkedAccount, error) {
 	var a LinkedAccount
 	u, l := &a.User, &a.AccountLink
 	err := r.Scan(&u.ID, &u.Kind, &u.Subject, &u.Username, &u.DisplayName, &u.Email, &u.PasswordHash, &u.Disabled, &u.CreatedAt, &u.LastLoginAt,
-		&u.TOTPSecret, &u.TOTPEnabled, &u.TOTPLastStep, &u.Rights, &u.Language, &l.UserID, &l.Subject, &l.LinkedAt, &l.OrphanedAt, &l.OrphanReason)
+		&u.TOTPSecret, &u.TOTPEnabled, &u.TOTPLastStep, &u.Rights, &u.Language, &u.FactorExempt, &l.UserID, &l.Subject, &l.LinkedAt, &l.OrphanedAt, &l.OrphanReason)
 	return a, err
 }
 

@@ -18,8 +18,10 @@
   let newUser = $state(null); // { username, display_name, password, repeat, admin }
   const managed = $derived(userDialog ? users.find((u) => u.id === userDialog.id) : null);
   const ownAccount = $derived(!!managed && managed.id === app.session.user.id);
+  // A local account that still has to set up the second factor the instance requires.
+  const factorMissing = (u) => u.kind === 'local' && !!app.session.second_factor_required && !u.factor_exempt && !u.totp_enabled && !u.passkeys;
   const protection = (u) =>
-    u.kind !== 'local' ? tr('settings.at_provider') : [u.totp_enabled ? tr('common.authenticator_app') : '', u.passkeys ? `${u.passkeys} ${u.passkeys === 1 ? tr('settings.passkey') : tr('common.passkeys')}` : ''].filter(Boolean).join(' · ') || tr('settings.password_only');
+    u.kind !== 'local' ? tr('settings.at_provider') : [u.factor_exempt ? tr('settings.factor_exempt_short') : '', factorMissing(u) ? tr('settings.factor_missing') : '', u.totp_enabled ? tr('common.authenticator_app') : '', u.passkeys ? `${u.passkeys} ${u.passkeys === 1 ? tr('settings.passkey') : tr('common.passkeys')}` : ''].filter(Boolean).join(' · ') || tr('settings.password_only');
   const openUser = (u) => (userDialog = { id: u.id, step: '', password: '', repeat: '', secret: '', uri: '', code: '', busy: false });
   // An account chosen in the quick search opens once, right away.
   let opened = 0;
@@ -135,6 +137,11 @@
   async function saveUserEmail(e) {
     e.preventDefault();
     if (await userAction(() => patch(`/api/users/${managed.id}`, { email: userDialog.email.trim() }), tr('common.saved'))) userStep('');
+  }
+  async function exemptUser() {
+    const on = !managed.factor_exempt;
+    if (on && !(await confirmAction({ title: tr('settings.factor_exempt'), message: tr('settings.factor_exempt_question', { username: managed.username }), action: tr('settings.factor_exempt_allow'), danger: true }))) return;
+    await userAction(() => patch(`/api/users/${managed.id}`, { factor_exempt: on }), tr('common.saved'));
   }
   async function lockUser() {
     await userAction(() => patch(`/api/users/${managed.id}`, { disabled: !managed.disabled }), managed.disabled ? tr('settings.account_unlocked') : tr('settings.account_locked'));
@@ -301,6 +308,11 @@
           <dd>
             <span>{managed.passkeys || '–'}</span>
             {#if managed.passkeys}<button class="btn small" type="button" disabled={userDialog.busy} onclick={userPasskeysOff}>{tr('common.remove')}</button>{/if}
+          </dd>
+          <dt>{tr('settings.factor_exempt')}</dt>
+          <dd id="mu-factor-exempt">
+            <span class="badge {managed.factor_exempt ? 'warn' : ''}">{managed.factor_exempt ? tr('settings.factor_exempt_on') : tr('common.off')}</span>
+            <button class="btn small" type="button" disabled={userDialog.busy} onclick={exemptUser}>{managed.factor_exempt ? tr('settings.factor_exempt_revoke') : tr('settings.factor_exempt_allow')}</button>
           </dd>
         {:else}
           <dt>{tr('common.protection')}</dt><dd>{tr('settings.password_managed_by_provider')}</dd>

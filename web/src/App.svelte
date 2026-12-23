@@ -49,7 +49,7 @@
 
   // Running jobs are followed as long as someone is signed in.
   $effect(() => {
-    if (app.session) untrack(refreshRunning);
+    if (app.session && !app.session.second_factor_setup) untrack(refreshRunning);
   });
 
   // A file dropped next to a drop area must not replace Lighthouse in the browser window.
@@ -86,7 +86,7 @@
   async function retryStart() {
     app.ready = false;
     await start();
-    if (app.session) resumeFrame();
+    if (app.session && !app.session.second_factor_setup) resumeFrame();
   }
 
   onMount(async () => {
@@ -94,6 +94,9 @@
     parseRoute();
     window.addEventListener('hashchange', parseRoute);
     window.addEventListener('lh-unauthenticated', () => (app.session = null));
+    window.addEventListener('lh-factor-required', () => {
+      if (app.session && !app.session.second_factor_setup) loadSession();
+    });
     onStepUp(
       () =>
         new Promise((resolve) => {
@@ -104,7 +107,7 @@
         })
     );
     await start();
-    if (app.session) resumeFrame();
+    if (app.session && !app.session.second_factor_setup) resumeFrame();
   });
 
   // Result of a confirmation at the identity provider. The address of the result is left at
@@ -317,6 +320,10 @@
   <div class="center"><span class="muted">{app.route.query.result === 'ok' ? tr('shell.stepup_done_close_window') : tr('shell.stepup_failed_close_window')}</span></div>
 {:else if !app.session}
   <Login />
+{:else if app.session.second_factor_setup}
+  <!-- The second factor the instance requires comes first; until then nothing else is open. -->
+  <div class="center"></div>
+  <Account setup onclose={logout} />
 {:else if app.route.name === 'signin-test'}
   <SignInTest />
 {:else if app.route.name === 'handoff'}

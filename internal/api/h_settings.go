@@ -7,24 +7,26 @@ import (
 
 	"lighthouse/internal/app"
 	"lighthouse/internal/keys"
+	"lighthouse/internal/lang"
 )
 
 func (s *Server) settingsGet(c *reqCtx) (any, error) {
 	recovery := s.app.Store.Setting("recovery_public", "")
 	return map[string]any{
-		"app_name":        s.app.AppName(),
-		"base_url":        s.app.BaseURL(),
-		"stepup_required": s.app.StepUpRequired(),
-		"language":        s.app.Language(),
-		"paused":          s.app.Paused(),
-		"oidc":            s.signInView(),
-		"retention":       s.app.Retention(),
-		"mail":            s.mailView(),
-		"advisories":      map[string]any{"settings": s.app.AdvisorySettings(), "state": s.app.AdvisoryState()},
-		"security":        s.app.InstanceSecurity(),
-		"monitor":         map[string]any{"enabled": s.app.MonitorEnabled(), "interval": int(s.app.MonitorInterval().Minutes()), "probe": s.app.SecurityProbeMode(), "inventory_hours": s.app.InventoryHours(), "inventory_scope": s.app.InventoryScope(), "workers": s.app.JobWorkers(), "security_hour": s.app.SecurityHour(), "backup_days": s.app.BackupMaxAge(), "backup_encrypt": s.app.BackupEncryptNew()},
-		"server_time":     time.Now().Format("15:04"),
-		"timezone":        time.Now().Location().String(),
+		"app_name":               s.app.AppName(),
+		"base_url":               s.app.BaseURL(),
+		"stepup_required":        s.app.StepUpRequired(),
+		"second_factor_required": s.app.SecondFactorRequired(),
+		"language":               s.app.Language(),
+		"paused":                 s.app.Paused(),
+		"oidc":                   s.signInView(),
+		"retention":              s.app.Retention(),
+		"mail":                   s.mailView(),
+		"advisories":             map[string]any{"settings": s.app.AdvisorySettings(), "state": s.app.AdvisoryState()},
+		"security":               s.app.InstanceSecurity(),
+		"monitor":                map[string]any{"enabled": s.app.MonitorEnabled(), "interval": int(s.app.MonitorInterval().Minutes()), "probe": s.app.SecurityProbeMode(), "inventory_hours": s.app.InventoryHours(), "inventory_scope": s.app.InventoryScope(), "workers": s.app.JobWorkers(), "security_hour": s.app.SecurityHour(), "backup_days": s.app.BackupMaxAge(), "backup_encrypt": s.app.BackupEncryptNew()},
+		"server_time":            time.Now().Format("15:04"),
+		"timezone":               time.Now().Location().String(),
 		"instance": map[string]any{
 			"id": s.app.InstanceID(), "fingerprint": keys.Fingerprint(s.app.Keys.PublicKey()),
 			"recovery_fingerprint": keys.Fingerprint(recovery), "has_recovery": recovery != "",
@@ -38,7 +40,9 @@ func (s *Server) settingsGeneral(c *reqCtx) (any, error) {
 		BaseURL        string `json:"base_url"`
 		StepUpRequired bool   `json:"stepup_required"`
 		Language       string `json:"language"`
-	}{s.app.AppName(), s.app.BaseURL(), s.app.StepUpRequired(), s.app.Language()}
+		// SecondFactor: local accounts need a second factor.
+		SecondFactor bool `json:"second_factor_required"`
+	}{s.app.AppName(), s.app.BaseURL(), s.app.StepUpRequired(), s.app.Language(), s.app.SecondFactorRequired()}
 	if err := c.bind(&in); err != nil {
 		return nil, err
 	}
@@ -58,6 +62,10 @@ func (s *Server) settingsGeneral(c *reqCtx) (any, error) {
 	s.app.Store.SetSetting("app_name", strings.TrimSpace(in.AppName))
 	s.app.Store.SetSetting("base_url", baseURL)
 	s.app.Store.SetSetting("stepup_required", boolSetting(in.StepUpRequired))
+	if in.SecondFactor != s.app.SecondFactorRequired() {
+		s.app.Store.SetSetting("second_factor_required", boolSetting(in.SecondFactor))
+		s.app.Store.Audit(c.actor(), c.ip, "settings.second_factor", "", lang.Ref("auditlog.second_factor_required", lang.Params{"state": map[bool]string{true: "@auditlog.on", false: "@auditlog.off"}[in.SecondFactor]}))
+	}
 	s.app.Store.Audit(c.actor(), c.ip, "settings.general", "", "@auditlog.settings_general")
 	return nil, nil
 }

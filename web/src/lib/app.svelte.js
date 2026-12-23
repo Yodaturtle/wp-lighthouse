@@ -270,7 +270,7 @@ export function clearToasts() {
 }
 
 export function fail(err) {
-  if (err?.code === 'STEPUP_CANCELLED' || err?.code === 'UNAUTHENTICATED') return;
+  if (err?.code === 'STEPUP_CANCELLED' || err?.code === 'UNAUTHENTICATED' || err?.code === 'SECOND_FACTOR_REQUIRED') return;
   toast(err?.message || tr('common.unexpected_error'), 'error');
 }
 

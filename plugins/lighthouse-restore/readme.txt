@@ -2,7 +2,7 @@
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -27,6 +27,9 @@ cannot run the restore.
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.0.1 =
+* Deleting the plugin removes the working folder of a restore that was not finished, with the backup uploaded into it.
 
 = 1.0.0 =
 * First stable version; no functional changes compared to 0.4.0.

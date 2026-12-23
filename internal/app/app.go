@@ -362,6 +362,28 @@ func (a *App) LocalLoginEnabled() bool { return true }
 // StepUpRequired reports whether sensitive actions need a fresh authentication.
 func (a *App) StepUpRequired() bool { return a.Store.Setting("stepup_required", "1") == "1" }
 
+// SecondFactorRequired reports whether local accounts need a second factor (authenticator app
+// or passkey) to work with the instance.
+func (a *App) SecondFactorRequired() bool {
+	return a.Store.Setting("second_factor_required", "0") == "1"
+}
+
+// HasSecondFactor reports whether an account signs in with more than its password.
+func (a *App) HasSecondFactor(user store.User) bool {
+	if user.TOTPEnabled {
+		return true
+	}
+	passkeys, err := a.Store.Passkeys(user.ID)
+	return err == nil && len(passkeys) > 0
+}
+
+// NeedsSecondFactor reports whether an account has to set up a second factor before it may do
+// anything else: one is required, the account is local, has none and is not exempt. Central
+// accounts are protected at the identity provider.
+func (a *App) NeedsSecondFactor(user store.User) bool {
+	return a.SecondFactorRequired() && user.Kind == "local" && !user.FactorExempt && !a.HasSecondFactor(user)
+}
+
 // StepUpWindow is how long a fresh authentication stays valid.
 const StepUpWindow = 15 * time.Minute
 

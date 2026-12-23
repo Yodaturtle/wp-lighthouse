@@ -157,6 +157,9 @@ func (s *Server) passkeyDelete(c *reqCtx) (any, error) {
 	if err := s.requireFreshAuth(c); err != nil {
 		return nil, err
 	}
+	if err := s.lastFactorKept(c, true); err != nil {
+		return nil, err
+	}
 	ok, err := s.app.Store.DeletePasskey(c.user.ID, id)
 	if err != nil {
 		return nil, err
@@ -166,6 +169,22 @@ func (s *Server) passkeyDelete(c *reqCtx) (any, error) {
 	}
 	s.app.Store.Audit(c.actor(), c.ip, "account.passkey_remove", "", "@auditlog.account_passkey_remove")
 	return nil, nil
+}
+
+// lastFactorKept refuses to remove the last second factor of an account that needs one: the
+// authenticator app while there is no passkey, or the last passkey while there is no app.
+func (s *Server) lastFactorKept(c *reqCtx, passkey bool) error {
+	if !s.app.SecondFactorRequired() || c.user.Kind != "local" || c.user.FactorExempt {
+		return nil
+	}
+	passkeys, err := s.app.Store.Passkeys(c.user.ID)
+	if err != nil {
+		return err
+	}
+	if (passkey && !c.user.TOTPEnabled && len(passkeys) <= 1) || (!passkey && c.user.TOTPEnabled && len(passkeys) == 0) {
+		return app.Fail(http.StatusConflict, "LAST_FACTOR", "errors.second_factor_keep")
+	}
+	return nil
 }
 
 // backupCodes creates a new set of backup codes and shows it once.

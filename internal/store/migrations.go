@@ -992,4 +992,8 @@ ALTER TABLE site_groups ADD COLUMN security_on INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE site_groups ADD COLUMN vulns_on INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE sites ADD COLUMN security_on INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE sites ADD COLUMN vulns_on INTEGER NOT NULL DEFAULT 1;
+`, `
+-- A local account that may sign in without a second factor although one is required: the way
+-- in that is kept for an emergency.
+ALTER TABLE users ADD COLUMN factor_exempt INTEGER NOT NULL DEFAULT 0;
 `}
