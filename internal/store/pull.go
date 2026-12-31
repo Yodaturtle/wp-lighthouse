@@ -37,9 +37,10 @@ func (s *Store) SetItemNonce(id int64, nonce string) {
 	s.db.Exec(`UPDATE job_items SET nonce=? WHERE id=?`, nonce, id)
 }
 
-// PullItemByNonce finds the running item a site answers.
+// PullItemByNonce finds the item a site answers: a running one, or one that was cancelled after
+// the site had the command.
 func (s *Store) PullItemByNonce(siteID, nonce string) (JobItem, error) {
-	return one(queryAll(s.db, scanItem, `SELECT `+itemCols+` FROM job_items WHERE site_id=? AND nonce=? AND status='running'`, siteID, nonce))
+	return one(queryAll(s.db, scanItem, `SELECT `+itemCols+` FROM job_items WHERE site_id=? AND nonce=? AND status IN ('running','cancelled')`, siteID, nonce))
 }
 
 // StalePullItems lists items of pull sites that waited too long to be fetched or answered.

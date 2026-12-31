@@ -3,7 +3,7 @@
   // emergency stop.
   import { tr, languages } from '../../lib/i18n.js';
   import { put } from '../../lib/api.js';
-  import { loadInfo, loadSession } from '../../lib/app.svelte.js';
+  import { app, confirmAction, loadInfo, loadSession } from '../../lib/app.svelte.js';
   import Combobox from '../../components/Combobox.svelte';
   import SettingRow from '../../components/SettingRow.svelte';
 
@@ -16,7 +16,10 @@
     await loadInfo();
     await loadSession();
   }));
-  const setPaused = (paused) => save(() => put('/api/settings/paused', { paused }), paused ? tr('common.commands_paused') : tr('settings.commands_resumed'));
+  const setPaused = async (paused) => {
+    if (paused && app.running.length && !(await confirmAction({ title: tr('settings.emergency_stop'), message: tr('settings.pause_confirm', { count: app.running.length }), action: tr('settings.pause_commands'), cancel: tr('job_dialog.keep_running'), danger: true }))) return;
+    save(() => put('/api/settings/paused', { paused }), paused ? tr('common.commands_paused') : tr('settings.commands_resumed'));
+  };
 </script>
 
 <form class="settings-main form" id="general-form" onsubmit={saveGeneral}>

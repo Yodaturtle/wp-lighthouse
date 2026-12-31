@@ -90,7 +90,12 @@ func (s *Server) settingsPaused(c *reqCtx) (any, error) {
 		detail = "@auditlog.commands_paused"
 	}
 	s.app.Store.Audit(c.actor(), c.ip, "settings.paused", "", detail)
-	return nil, nil
+	cancelled := 0
+	if in.Paused {
+		// Nothing goes on by itself, now or once commands are sent again.
+		cancelled = s.app.CancelAll(c.actor(), c.ip)
+	}
+	return map[string]any{"cancelled": cancelled}, nil
 }
 
 // settingsRekey moves all sites to the current (or a freshly created) instance key.

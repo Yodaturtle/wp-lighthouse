@@ -148,14 +148,10 @@ type stagingProgress struct {
 
 // runStaging builds or removes the copy of a site, step by step.
 func (a *App) runStaging(item store.JobItem, site store.Site, args map[string]any, actor string) (string, string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Hour)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), 4*time.Hour)
 	defer cancel()
 	finish := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
+		status, message = a.itemDone(item, site, actor, status, message)
 		// Whatever happened, the site reports the state of its copy.
 		if fresh, err := a.Store.Site(site.ID); err == nil {
 			rctx, rcancel := context.WithTimeout(context.Background(), 70*time.Second)
@@ -186,6 +182,8 @@ func (a *App) runStaging(item store.JobItem, site store.Site, args map[string]an
 			select {
 			case <-a.stop:
 				return p, &CommandError{"STOPPED", "@command.restarted"}
+			case <-ctx.Done():
+				return p, err
 			case <-time.After(5 * time.Second):
 			}
 		}

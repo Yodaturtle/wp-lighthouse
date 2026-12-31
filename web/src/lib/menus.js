@@ -3,6 +3,7 @@ import { tr } from './i18n.js';
 import { webLink } from './format.js';
 import { app, go, toast, fail, canRepo } from './app.svelte.js';
 import { post } from './api.js';
+import { cancelJobs } from './jobs.js';
 import { startJob, chooseUpdates, copyText, archiveRepoPlugin, restoreRepoPlugin, deleteRepoPlugin } from './actions.js';
 
 const sitePath = (site, part = '') => `sites/${encodeURIComponent(site.id)}${part ? '/' + part : ''}`;
@@ -91,7 +92,8 @@ export function findingMenu(row, all = false) {
 
 /** A job: its failed parts can be repeated or set aside. changed is called afterwards. */
 export function jobMenu(job, changed) {
-  const failed = job.failed > 0 && job.open === 0;
+  const failed = (job.failed > 0 || job.cancelled > 0) && job.open === 0;
+  const live = app.running.find((j) => j.id === job.id);
   const act = (path, done) => async () => {
     try {
       const res = await post(`/api/jobs/${job.id}/${path}`);
@@ -104,8 +106,9 @@ export function jobMenu(job, changed) {
   return {
     title: tr('job_dialog.title', { id: job.id, title: job.title }),
     items: [
+      live?.can_cancel ? { label: tr('job_dialog.cancel'), danger: true, run: async () => (await cancelJobs([live])) && changed?.() } : null,
       failed ? { label: tr('job_dialog.retry_failed'), run: act('retry', (res) => tr('job_dialog.parts_requeued', { requeued: res.requeued })) } : null,
-      failed ? { label: tr('job_dialog.dismiss_failed'), run: act('dismiss', (res) => tr('job_dialog.parts_dismissed', { dismissed: res.dismissed })) } : null
+      failed && job.failed > 0 ? { label: tr('job_dialog.dismiss_failed'), run: act('dismiss', (res) => tr('job_dialog.parts_dismissed', { dismissed: res.dismissed })) } : null
     ]
   };
 }

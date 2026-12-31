@@ -132,14 +132,7 @@ type moveStatus struct {
 // runMove first makes sure the site answers at the new address, signed with its own key, then
 // lets it rewrite its addresses and takes the new address over.
 func (a *App) runMove(item store.JobItem, site store.Site, args map[string]any, actor string) (string, string) {
-	audit := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
-		return status, message
-	}
+	audit := func(status, message string) (string, string) { return a.itemDone(item, site, actor, status, message) }
 	if reason := moveAllowed(site); reason != "" {
 		return audit("failed", reason)
 	}
@@ -156,7 +149,7 @@ func (a *App) runMove(item store.JobItem, site store.Site, args map[string]any, 
 	}
 	moved := site
 	moved.Endpoint = endpoint
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), 2*time.Hour)
 	defer cancel()
 	// Only the site itself can answer signed with its key: then the new address leads to it.
 	if _, err := a.SendCommand(ctx, moved, "ping", nil, actor, 30*time.Second); err != nil {
@@ -180,6 +173,8 @@ func (a *App) runMove(item store.JobItem, site store.Site, args map[string]any, 
 			select {
 			case <-a.stop:
 				return &CommandError{"STOPPED", "@command.restarted"}
+			case <-ctx.Done():
+				return err
 			case <-time.After(10 * time.Second):
 			}
 		}

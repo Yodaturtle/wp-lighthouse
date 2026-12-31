@@ -174,17 +174,14 @@ func TestGatewayNeverReachesItsOwnMachine(t *testing.T) {
 
 // Without a list of allowed targets the gateway relays nothing and says so in the check.
 func TestGatewayWithoutAllowListRelaysNothing(t *testing.T) {
-	_, c, site := setup(t, nil)
+	h, c, site := setup(t, nil)
 	out, err := c.CheckAllow(context.Background())
 	if err != nil || !out.NoAllow || len(out.Allow) != 0 {
 		t.Fatalf("check: %+v %v", out, err)
 	}
-	req, _ := http.NewRequest(http.MethodGet, site.URL+"/", nil)
-	if resp, err := c.RoundTrip(req); err == nil || !strings.Contains(err.Error(), "no allow list") {
-		if resp != nil {
-			resp.Body.Close()
-		}
-		t.Fatalf("relayed without a list: %v", err)
+	// A Lighthouse before 1.14 names no list of its own.
+	if out := h.forward(context.Background(), Request{URL: site.URL + "/"}); out.Error != KindNoAllowList {
+		t.Fatalf("relayed without a list: %+v", out)
 	}
 	_, c, _ = setup(t, []string{".example.org", "127.0.0.1"})
 	if out, err := c.CheckAllow(context.Background()); err != nil || out.NoAllow || len(out.Allow) != 2 {

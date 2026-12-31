@@ -104,3 +104,59 @@ func TestPluginDocuments(t *testing.T) {
 		t.Fatal("documents survive the removal of the plugin")
 	}
 }
+
+// A new edition of a document takes the place of the one before, at its own plugin only.
+func TestDocumentReplacesItsPredecessor(t *testing.T) {
+	h := newHarness(t)
+	h.setupAndLogin()
+	one := h.upload(map[string][]byte{"one.zip": pluginZip("one", "1.0.0", "")}, false)[0].PluginID
+	two := h.upload(map[string][]byte{"two.zip": pluginZip("two", "1.0.0", "")}, false)[0].PluginID
+	h.uploadDocs(one, map[string][]byte{"Handbuch-1.0.md": []byte("alt")})
+	var match struct {
+		Files []struct {
+			PluginID int64 `json:"plugin_id"`
+			Replaces int64 `json:"replaces"`
+			Accepted bool  `json:"accepted"`
+		} `json:"files"`
+	}
+	h.must("POST", "/api/repo/docs/match", map[string]any{"names": []string{"Handbuch-1.1.md", "Fremd.md", "x.exe"}}, &match)
+	if len(match.Files) != 3 || match.Files[0].PluginID != one || match.Files[0].Replaces == 0 || match.Files[1].PluginID != 0 || match.Files[2].Accepted {
+		t.Fatalf("proposal: %+v", match)
+	}
+	send := func(plugin int64, name string) (int, []map[string]any) {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		w, _ := mw.CreateFormFile("files", name)
+		w.Write([]byte("neu"))
+		mw.Close()
+		req, _ := http.NewRequest("POST", h.srv.URL+"/api/repo/plugins/"+itoa(plugin)+"/docs?replace="+itoa(match.Files[0].Replaces), &buf)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		resp, err := h.client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var out struct {
+			Results []map[string]any `json:"results"`
+		}
+		json.NewDecoder(resp.Body).Decode(&out)
+		return resp.StatusCode, out.Results
+	}
+	if status, _ := send(two, "Handbuch-1.1.md"); status != http.StatusNotFound {
+		t.Fatalf("replaced a document of another plugin: %d", status)
+	}
+	if _, res := send(one, "Handbuch-1.1.html"); res[0]["ok"] != false {
+		t.Fatal("refused type accepted")
+	}
+	if docs, _ := h.app.Store.PluginDocs(one); len(docs) != 1 || docs[0].Filename != "Handbuch-1.0.md" {
+		t.Fatalf("a refused edition removed the old one: %+v", docs)
+	}
+	if status, res := send(one, "Handbuch-1.1.md"); status != 200 || res[0]["ok"] != true {
+		t.Fatalf("replace: %d %v", status, res)
+	}
+	docs, _ := h.app.Store.PluginDocs(one)
+	files, _ := os.ReadDir(filepath.Join(h.app.Cfg.DataDir, "docs", itoa(one)))
+	if len(docs) != 1 || docs[0].Filename != "Handbuch-1.1.md" || len(files) != 1 {
+		t.Fatalf("after the replacement: %+v, %d files", docs, len(files))
+	}
+}

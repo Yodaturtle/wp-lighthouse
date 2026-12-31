@@ -106,8 +106,18 @@ export const JOB_STATUS = {
   ok: { text: tr('common.state_done'), kind: 'ok' },
   failed: { text: tr('common.failed'), kind: 'error' },
   skipped: { text: tr('format.skipped'), kind: 'warn' },
-  dismissed: { text: tr('common.dismissed'), kind: '' }
+  dismissed: { text: tr('common.dismissed'), kind: '' },
+  cancelled: { text: tr('format.cancelled'), kind: 'warn' }
 };
+
+/** How a part of a job stands. now is in milliseconds, for the time a site still has to report back. */
+export function partState(it, now = Date.now()) {
+  if (it.answer_until) {
+    const minutes = Math.ceil((it.answer_until - now / 1000) / 60);
+    return { text: minutes > 0 ? tr('format.awaiting_minutes', { minutes }) : tr('format.awaiting_answer'), kind: 'info' };
+  }
+  return JOB_STATUS[it.status] || { text: it.status, kind: '' };
+}
 
 /** Security facts reported by the connector. "good" is the value that counts as unremarkable. */
 export const SEVERITY = {

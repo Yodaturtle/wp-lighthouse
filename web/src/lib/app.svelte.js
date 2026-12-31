@@ -15,6 +15,8 @@ export const app = $state({
   job: 0,
   // Unfinished jobs, refreshed in the background; rows and buttons show their state from it.
   running: [],
+  // Files about to be uploaded: { files, pluginId, done }.
+  intake: null,
   // Jobs finished in the last minutes, for the live view.
   recent: [],
   // True while the live stream is connected; otherwise the state is asked for at intervals.
@@ -253,6 +255,11 @@ export function canRepo() {
 
 // ---- toasts ----
 let toastId = 0;
+/** Opens the window for uploads with these files; pluginId when all of them are documents of one plugin. */
+export function takeIn(files, pluginId = 0, done = null) {
+  if (files?.length) app.intake = { files: [...files], pluginId, done };
+}
+
 export function toast(message, kind = 'ok') {
   const id = ++toastId;
   // A success message ends the unsaved state of open dialogs (see Dialog.svelte).

@@ -102,6 +102,8 @@ type App struct {
 	siteHTTP     *http.Client
 	remoteHTTP   *http.Client
 	wake         *wakeup
+	active       *activeItems
+	createMu     sync.Mutex // one job at a time is checked against the open ones and stored
 	stop         chan struct{}
 	workers      sync.WaitGroup
 	sharing      sync.Map // sites whose notes are being left on the site
@@ -164,7 +166,7 @@ type App struct {
 func New(cfg *config.Config, st *store.Store, ring *keys.Ring, log *slog.Logger, version string) (*App, error) {
 	a := &App{
 		Cfg: cfg, Store: st, Keys: ring, OIDC: &auth.OIDC{}, Keycloak: &auth.Keycloak{}, Entra: &auth.Entra{}, WPOrg: wporg.New(""), WID: wid.New(""), WPVuln: wpvuln.New(""), Log: log, Version: version,
-		wake: newWakeup(), stop: make(chan struct{}), pull: newPullQueue(),
+		wake: newWakeup(), active: newActiveItems(), stop: make(chan struct{}), pull: newPullQueue(),
 		siteHTTP: &http.Client{
 			// Redirects are not followed: a signed command must only ever reach the paired endpoint.
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -182,7 +184,7 @@ func New(cfg *config.Config, st *store.Store, ring *keys.Ring, log *slog.Logger,
 	if _, err := st.SetSettingIfMissing("instance_id", newUUID()); err != nil {
 		return nil, err
 	}
-	st.ResetRunningItems("@command.restarted")
+	st.ResetRunningItems("@command.restarted", "@jobs.cancelled_restart")
 	st.SkipBrokenChains("@jobs.msg_step_skipped")
 	a.mailer = newMailer()
 	a.migrateMail()
@@ -350,6 +352,15 @@ func (a *App) SetLanguage(code string) error {
 	a.Store.SetSetting("language", code)
 	lang.SetDefault(code)
 	return nil
+}
+
+// Go runs work in the background; stopping Lighthouse waits for it.
+func (a *App) Go(work func()) {
+	a.workers.Add(1)
+	go func() {
+		defer a.workers.Done()
+		work()
+	}()
 }
 
 // Paused reports whether sending commands to sites is halted.

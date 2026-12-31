@@ -120,16 +120,9 @@ func (a *App) planSettings(req JobRequest, site store.Site, actor string) ([]pla
 
 // runSettings saves the rights and settings of one site.
 func (a *App) runSettings(item store.JobItem, site store.Site, args map[string]any, actor string) (string, string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), 3*time.Minute)
 	defer cancel()
-	finish := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
-		return status, message
-	}
+	finish := func(status, message string) (string, string) { return a.itemDone(item, site, actor, status, message) }
 	var done []string
 	ref, _ := args["ref"].(string)
 	slug, _ := args["slug"].(string)

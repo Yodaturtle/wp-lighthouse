@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -69,25 +70,57 @@ func TestGateways(t *testing.T) {
 	}
 	h.must("PUT", "/api/sites/"+id+"/route", map[string]any{"route": "gw:" + created.Gateway.ID}, nil)
 
-	// Without a list of allowed targets the gateway relays nothing; Lighthouse says what to enter.
+	// The gateway takes the list of Lighthouse: the hosts of its sites, without anything in its container.
 	type allowView struct {
 		AllowState string   `json:"allow_state"`
 		Missing    []string `json:"missing"`
 		Suggest    string   `json:"suggest"`
+		Hosts      []string `json:"hosts"`
+		Extra      []string `json:"extra"`
 	}
 	var gws struct {
 		Gateways []allowView `json:"gateways"`
 	}
 	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/check", map[string]any{}, nil)
 	h.must("GET", "/api/gateways", nil, &gws)
-	if len(gws.Gateways) != 1 || gws.Gateways[0].AllowState != "none" || len(gws.Gateways[0].Missing) != 1 || gws.Gateways[0].Suggest != "127.0.0.1" {
-		t.Fatalf("gateway without a list: %+v", gws)
+	if len(gws.Gateways) != 1 || gws.Gateways[0].AllowState != "managed" || len(gws.Gateways[0].Missing) != 0 || !slices.Equal(gws.Gateways[0].Hosts, []string{"127.0.0.1"}) {
+		t.Fatalf("list of Lighthouse: %+v", gws)
+	}
+	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
+	// After a restart the gateway knows nothing; the next request hands the list over again.
+	replaceGateway := func(token string, allow []string) {
+		mu.Lock()
+		handler = gateway.NewHandlerLocal(token, allow, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
+		mu.Unlock()
+	}
+	replaceGateway(created.Token, nil)
+	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)
+
+	// Further targets are checked and kept.
+	if status, body := h.refusal("PUT", "/api/gateways/"+created.Gateway.ID, map[string]any{"name": "Partner", "url": gw.URL, "extra": []string{"https://x.example.org/"}}, nil); status != 400 || !strings.Contains(body, "x.example.org") {
+		t.Fatalf("address with a path accepted: %d %s", status, body)
+	}
+	if status, _ := h.call("PUT", "/api/gateways/"+created.Gateway.ID, map[string]any{"name": "Partner", "url": gw.URL, "extra": []string{".org"}}, nil); status != 400 {
+		t.Fatalf("a whole top-level domain accepted: %d", status)
+	}
+	h.must("PUT", "/api/gateways/"+created.Gateway.ID, map[string]any{"name": "Partner", "url": gw.URL, "extra": []string{"WWW.Example.org ", ".example.net", "www.example.org"}}, nil)
+	h.must("GET", "/api/gateways", nil, &gws)
+	if !slices.Equal(gws.Gateways[0].Extra, []string{".example.net", "www.example.org"}) {
+		t.Fatalf("further targets: %+v", gws)
+	}
+
+	// The container may set a limit; what it leaves out is not reached, and Lighthouse says so.
+	replaceGateway(created.Token, []string{".example.net", "www.example.org"})
+	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/check", map[string]any{}, nil)
+	h.must("GET", "/api/gateways", nil, &gws)
+	if gws.Gateways[0].AllowState != "limited" || !slices.Equal(gws.Gateways[0].Missing, []string{"127.0.0.1"}) || gws.Gateways[0].Suggest != ".example.net,www.example.org,127.0.0.1" {
+		t.Fatalf("limit of the container: %+v", gws)
 	}
 	if status, _ := h.call("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil); status == 200 {
-		t.Fatal("refreshed through a gateway without a list")
+		t.Fatal("refreshed past the limit of the container")
 	}
-	if _, body := h.get("/api/sites/" + id); !strings.Contains(body, "keine Freigabeliste") {
-		t.Fatalf("site error without a list: %s", body)
+	if _, body := h.get("/api/sites/" + id); !strings.Contains(body, "LIGHTHOUSE_GATEWAY_ALLOW") {
+		t.Fatalf("site error at the limit: %s", body)
 	}
 	var notes struct {
 		Items []struct {
@@ -96,15 +129,15 @@ func TestGateways(t *testing.T) {
 		} `json:"items"`
 	}
 	h.must("GET", "/api/notifications", nil, &notes)
-	if len(notes.Items) == 0 || notes.Items[0].Subject != "Gateway „Partner“ leitet nichts weiter" || !strings.Contains(notes.Items[0].Body, "LIGHTHOUSE_GATEWAY_ALLOW=127.0.0.1") {
+	if len(notes.Items) == 0 || notes.Items[0].Subject != "Gateway „Partner“: Seiten nicht freigegeben" || !strings.Contains(notes.Items[0].Body, "LIGHTHOUSE_GATEWAY_ALLOW=.example.net,www.example.org,127.0.0.1") {
 		t.Fatalf("notification: %+v", notes.Items)
 	}
 	mu.Lock()
-	handler = gateway.NewHandlerLocal(created.Token, []string{"127.0.0.1"}, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
+	handler = gateway.NewHandlerLocal(created.Token, []string{"127.0.0.1", ".example.net", "www.example.org"}, "test-gw", slog.New(slog.NewTextHandler(io.Discard, nil)), true)
 	mu.Unlock()
 	h.must("POST", "/api/gateways/"+created.Gateway.ID+"/check", map[string]any{}, nil)
 	h.must("GET", "/api/gateways", nil, &gws)
-	if gws.Gateways[0].AllowState != "list" || len(gws.Gateways[0].Missing) != 0 {
+	if gws.Gateways[0].AllowState != "limited" || len(gws.Gateways[0].Missing) != 0 {
 		t.Fatalf("gateway with a list: %+v", gws)
 	}
 	h.must("POST", "/api/sites/"+id+"/refresh", map[string]any{}, nil)

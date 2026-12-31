@@ -142,16 +142,9 @@ func (a *App) planRestore(req JobRequest, site store.Site, actor string) ([]plan
 // runRestore hands the archives of a backup to the site piece by piece and then lets the site
 // unpack them step by step until it reports the restore complete.
 func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]any, actor string) (string, string) {
-	ctx, cancel := context.WithTimeout(context.Background(), restoreTimeout)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), restoreTimeout)
 	defer cancel()
-	audit := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
-		return status, message
-	}
+	audit := func(status, message string) (string, string) { return a.itemDone(item, site, actor, status, message) }
 	id, _ := args["backup_id"].(float64)
 	b, err := a.Store.Backup(int64(id))
 	if err != nil {
@@ -190,15 +183,20 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 			select {
 			case <-a.stop:
 				return &CommandError{"STOPPED", "@command.restarted"}
+			case <-ctx.Done():
+				return err
 			case <-time.After(10 * time.Second):
 			}
 		}
 		return err
 	}
 	var st restoreStatus
+	applying := false // from here on the site is being changed
 	fail := func(message string) (string, string) {
-		var gone map[string]any
-		send("restore.cancel", map[string]any{}, &gone)
+		a.tidySite(site, "restore.cancel", actor)
+		if applying && a.active.cancelled(item.ID) {
+			message = "@jobs.cancelled_restore"
+		}
 		return audit("failed", message)
 	}
 
@@ -278,6 +276,7 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 		}
 		f.Close()
 	}
+	applying = true
 	for {
 		select {
 		case <-a.stop:
@@ -320,6 +319,8 @@ func (a *App) runRestore(item store.JobItem, site store.Site, args map[string]an
 		select {
 		case <-a.stop:
 			return fail("@command.restarted")
+		case <-ctx.Done():
+			return fail("@command.timeout")
 		case <-time.After(restorePoll):
 		}
 	}
@@ -331,7 +332,7 @@ func (a *App) archiveFacts(b store.Backup, archive string) (int64, string, bool)
 		return 0, "", false
 	}
 	if b.Format == 2 {
-		built, err := a.builtArchives(b)
+		built, err := a.builtArchives(b, archive)
 		if err != nil {
 			return 0, "", false
 		}

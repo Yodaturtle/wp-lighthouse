@@ -61,16 +61,9 @@ func (a *App) fetchedDir() string { return filepath.Join(a.Cfg.DataDir, "fetched
 // What arrives is taken as bytes of a file: checked against the size and hash the site named,
 // bounded, never unpacked.
 func (a *App) runPack(item store.JobItem, site store.Site, args map[string]any, actor string) (string, string) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), time.Hour)
 	defer cancel()
-	finish := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
-		return status, message
-	}
+	finish := func(status, message string) (string, string) { return a.itemDone(item, site, actor, status, message) }
 	// A piece that got lost on the way is asked for again: reading does not change anything.
 	send := func(command string, cargs map[string]any, out any) error {
 		var err error
@@ -92,6 +85,8 @@ func (a *App) runPack(item store.JobItem, site store.Site, args map[string]any, 
 			select {
 			case <-a.stop:
 				return &CommandError{"STOPPED", "@command.restarted"}
+			case <-ctx.Done():
+				return err
 			case <-time.After(5 * time.Second):
 			}
 		}

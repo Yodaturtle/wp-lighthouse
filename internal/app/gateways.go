@@ -7,9 +7,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"net/url"
 	"slices"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -87,6 +85,7 @@ func (a *App) buildRoutes() map[string]hostRoute {
 		return out
 	}
 	clients := map[string]*gateway.Client{}
+	hosts := map[string][]string{} // gateway -> hosts of its sites
 	for _, site := range sites {
 		kind, id := parseRoute(site.Route)
 		if kind == "" || site.RemoteID != 0 {
@@ -102,14 +101,42 @@ func (a *App) buildRoutes() map[string]hostRoute {
 		}
 		for _, raw := range []string{site.URL, site.Endpoint} {
 			if u, err := parseHTTPURL(raw); err == nil {
-				out[strings.ToLower(u.Hostname())] = hostRoute{kind, c}
+				host := strings.ToLower(u.Hostname())
+				out[host] = hostRoute{kind, c}
+				hosts[id] = append(hosts[id], host)
 			}
+		}
+	}
+	for id, c := range clients {
+		if c != nil {
+			c.Allow = gateway.NormalAllow(append(c.Allow, hosts[id]...))
 		}
 	}
 	return out
 }
 
-// gatewayClient returns a client for the gateway, or nil when it is gone or unreadable.
+// gatewayHosts lists the hosts of the sites that are reached through a gateway.
+func (a *App) gatewayHosts(id string) []string {
+	hosts := []string{}
+	sites, err := a.Store.Sites()
+	if err != nil {
+		return hosts
+	}
+	for _, site := range sites {
+		if kind, gw := parseRoute(site.Route); kind == "" || gw != id || site.RemoteID != 0 {
+			continue
+		}
+		for _, raw := range []string{site.URL, site.Endpoint} {
+			if u, err := parseHTTPURL(raw); err == nil {
+				hosts = append(hosts, u.Hostname())
+			}
+		}
+	}
+	return gateway.NormalAllow(hosts)
+}
+
+// gatewayClient returns a client for the gateway, or nil when it is gone or unreadable. Its list
+// holds the further targets only; whoever sends requests adds the hosts of the sites.
 func (a *App) gatewayClient(id string) *gateway.Client {
 	g, err := a.Store.Gateway(id)
 	if err != nil {
@@ -120,7 +147,7 @@ func (a *App) gatewayClient(id string) *gateway.Client {
 		a.Log.Warn("gateway token unreadable", "gateway", g.Name, "err", err)
 		return nil
 	}
-	return &gateway.Client{Name: g.Name, URL: g.URL, Token: token, HTTP: a.gatewayHTTP}
+	return &gateway.Client{Name: g.Name, URL: g.URL, Token: token, HTTP: a.gatewayHTTP, Allow: gateway.NormalAllow(strings.Split(g.Extra, "\n"))}
 }
 
 func (a *App) preferGateway(host string) bool {
@@ -238,8 +265,25 @@ func (a *App) CreateGateway(name, rawURL, actor, ip string) (store.Gateway, stri
 	return g, token, nil
 }
 
-// UpdateGateway changes name and address of a gateway.
-func (a *App) UpdateGateway(id, name, rawURL, actor, ip string) (store.Gateway, error) {
+// maxGatewayExtra bounds the further targets of a gateway.
+const maxGatewayExtra = 200
+
+// gatewayExtra checks the further targets of a gateway: host names, or endings like ".example.org".
+func gatewayExtra(list []string) (string, error) {
+	out := gateway.NormalAllow(list)
+	if len(out) > maxGatewayExtra {
+		return "", InvalidP("errors.gateway_allow_many", lang.Params{"max": maxGatewayExtra})
+	}
+	for _, e := range out {
+		if !gateway.ValidAllow(e) {
+			return "", InvalidP("errors.gateway_allow_entry", lang.Params{"entry": truncateText(e, 80)})
+		}
+	}
+	return strings.Join(out, "\n"), nil
+}
+
+// UpdateGateway changes name, address and further targets of a gateway.
+func (a *App) UpdateGateway(id, name, rawURL string, extra []string, actor, ip string) (store.Gateway, error) {
 	g, err := a.Store.Gateway(id)
 	if err != nil {
 		return g, Fail(http.StatusNotFound, "NOT_FOUND", "errors.gateway_not_found")
@@ -252,11 +296,18 @@ func (a *App) UpdateGateway(id, name, rawURL, actor, ip string) (store.Gateway, 
 	if err != nil {
 		return g, err
 	}
-	if err := a.Store.UpdateGateway(id, name, u); err != nil {
+	targets, err := gatewayExtra(extra)
+	if err != nil {
+		return g, err
+	}
+	if err := a.Store.UpdateGateway(id, name, u, targets); err != nil {
 		return g, err
 	}
 	a.InvalidateRoutes()
 	a.Store.Audit(actor, ip, "gateway.update", name, lang.Ref("auditlog.gateway_update", lang.Params{"url": u}))
+	if targets != g.Extra {
+		a.Store.Audit(actor, ip, "gateway.allow", name, lang.Ref("auditlog.gateway_allow", lang.Params{"targets": strings.ReplaceAll(targets, "\n", ", ")}))
+	}
 	return a.Store.Gateway(id)
 }
 
@@ -318,7 +369,11 @@ func (a *App) CheckGateway(ctx context.Context, id string) (store.Gateway, error
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
+	c.Allow = gateway.NormalAllow(append(c.Allow, a.gatewayHosts(id)...))
 	out, err := c.CheckAllow(ctx)
+	if err == nil && out.Managed && out.AllowRev != gateway.AllowRev(c.Allow) {
+		err = c.SendAllow(ctx) // the gateway was restarted, or the list changed since
+	}
 	problem, allow := "", ""
 	if err != nil {
 		problem = gatewayProblem(err)
@@ -336,14 +391,18 @@ func (a *App) CheckGateway(ctx context.Context, id string) (store.Gateway, error
 // gatewayAllowValue is what a check says about the list of allowed targets, as it is stored.
 func gatewayAllowValue(out gateway.Response) string {
 	switch {
-	case out.NoAllow:
+	case out.NoAllow && !out.Managed:
 		return "[]"
-	case len(out.Allow) > 0:
+	case len(out.Allow) > 0 || out.Managed:
 		list := []string{}
 		for _, a := range out.Allow {
 			if a = reportText(a, 200); a != "" && len(list) < 200 {
 				list = append(list, a)
 			}
+		}
+		if out.Managed {
+			raw, _ := json.Marshal(managedAllow{Limit: list})
+			return string(raw)
 		}
 		raw, _ := json.Marshal(list)
 		return string(raw)
@@ -352,13 +411,24 @@ func gatewayAllowValue(out gateway.Response) string {
 	return "old"
 }
 
+// managedAllow is what is stored about a gateway that takes the list of Lighthouse: the limit its
+// container sets, if any.
+type managedAllow struct {
+	Limit []string `json:"limit"`
+}
+
 // GatewayView is a gateway with what its list of allowed targets means for its sites.
 type GatewayView struct {
 	store.Gateway
-	// AllowState: "" not known yet, "none" no list (relays nothing), "list", "old" (a version
-	// that relays to every host).
-	AllowState string   `json:"allow_state"`
-	Allow      []string `json:"allow"`
+	// AllowState: "" not known yet, "managed" the gateway goes by the list of Lighthouse,
+	// "limited" the same within the limit of its container. Versions before 1.14 know only the
+	// list of the container: "list", "none" (relays nothing) or "old" (relays to every host).
+	AllowState string `json:"allow_state"`
+	// Allow is the list or limit of the container; Hosts are those of the sites, Extra the
+	// further targets, which together make the list of Lighthouse.
+	Allow []string `json:"allow"`
+	Hosts []string `json:"hosts"`
+	Extra []string `json:"extra"`
 	// Missing are the hosts of its sites the list leaves out; Suggest a value for
 	// LIGHTHOUSE_GATEWAY_ALLOW that covers all of them.
 	Missing []string `json:"missing"`
@@ -367,11 +437,17 @@ type GatewayView struct {
 
 // ViewGateway describes the list of allowed targets of a gateway against the sites it serves.
 func (a *App) ViewGateway(g store.Gateway) GatewayView {
-	v := GatewayView{Gateway: g, Allow: []string{}, Missing: []string{}}
-	switch g.Allow {
-	case "":
-	case "old":
+	v := GatewayView{Gateway: g, Allow: []string{}, Missing: []string{}, Hosts: a.gatewayHosts(g.ID), Extra: gateway.NormalAllow(strings.Split(g.Extra, "\n"))}
+	var managed managedAllow
+	switch {
+	case g.Allow == "":
+	case g.Allow == "old":
 		v.AllowState = "old"
+	case strings.HasPrefix(g.Allow, "{") && json.Unmarshal([]byte(g.Allow), &managed) == nil:
+		v.AllowState = "managed"
+		if len(managed.Limit) > 0 {
+			v.AllowState, v.Allow = "limited", managed.Limit
+		}
 	default:
 		json.Unmarshal([]byte(g.Allow), &v.Allow)
 		if v.Allow == nil {
@@ -382,24 +458,8 @@ func (a *App) ViewGateway(g store.Gateway) GatewayView {
 			v.AllowState = "none"
 		}
 	}
-	hosts := []string{}
-	if sites, err := a.Store.Sites(); err == nil {
-		for _, site := range sites {
-			if site.Route != RouteGatewayPref+g.ID && site.Route != RouteAutoPref+g.ID {
-				continue
-			}
-			u, err := url.Parse(site.URL)
-			if err != nil || u.Hostname() == "" {
-				continue
-			}
-			host := strings.ToLower(u.Hostname())
-			if !slices.Contains(hosts, host) {
-				hosts = append(hosts, host)
-			}
-		}
-	}
-	sort.Strings(hosts)
-	if v.AllowState == "list" || v.AllowState == "none" {
+	hosts := gateway.NormalAllow(append(slices.Clone(v.Hosts), v.Extra...))
+	if v.AllowState == "list" || v.AllowState == "none" || v.AllowState == "limited" {
 		for _, h := range hosts {
 			if !gateway.Allows(v.Allow, h) {
 				v.Missing = append(v.Missing, h)
@@ -459,6 +519,8 @@ func (a *App) noteGatewayAllow(v GatewayView) {
 	switch {
 	case v.AllowState == "old":
 		subject, body = l.T("gateways.note_old_subject", p), l.T("gateways.note_old_body", p)
+	case v.AllowState == "limited":
+		body = l.T("gateways.note_limited_body", p)
 	case v.AllowState == "none":
 		subject, body = l.T("gateways.note_none_subject", p), l.T("gateways.note_none_body", p)
 	}
@@ -499,6 +561,8 @@ func gatewayProblem(err error) string {
 		return "@monitor.gateway_not_allowed"
 	case ge.Reason == "no allow list on the gateway":
 		return "@monitor.gateway_no_allow"
+	case strings.HasPrefix(ge.Reason, "internal address"):
+		return "@monitor.gateway_internal"
 	}
 	return lang.Ref("monitor.gateway_other", lang.Params{"error": truncateText(ge.Reason, 160)})
 }

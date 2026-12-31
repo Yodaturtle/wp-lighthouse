@@ -18,7 +18,9 @@ type Job struct {
 	Failed     int    `json:"failed"`
 	Open       int    `json:"open"`
 	// Dismissed: failed parts somebody set aside; they no longer count as failed.
-	Dismissed int       `json:"dismissed"`
+	Dismissed int `json:"dismissed"`
+	// Cancelled: parts somebody ended before they were through.
+	Cancelled int       `json:"cancelled"`
 	Items     []JobItem `json:"items,omitempty"`
 }
 
@@ -38,6 +40,8 @@ type JobItem struct {
 	// Chained marks a step of a sequence on one site: the steps after a failed one are not
 	// carried out, and a failed step is not repeated on its own.
 	Chained bool `json:"chained,omitempty"`
+	// AnswerUntil: the site has the command and its result is waited for until then.
+	AnswerUntil int64 `json:"answer_until,omitempty"`
 }
 
 // chainMark is how the arguments of an item name the sequence it belongs to.
@@ -53,11 +57,12 @@ const jobCols = `j.id, j.kind, j.title, j.created_by, j.created_at, j.finished_a
  (SELECT COUNT(*) FROM job_items i WHERE i.job_id=j.id AND i.status='ok' AND i.command<>'final.report'),
  (SELECT COUNT(*) FROM job_items i WHERE i.job_id=j.id AND i.status='failed' AND i.command<>'final.report'),
  (SELECT COUNT(*) FROM job_items i WHERE i.job_id=j.id AND i.status IN ('queued','running')),
- (SELECT COUNT(*) FROM job_items i WHERE i.job_id=j.id AND i.status='dismissed' AND i.command<>'final.report')`
+ (SELECT COUNT(*) FROM job_items i WHERE i.job_id=j.id AND i.status='dismissed' AND i.command<>'final.report'),
+ (SELECT COUNT(*) FROM job_items i WHERE i.job_id=j.id AND i.status='cancelled' AND i.command<>'final.report')`
 
 func scanJob(r *sql.Rows) (Job, error) {
 	var j Job
-	err := r.Scan(&j.ID, &j.Kind, &j.Title, &j.CreatedBy, &j.CreatedAt, &j.FinishedAt, &j.Total, &j.OK, &j.Failed, &j.Open, &j.Dismissed)
+	err := r.Scan(&j.ID, &j.Kind, &j.Title, &j.CreatedBy, &j.CreatedAt, &j.FinishedAt, &j.Total, &j.OK, &j.Failed, &j.Open, &j.Dismissed, &j.Cancelled)
 	return j, err
 }
 
@@ -217,9 +222,41 @@ func (s *Store) ClaimNextItem() (JobItem, bool) {
 
 // FinishItem stores the result of an item and closes the job when it was the last one.
 func (s *Store) FinishItem(id, jobID int64, status, message string) {
-	s.db.Exec(`UPDATE job_items SET status=?, message=?, finished_at=? WHERE id=?`, status, message, now(), id)
-	s.db.Exec(`UPDATE jobs SET finished_at=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM job_items WHERE job_id=? AND status IN ('queued','running'))`, now(), jobID, jobID)
+	s.db.Exec(`UPDATE job_items SET status=?, message=?, finished_at=? WHERE id=? AND status IN ('queued','running')`, status, message, now(), id)
+	s.closeJob(jobID)
 	s.changed("jobs")
+}
+
+// EndItem finishes an item that is still in the given state and reports whether it was.
+func (s *Store) EndItem(id, jobID int64, from, status, message string) bool {
+	res, err := s.db.Exec(`UPDATE job_items SET status=?, message=?, finished_at=? WHERE id=? AND status=?`, status, message, now(), id, from)
+	if err != nil {
+		return false
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return false
+	}
+	s.closeJob(jobID)
+	s.changed("jobs")
+	return true
+}
+
+// CorrectItem replaces the note of a cancelled item by the result its site reported afterwards.
+func (s *Store) CorrectItem(id int64, status, message string) {
+	s.db.Exec(`UPDATE job_items SET status=?, message=?, finished_at=? WHERE id=? AND status='cancelled'`, status, message, now(), id)
+	s.changed("jobs")
+}
+
+// ItemRunning reports whether an item is in work.
+func (s *Store) ItemRunning(id int64) bool {
+	var n int
+	s.db.QueryRow(`SELECT COUNT(*) FROM job_items WHERE id=? AND status='running'`, id).Scan(&n)
+	return n == 1
+}
+
+// closeJob marks a job as finished once none of its items waits or runs.
+func (s *Store) closeJob(jobID int64) {
+	s.db.Exec(`UPDATE jobs SET finished_at=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM job_items WHERE job_id=? AND status IN ('queued','running'))`, now(), jobID, jobID)
 }
 
 // SiteHistoryEntry is one part of a job that concerned a given site.
@@ -264,13 +301,13 @@ func (s *Store) DismissFailed(jobID int64) (int64, error) {
 	return res.RowsAffected()
 }
 
-// RequeueFailed puts the failed items of a job back into the queue.
+// RequeueFailed puts the failed and cancelled items of a job back into the queue.
 func (s *Store) RequeueFailed(jobID int64) (int64, error) {
 	// The closing inventory of a site runs again after the repeated parts; one that failed itself is repeated too.
 	s.db.Exec(`UPDATE job_items SET status='queued', message='', started_at=0, finished_at=0 WHERE job_id=? AND command='final.report'
-		AND (status='failed' OR site_id IN (SELECT site_id FROM job_items WHERE job_id=? AND status='failed' AND command<>'final.report' AND instr(args, ?)=0))`, jobID, jobID, chainMark)
+		AND (status IN ('failed','cancelled') OR site_id IN (SELECT site_id FROM job_items WHERE job_id=? AND status IN ('failed','cancelled') AND command<>'final.report' AND instr(args, ?)=0))`, jobID, jobID, chainMark)
 	// A failed step of a sequence is not repeated on its own; the sequence is planned anew instead.
-	res, err := s.db.Exec(`UPDATE job_items SET status='queued', message='', started_at=0, finished_at=0 WHERE job_id=? AND status='failed' AND instr(args, ?)=0`, jobID, chainMark)
+	res, err := s.db.Exec(`UPDATE job_items SET status='queued', message='', started_at=0, finished_at=0 WHERE job_id=? AND status IN ('failed','cancelled') AND instr(args, ?)=0`, jobID, chainMark)
 	if err != nil {
 		return 0, err
 	}
@@ -280,9 +317,10 @@ func (s *Store) RequeueFailed(jobID int64) (int64, error) {
 	return res.RowsAffected()
 }
 
-// ResetRunningItems marks items that were running during a restart as failed.
-func (s *Store) ResetRunningItems(message string) {
-	// Items a site fetched in pull mode keep running: the site reports their result with its next poll.
+// ResetRunningItems ends the items that were running during a restart. Where the site already has
+// the command, the item counts as cancelled: its result, should it come, still replaces the note.
+func (s *Store) ResetRunningItems(message, sent string) {
+	s.db.Exec(`UPDATE job_items SET status='cancelled', message=?, finished_at=? WHERE status='running' AND nonce<>''`, sent, now())
 	s.db.Exec(`UPDATE job_items SET status='failed', message=?, finished_at=? WHERE status='running' AND nonce=''`, message, now())
 	s.db.Exec(`UPDATE jobs SET finished_at=? WHERE finished_at=0 AND NOT EXISTS (SELECT 1 FROM job_items WHERE job_id=jobs.id AND status IN ('queued','running'))`, now())
 	s.changed("jobs")
@@ -292,7 +330,7 @@ func (s *Store) ResetRunningItems(message string) {
 // before them failed, as after a restart in the middle of a sequence.
 func (s *Store) SkipBrokenChains(message string) {
 	s.db.Exec(`UPDATE job_items SET status='skipped', message=?, finished_at=? WHERE status='queued' AND instr(args, ?)>0
-		AND EXISTS (SELECT 1 FROM job_items f WHERE f.job_id=job_items.job_id AND f.site_id=job_items.site_id AND f.status='failed' AND f.id<job_items.id AND instr(f.args, ?)>0)`,
+		AND EXISTS (SELECT 1 FROM job_items f WHERE f.job_id=job_items.job_id AND f.site_id=job_items.site_id AND f.status IN ('failed','cancelled') AND f.id<job_items.id AND instr(f.args, ?)>0)`,
 		message, now(), chainMark, chainMark)
 	s.db.Exec(`UPDATE jobs SET finished_at=? WHERE finished_at=0 AND NOT EXISTS (SELECT 1 FROM job_items WHERE job_id=jobs.id AND status IN ('queued','running'))`, now())
 	s.changed("jobs")

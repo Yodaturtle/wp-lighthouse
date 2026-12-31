@@ -4,9 +4,10 @@
   // Which plugin runs on which site in which version.
   import { onMount, untrack } from 'svelte';
   import { get } from '../lib/api.js';
-  import { app, fail, go } from '../lib/app.svelte.js';
+  import { app, canRepo, fail, go, takeIn } from '../lib/app.svelte.js';
   import { SOURCE_LABELS } from '../lib/format.js';
   import DataTable from '../components/DataTable.svelte';
+  import DropTarget from '../components/DropTarget.svelte';
   import FilterSelect from '../components/FilterSelect.svelte';
   import PluginDialog from '../components/PluginDialog.svelte';
   import { pluginMenu } from '../lib/menus.js';
@@ -62,6 +63,7 @@
 <PluginTabs current="plugins">
 </PluginTabs>
 
+<DropTarget enabled={canRepo()} label={tr('intake.drop_here')} ondrop={(files) => takeIn(files)}>
 <div class="card">
   <DataTable rows={shown} {columns} persist="plugins" menu={pluginMenu} bind:selected rowKey={(r) => r.slug} sortKey="name" searchPlaceholder={tr('common.search_plugin')} empty={tr('plugins.no_inventory_yet')} onrow={open} count={[tr('common.plugin'), tr('common.plugins')]} total={rows.length}>
     {#snippet selection()}
@@ -78,6 +80,7 @@
     {/snippet}
   </DataTable>
 </div>
+</DropTarget>
 
 {#if current}
   {#key current.slug}

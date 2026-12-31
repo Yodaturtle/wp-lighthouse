@@ -6,6 +6,7 @@ import (
 	"lighthouse/internal/lang"
 	"regexp"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -102,7 +103,18 @@ func (a *App) jobWorker(index int) {
 			}
 			continue
 		}
+		a.active.begin(item.ID)
+		if !a.Store.ItemRunning(item.ID) {
+			a.active.end(item.ID) // cancelled between taking it and starting
+			continue
+		}
 		status, message := a.runItem(item)
+		if cancelled := a.active.end(item.ID); cancelled && status != "ok" {
+			status = statusCancelled
+			if !strings.HasPrefix(message, cancelNote) {
+				message = "@jobs.cancelled_sent"
+			}
+		}
 		if status != statusWaiting {
 			a.finishItem(item, status, message)
 		}
@@ -129,7 +141,7 @@ func (a *App) runItem(item store.JobItem) (status, message string) {
 	}
 	if item.Command == PrivacyFetch && (site.RemoteID != 0 || site.Mode != "pull") {
 		_, actor := itemArguments(item)
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		ctx, cancel := context.WithTimeout(a.itemContext(item.ID), 2*time.Minute)
 		defer cancel()
 		n, err := a.FetchPrivacy(ctx, site, actor)
 		return a.privacyItemDone(item, site, actor, n, err)
@@ -162,17 +174,15 @@ func (a *App) runItem(item store.JobItem) (status, message string) {
 	}
 	if item.Command == SecurityCheck {
 		// Not a single command: Lighthouse looks at the site from outside and asks it to check its files.
-		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+		ctx, cancel := context.WithTimeout(a.itemContext(item.ID), 4*time.Minute)
 		defer cancel()
 		message, err := a.SecurityCheckNow(ctx, site, actor)
 		if err != nil {
-			a.Store.Audit(actor, "", "job.item_failed", site.Name, lang.Pair(item.Label, err.Error()))
-			return "failed", err.Error()
+			return a.itemDone(item, site, actor, "failed", err.Error())
 		}
-		a.Store.Audit(actor, "", "job.item_ok", site.Name, lang.Pair(item.Label, message))
-		return "ok", message
+		return a.itemDone(item, site, actor, "ok", message)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), timeout+10*time.Second)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), timeout+10*time.Second)
 	defer cancel()
 	// The nonce is stored first: a site that queues the command reports the result later under it.
 	nonce := keys.RandomToken(16)
@@ -181,6 +191,10 @@ func (a *App) runItem(item store.JobItem) (status, message string) {
 		return "ok", lang.Ref("jobs.msg_follows", nil)
 	}
 	data, err := a.sendCommand(ctx, site, wireCommand(site, item.Command), args, actor, timeout, nonce)
+	if err != nil && a.active.cancelled(item.ID) {
+		// Ended here; whether the site carries it out all the same shows its answer or the next inventory.
+		return a.itemDone(item, site, actor, "failed", "@jobs.cancelled_sent")
+	}
 	if ce, ok := err.(*CommandError); ok && site.Mode != "pull" && queuedBySite[item.Command] {
 		switch {
 		case ce.Code == "QUEUED":
@@ -433,13 +447,8 @@ func (a *App) finishItem(item store.JobItem, status, message string) {
 	if chain, _ := args[chainKey].(string); chain != "" {
 		a.Store.SkipChain(item.JobID, item.SiteID, chain, "@jobs.msg_step_skipped")
 		if fb, ok := args[fallbackKey].(map[string]any); ok {
-			command, _ := fb["command"].(string)
-			label, _ := fb["label"].(string)
-			fbArgs, _ := fb["args"].(map[string]any)
 			actor, _ := args["_actor"].(string)
-			if command != "" && fbArgs != nil {
-				a.Store.AddJobItem(item.JobID, store.JobItem{SiteID: item.SiteID, SiteName: item.SiteName, Command: command, Label: label, Args: itemArgs(actor, fbArgs)})
-			}
+			a.addFallback(item, fb, actor)
 		}
 	}
 	a.Store.FinishItem(item.ID, item.JobID, status, message)
@@ -449,13 +458,11 @@ func (a *App) finishItem(item store.JobItem, status, message string) {
 // privacyItemDone finishes a job item that read the privacy reports of a site.
 func (a *App) privacyItemDone(item store.JobItem, site store.Site, actor string, n int, err error) (string, string) {
 	if err != nil {
-		a.Store.Audit(actor, "", "job.item_failed", site.Name, lang.Pair(item.Label, err.Error()))
-		return "failed", err.Error()
+		return a.itemDone(item, site, actor, "failed", err.Error())
 	}
 	message := lang.Ref("jobs.msg_privacy", lang.Params{"count": n})
 	if n == 0 {
 		message = lang.Ref("jobs.msg_privacy_none", nil)
 	}
-	a.Store.Audit(actor, "", "job.item_ok", site.Name, lang.Pair(item.Label, message))
-	return "ok", message
+	return a.itemDone(item, site, actor, "ok", message)
 }

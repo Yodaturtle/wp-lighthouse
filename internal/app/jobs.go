@@ -219,11 +219,9 @@ func (a *App) PlanJob(req JobRequest, actor string, grants auth.Grants) (*JobPla
 		}
 	}
 	plan.closing = closing
+	a.dropOpenWork(plan)
 	if len(plan.items) == 0 {
-		if len(plan.Skipped) > 0 {
-			return nil, InvalidP("errors.nothing_to_do_because", lang.Params{"reason": plan.Skipped[0]})
-		}
-		return nil, Invalid("errors.nothing_to_do")
+		return nil, nothingLeft(plan)
 	}
 	sites := map[string]bool{}
 	for _, it := range plan.items {
@@ -328,6 +326,13 @@ func (a *App) PlanJob(req JobRequest, actor string, grants auth.Grants) (*JobPla
 
 // CreateJob stores a planned job and wakes the workers.
 func (a *App) CreateJob(plan *JobPlan, actor, ip string) (int64, error) {
+	// Checked again while no other job is stored: two clicks at the same moment give one job.
+	a.createMu.Lock()
+	defer a.createMu.Unlock()
+	a.dropOpenWork(plan)
+	if len(plan.items) == 0 {
+		return 0, nothingLeft(plan)
+	}
 	items := make([]store.JobItem, 0, len(plan.items)+len(plan.closing))
 	for _, p := range plan.items {
 		items = append(items, p.item)

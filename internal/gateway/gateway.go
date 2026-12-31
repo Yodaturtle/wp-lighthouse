@@ -55,8 +55,10 @@ const (
 	KindDNS              = "dns"
 	KindCert             = "cert"
 	KindRoute            = "route"
-	KindRefusedByGateway = "denied"   // the target is not allowed on this gateway
-	KindNoAllowList      = "no_allow" // the gateway has no list of allowed targets and relays nothing
+	KindRefusedByGateway = "denied"      // the target is not allowed on this gateway
+	KindNoAllowList      = "no_allow"    // the gateway has no list of allowed targets and relays nothing
+	KindStaleAllow       = "stale_allow" // the list of Lighthouse held here is not its current one
+	KindInternal         = "internal"    // the address belongs to an internal network
 	KindOther            = "other"
 )
 
@@ -67,6 +69,8 @@ type Request struct {
 	Header  map[string][]string `json:"header,omitempty"`
 	Body    []byte              `json:"body,omitempty"`
 	Timeout int                 `json:"timeout,omitempty"` // seconds
+	// AllowRev names the list of allowed targets Lighthouse goes by (from version 1.14).
+	AllowRev string `json:"allow_rev,omitempty"`
 }
 
 // Response is what the gateway got back from the site, or why it got nothing.
@@ -78,10 +82,13 @@ type Response struct {
 	Error        string              `json:"error,omitempty"`
 	Detail       string              `json:"detail,omitempty"`
 	Version      string              `json:"version,omitempty"`
-	// Allow is the list of allowed targets, sent with the answer to a check; NoAllow says that
-	// the list is empty and the gateway relays nothing.
+	// Allow is the limit of the container, sent with the answer to a check; NoAllow says that
+	// there is neither a limit nor a list of Lighthouse, so that the gateway relays nothing.
 	Allow   []string `json:"allow,omitempty"`
 	NoAllow bool     `json:"no_allow,omitempty"`
+	// Managed: the gateway takes the list of Lighthouse; AllowRev names the one it holds.
+	Managed  bool   `json:"managed,omitempty"`
+	AllowRev string `json:"allow_rev,omitempty"`
 }
 
 func bodyHash(b []byte) string {
@@ -108,10 +115,11 @@ func VerifyAnswer(token, nonce string, body []byte, signature string) bool {
 	return hmac.Equal([]byte(SignAnswer(token, nonce, body)), []byte(signature))
 }
 
-// Handler serves the gateway: /relay for signed envelopes, /check to test the token, /healthz.
+// Handler serves the gateway: /relay for signed envelopes, /check to test the token, /allow for
+// the list of allowed targets, /healthz.
 type Handler struct {
 	Token   string
-	Allow   []string // host names or suffixes (".example.org"); empty: no host
+	Allow   []string // limit of the container: host names or suffixes (".example.org"); empty: none
 	Version string
 	Log     *slog.Logger
 	Client  *http.Client
@@ -121,11 +129,17 @@ type Handler struct {
 
 	mu     sync.Mutex
 	nonces map[string]time.Time
+	// managed is the list Lighthouse handed over; managedRev names it, empty until it came.
+	managed    []string
+	managedRev string
 }
 
 // NewHandler returns a gateway with the shared token.
 // errLocalTarget refuses addresses of the gateway's own machine and link-local addresses.
 var errLocalTarget = errors.New("address of the gateway's own machine or link-local")
+
+// errInternalTarget refuses addresses of internal networks the container does not name itself.
+var errInternalTarget = errors.New("address of an internal network")
 
 func NewHandler(token string, allow []string, version string, log *slog.Logger) *Handler {
 	return NewHandlerLocal(token, allow, version, log, false)
@@ -147,6 +161,10 @@ func NewHandlerLocal(token string, allow []string, version string, log *slog.Log
 		}
 		if ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
 			return errLocalTarget
+		}
+		// Internal networks are reached only where the container itself names the hosts.
+		if len(allow) == 0 && internalAddress(ip) {
+			return errInternalTarget
 		}
 		return nil
 	}}
@@ -177,7 +195,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/robots.txt":
 		head.Set("Content-Type", "text/plain; charset=utf-8")
 		w.Write([]byte("User-agent: *\nDisallow: /\n"))
-	case "/relay", "/check", "/store":
+	case "/relay", "/check", "/store", "/allow":
 		h.relay(w, r)
 	default:
 		// Anything else gets an empty answer: nothing tells a visitor what runs here.
@@ -242,7 +260,19 @@ func (h *Handler) relay(w http.ResponseWriter, r *http.Request) {
 	var out Response
 	out.Version = h.Version
 	if r.URL.Path == "/check" {
-		out.Allow, out.NoAllow = h.Allow, len(h.Allow) == 0
+		h.mu.Lock()
+		out.AllowRev = h.managedRev
+		h.mu.Unlock()
+		out.Managed, out.Allow, out.NoAllow = true, h.Allow, len(h.Allow) == 0 && out.AllowRev == ""
+	}
+	if r.URL.Path == "/allow" {
+		var in allowList
+		if json.Unmarshal(raw, &in) != nil {
+			http.Error(w, "bad envelope", http.StatusBadRequest)
+			return
+		}
+		out = h.takeAllow(in)
+		out.Version = h.Version
 	}
 	if r.URL.Path == "/relay" {
 		var req Request
@@ -293,13 +323,15 @@ func (h *Handler) forward(parent context.Context, in Request) Response {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return Response{Error: KindOther, Detail: "invalid address"}
 	}
-	if len(h.Allow) == 0 {
-		h.Log.Warn("gateway relays nothing: LIGHTHOUSE_GATEWAY_ALLOW is empty", "host", u.Hostname())
-		return Response{Error: KindNoAllowList, Detail: u.Hostname()}
-	}
-	if !h.allowed(u.Hostname()) {
+	switch refused := h.refusal(u.Hostname(), in.AllowRev); refused {
+	case KindStaleAllow:
+		return Response{Error: refused} // Lighthouse hands its list over and asks again
+	case KindNoAllowList:
+		h.Log.Warn("gateway relays nothing: no list from Lighthouse and LIGHTHOUSE_GATEWAY_ALLOW is empty", "host", u.Hostname())
+		return Response{Error: refused, Detail: u.Hostname()}
+	case KindRefusedByGateway:
 		h.Log.Warn("gateway target not allowed", "host", u.Hostname())
-		return Response{Error: KindRefusedByGateway, Detail: u.Hostname()}
+		return Response{Error: refused, Detail: u.Hostname()}
 	}
 	method := strings.ToUpper(in.Method)
 	if method == "" {
@@ -326,6 +358,10 @@ func (h *Handler) forward(parent context.Context, in Request) Response {
 	}
 	started := time.Now()
 	resp, err := h.Client.Do(req)
+	if err != nil && errors.Is(err, errInternalTarget) {
+		h.Log.Warn("gateway target is an internal address", "host", u.Hostname())
+		return Response{Error: KindInternal, Detail: u.Hostname()}
+	}
 	if err != nil && errors.Is(err, errLocalTarget) {
 		h.Log.Warn("gateway target not allowed", "host", u.Hostname())
 		return Response{Error: KindRefusedByGateway, Detail: u.Hostname()}

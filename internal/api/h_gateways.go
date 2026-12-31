@@ -13,6 +13,8 @@ func (s *Server) gatewaysList(c *reqCtx) (any, error) {
 type gatewayInput struct {
 	Name string `json:"name"`
 	URL  string `json:"url"`
+	// Extra are allowed targets besides the hosts of the sites.
+	Extra []string `json:"extra"`
 }
 
 // gatewayCreate stores a gateway; the answer holds its token once, for the container.
@@ -32,11 +34,14 @@ func (s *Server) gatewayCreate(c *reqCtx) (any, error) {
 }
 
 func (s *Server) gatewayUpdate(c *reqCtx) (any, error) {
+	if err := s.requireStepUp(c); err != nil {
+		return nil, err
+	}
 	var in gatewayInput
 	if err := c.bind(&in); err != nil {
 		return nil, err
 	}
-	g, err := s.app.UpdateGateway(c.r.PathValue("id"), in.Name, in.URL, c.actor(), c.ip)
+	g, err := s.app.UpdateGateway(c.r.PathValue("id"), in.Name, in.URL, in.Extra, c.actor(), c.ip)
 	if err != nil {
 		return nil, err
 	}

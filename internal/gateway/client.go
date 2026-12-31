@@ -26,6 +26,9 @@ type Client struct {
 	URL   string // base address of the gateway, e.g. https://gateway.example.org
 	Token string
 	HTTP  *http.Client
+	// Allow is the list of allowed targets this gateway is to go by, in its normal form. The
+	// gateway gets it when it holds another one, as after a restart. nil leaves the list to the gateway.
+	Allow []string
 }
 
 // Error means the gateway itself failed: unreachable, refusing the token, or answering with a
@@ -114,6 +117,19 @@ func (c *Client) CheckAllow(ctx context.Context) (Response, error) {
 	return c.call(ctx, "/check", []byte("{}"))
 }
 
+// SendAllow hands the list of allowed targets over to the gateway.
+func (c *Client) SendAllow(ctx context.Context) error {
+	raw, err := json.Marshal(allowList{Allow: c.Allow})
+	if err != nil {
+		return err
+	}
+	out, err := c.call(ctx, "/allow", raw)
+	if err == nil && out.Error != "" {
+		err = &Error{c.Name, "list refused: " + out.Detail, nil}
+	}
+	return err
+}
+
 // timeoutError is a timeout as the network packages report one.
 type timeoutError struct{}
 
@@ -144,6 +160,8 @@ func siteError(r Response, host string) error {
 		return &Error{Reason: "target not allowed on the gateway: " + r.Detail}
 	case KindNoAllowList:
 		return &Error{Reason: "no allow list on the gateway"}
+	case KindInternal:
+		return &Error{Reason: "internal address: " + r.Detail}
 	}
 	return errors.New(strings.TrimSpace("gateway: " + r.Detail))
 }
@@ -164,11 +182,20 @@ func (c *Client) RoundTrip(req *http.Request) (*http.Response, error) {
 		timeout = time.Until(deadline)
 	}
 	env := Request{Method: req.Method, URL: req.URL.String(), Header: req.Header.Clone(), Body: body, Timeout: max(1, int(timeout.Seconds()))}
+	if c.Allow != nil {
+		env.AllowRev = AllowRev(c.Allow)
+	}
 	raw, err := json.Marshal(env)
 	if err != nil {
 		return nil, err
 	}
 	out, err := c.call(req.Context(), "/relay", raw)
+	if err == nil && out.Error == KindStaleAllow {
+		// Nothing was sent to the site yet: the gateway gets the current list, then the request.
+		if err = c.SendAllow(req.Context()); err == nil {
+			out, err = c.call(req.Context(), "/relay", raw)
+		}
+	}
 	if err != nil {
 		var ge *Error
 		if errors.As(err, &ge) && ge.Gateway == "" {

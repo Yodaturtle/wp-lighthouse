@@ -487,7 +487,12 @@ func (a *App) HandlePullResult(site store.Site, raw []byte, sig string) (PollAns
 	} else if item, ierr := a.Store.PullItemByNonce(site.ID, answer.Nonce); ierr == nil {
 		_, actor := itemArguments(item)
 		status, message := a.completeItem(item, site, actor, data, err)
-		a.finishItem(item, status, message)
+		if item.Status == statusCancelled {
+			// Cancelled meanwhile: what the site did all the same is what counts.
+			a.Store.CorrectItem(item.ID, status, message)
+		} else {
+			a.finishItem(item, status, message)
+		}
 		a.Wake() // the next item of a site in push mode can go out now
 	}
 	fresh, ferr := a.Store.Site(site.ID)

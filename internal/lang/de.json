@@ -292,7 +292,8 @@
     "with_updates": "Mit Updates",
     "yes": "Ja",
     "delete_all_n": "Ja, alle {n} endgültig löschen",
-    "modules": "Module"
+    "modules": "Module",
+    "cancelled_of_total": "{cancelled} von {total} abgebrochen"
   },
   "shell": {
     "account_prefix": "Dem Konto",
@@ -637,8 +638,6 @@
     "archive_plugin_question": "„{name}“ kommt ins Archiv. Versionen und Dokumente bleiben erhalten; verteilt wird das Plugin erst wieder, wenn es zurückgeholt ist.",
     "delete_plugin_installed": "Auf {where} ist es installiert; dort bleibt es, bekommt aber keine Updates mehr aus Lighthouse.",
     "delete_plugin_question": "„{name}“ mit allen Versionen und Dokumenten aus dem Repository löschen?{where}",
-    "document_added": "Dokument hinzugefügt.",
-    "n_documents_added": "{done} Dokumente hinzugefügt.",
     "n_sites": "{installed} Seiten",
     "n_versions_uploaded": "{done} Versionen hochgeladen.",
     "new_versions_zip": "Neue Versionen kommen als ZIP-Datei.",
@@ -706,7 +705,10 @@
     "staging_copies": "Staging-Kopien",
     "under_ten": "unter 10",
     "unknown_code_in_wordpress": "Unbekannte Programmdateien in WordPress-Verzeichnissen",
-    "waiting": "Wartet"
+    "waiting": "Wartet",
+    "cancelled": "Abgebrochen",
+    "awaiting_answer": "Wartet auf Rückmeldung der Seite",
+    "awaiting_minutes": "Wartet auf Rückmeldung der Seite · noch {minutes} Min."
   },
   "settings": {
     "accept_pushes": "Eigene Plugins hierher übertragen",
@@ -787,7 +789,7 @@
     "email": "E-Mail-Adresse",
     "email_own_account_hint": "Gibt es auf einer Seite ein WordPress-Konto mit dieser Adresse, meldet die Backend-Anmeldung dieses Konto an.",
     "emergency_stop": "Notaus",
-    "emergency_stop_hint": "Hält alle Befehle an Seiten an. Laufende Vorgänge schlagen fehl.",
+    "emergency_stop_hint": "Hält alle Befehle an Seiten an und bricht laufende Vorgänge ab.",
     "empty_row": "leere Zeile",
     "encryption": "Verschlüsselung",
     "event_auto_updates": "Ergebnis automatischer Updates",
@@ -1027,7 +1029,9 @@
     "factor_exempt_revoke": "Aufheben",
     "factor_exempt_question": "{username} meldet sich dann nur mit dem Passwort an, auch wenn der zweite Faktor Pflicht ist.",
     "factor_exempt_short": "Ohne zweiten Faktor zugelassen",
-    "factor_missing": "Zweiter Faktor fehlt"
+    "factor_missing": "Zweiter Faktor fehlt",
+    "pause_confirm_one": "1 laufender Vorgang wird abgebrochen.",
+    "pause_confirm_other": "{count} laufende Vorgänge werden abgebrochen."
   },
   "audit": {
     "all_areas": "Alle Bereiche",
@@ -1060,9 +1064,24 @@
     "dismiss_hint": "Nicht wiederholen; der Vorgang zählt dann nicht mehr als fehlgeschlagen",
     "parts_dismissed": "{dismissed} Teil(e) verworfen.",
     "parts_requeued": "{requeued} Teil(e) erneut gestartet.",
-    "retry_failed": "Fehlgeschlagene wiederholen",
+    "retry_failed": "Nicht erledigte wiederholen",
     "started_by": "Gestartet {fmtDate} von {created_by}",
-    "title": "Vorgang {id} · {title}"
+    "title": "Vorgang {id} · {title}",
+    "cancel": "Vorgang abbrechen",
+    "cancel_many": "Vorgänge abbrechen",
+    "cancel_text": "Was eine Seite schon erhalten hat, kann sie noch zu Ende führen.",
+    "cancel_risky": "Darunter sind Eingriffe, die eine Seite unvollständig zurücklassen können: {what}.",
+    "keep_running": "Weiterlaufen lassen",
+    "cancelled_none": "Der Vorgang war bereits fertig.",
+    "risky_restore": "Wiederherstellung",
+    "risky_core": "WordPress-Update",
+    "risky_move": "Umzug",
+    "risky_publish": "Übertragen der Testkopie",
+    "running_title": "Laufende Vorgänge",
+    "cancelled_jobs_one": "Vorgang abgebrochen.",
+    "cancelled_jobs_other": "{count} Vorgänge abgebrochen.",
+    "cancel_jobs_one": "Vorgang abbrechen?",
+    "cancel_jobs_other": "{count} Vorgänge abbrechen?"
   },
   "jobs": {
     "audit_retry": "Vorgang #{id}: {count} fehlgeschlagene Teile erneut gestartet",
@@ -1254,7 +1273,17 @@
     "reason_caps_locked": "die Module sind auf der Seite gesperrt",
     "title_modules": "Module festlegen",
     "restore_done_extra_one": "{result} Nicht in der Sicherung und unverändert geblieben: {count} Datei der Zielseite.",
-    "restore_done_extra_other": "{result} Nicht in der Sicherung und unverändert geblieben: {count} Dateien der Zielseite."
+    "restore_done_extra_other": "{result} Nicht in der Sicherung und unverändert geblieben: {count} Dateien der Zielseite.",
+    "cancelled_queued": "Abgebrochen, bevor die Seite den Auftrag erhalten hat.",
+    "cancelled_sent": "Abgebrochen. Die Seite hatte den Auftrag bereits und kann ihn noch ausführen.",
+    "cancelled_work": "Abgebrochen.",
+    "cancelled_pending": "Wird abgebrochen …",
+    "cancelled_restore": "Während der Wiederherstellung abgebrochen. Die Seite ist unvollständig und bleibt im Wartungsmodus, bis eine Sicherung vollständig wiederhergestellt ist.",
+    "cancelled_halted": "Abgebrochen, weil Befehle angehalten wurden.",
+    "cancelled_restart": "Abgebrochen durch Neustart von Lighthouse. Die Seite hatte den Auftrag bereits und kann ihn noch ausführen.",
+    "cancelled_there": "Von der gekoppelten Instanz abgebrochen.",
+    "reason_already_open": "{label} – läuft bereits in Vorgang {id}",
+    "cancelled": "abgebrochen"
   },
   "login": {
     "account_locked": "Das Konto ist gesperrt.",
@@ -1381,10 +1410,7 @@
     "archive_empty": "Das Archiv ist leer.",
     "archive_n": "Archiv ({count})",
     "archived_at": "Archiviert",
-    "choose_zip": "Bitte ZIP-Dateien auswählen.",
     "conflict": "Konflikt",
-    "drop_package_zip": "Plugin- oder Theme-ZIP hierher ziehen",
-    "drop_to_upload_packages": "Loslassen, um Plugins und Themes hochzuladen",
     "in_use": "In Verwendung",
     "latest_version": "Letzte Version",
     "new_plugin": "Neues Plugin",
@@ -1398,8 +1424,7 @@
     "search_package": "Plugin oder Theme suchen",
     "shelf": "Bestand",
     "slug": "Slug",
-    "test_only": "Nur Testversionen",
-    "upload": "Upload"
+    "test_only": "Nur Testversionen"
   },
   "security": {
     "advisories_n": "Schwachstellenmeldungen ({hit})",
@@ -2203,7 +2228,13 @@
     "vulnerability_not_intended": "Eine Sicherheitslücke lässt sich nicht als gewollt vermerken.",
     "wporg_unreachable": "WordPress.org ist gerade nicht erreichbar.",
     "second_factor_required": "Für dieses Konto muss zuerst ein zweiter Faktor eingerichtet werden.",
-    "second_factor_keep": "Der zweite Faktor ist Pflicht. Der letzte lässt sich nicht entfernen."
+    "second_factor_keep": "Der zweite Faktor ist Pflicht. Der letzte lässt sich nicht entfernen.",
+    "no_job_selected": "Kein Vorgang ausgewählt.",
+    "gateway_allow_many": "Höchstens {max} weitere Adressen.",
+    "gateway_allow_entry": "„{entry}“ ist keine gültige Adresse. Möglich sind Hostnamen wie www.example.org oder Endungen wie .example.org.",
+    "too_many_files": "Höchstens {max} Dateien auf einmal.",
+    "backup_no_room": "Zum Zusammenstellen des Downloads ist auf dem Lighthouse-Server zu wenig Platz frei.",
+    "backup_not_prepared": "Der Download ließ sich nicht zusammenstellen. Ist der Speicher der Sicherung erreichbar?"
   },
   "mail_texts": {
     "advisory_affected": "Betroffen: {sites}",
@@ -3032,7 +3063,9 @@
     "security_switches": "Sicherheitsprüfung {security}, Schwachstellenabgleich {vulns}",
     "second_factor_required": "Zweiter Faktor für lokale Konten Pflicht: {state}",
     "user_factor_exempt_on": "Vom zweiten Faktor ausgenommen",
-    "user_factor_exempt_off": "Ausnahme vom zweiten Faktor aufgehoben"
+    "user_factor_exempt_off": "Ausnahme vom zweiten Faktor aufgehoben",
+    "job_cancelled": "Vorgang #{id}: {count} Teile abgebrochen",
+    "gateway_allow": "Weitere freigegebene Adressen: {targets}"
   },
   "monitor": {
     "bad_address": "Ungültige Adresse",
@@ -3046,8 +3079,8 @@
     "duration_minutes_other": "{count} Minuten",
     "duration_short": "unter 2 Minuten",
     "gateway_failed": "Über Gateway „{name}“ nicht erreichbar: {problem}",
-    "gateway_no_allow": "das Gateway hat keine Freigabeliste (LIGHTHOUSE_GATEWAY_ALLOW) und leitet nichts weiter",
-    "gateway_not_allowed": "das Gateway darf diese Seite nicht aufrufen (Zielliste oder eigener Rechner)",
+    "gateway_no_allow": "das Gateway hat noch keine Freigabeliste und leitet nichts weiter",
+    "gateway_not_allowed": "das Gateway darf diese Seite nicht aufrufen (LIGHTHOUSE_GATEWAY_ALLOW im Container des Gateways prüfen)",
     "gateway_other": "Gateway-Fehler: {error}",
     "gateway_signature": "die Antwort des Gateways ist nicht signiert",
     "gateway_token": "das Gateway lehnt den Token ab",
@@ -3062,7 +3095,8 @@
     "refused_at": "Verbindung abgelehnt ({address})",
     "reset": "Verbindung abgebrochen",
     "reset_at": "Verbindung abgebrochen ({address})",
-    "timeout": "Zeitüberschreitung"
+    "timeout": "Zeitüberschreitung",
+    "gateway_internal": "die Seite liegt für das Gateway in einem internen Netz; dafür muss LIGHTHOUSE_GATEWAY_ALLOW in seinem Container die Adresse nennen"
   },
   "upload": {
     "added": "Version {version} hinzugefügt.",
@@ -3101,7 +3135,8 @@
     "unreadable": "Die Datei konnte nicht gelesen werden.",
     "uploaded": "Hochgeladen.",
     "version_failed": "Die Version konnte nicht angelegt werden.",
-    "was_released": "Version {version} war bereits freigegeben und kann nicht ersetzt werden. Bitte die Versionsnummer erhöhen."
+    "was_released": "Version {version} war bereits freigegeben und kann nicht ersetzt werden. Bitte die Versionsnummer erhöhen.",
+    "replaced_doc": "Ersetzt „{name}“."
   },
   "texts": {
     "pair": "{label}: {text}",
@@ -3998,11 +4033,11 @@
     "edit": "Gateway bearbeiten",
     "none": "Keine Gateways eingerichtet.",
     "not_checked": "noch nicht geprüft",
-    "note_missing_body": "Die Freigabeliste des Gateways „{name}“ enthält diese Seiten nicht; sie sind darüber nicht erreichbar: {hosts}.\n\nIm Container des Gateways eintragen:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nDanach den Container neu starten und unter Einstellungen → Verbindungen → Gateways auf „Prüfen“ klicken.",
+    "note_missing_body": "Die Freigabeliste des Gateways „{name}“ enthält diese Seiten nicht; sie sind darüber nicht erreichbar: {hosts}.\n\nAm einfachsten das Gateway auf Version 1.14 oder neuer aktualisieren und LIGHTHOUSE_GATEWAY_ALLOW entfernen: Dann pflegt Lighthouse die Liste selbst. Sonst im Container des Gateways eintragen:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nDanach den Container neu erstellen (docker compose up -d); ein Neustart allein übernimmt die Änderung nicht.",
     "note_missing_subject": "Gateway „{name}“: Seiten nicht freigegeben",
-    "note_none_body": "Für das Gateway „{name}“ ist keine Freigabeliste gesetzt. Es leitet deshalb nichts weiter, und diese Seiten sind darüber nicht erreichbar: {hosts}.\n\nIm Container des Gateways eintragen:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nDanach den Container neu starten und unter Einstellungen → Verbindungen → Gateways auf „Prüfen“ klicken.",
+    "note_none_body": "Für das Gateway „{name}“ ist keine Freigabeliste gesetzt. Es leitet deshalb nichts weiter, und diese Seiten sind darüber nicht erreichbar: {hosts}.\n\nAm einfachsten das Gateway auf Version 1.14 oder neuer aktualisieren: Dann pflegt Lighthouse die Liste selbst. Sonst im Container des Gateways eintragen:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nDanach den Container neu erstellen (docker compose up -d); ein Neustart allein übernimmt die Änderung nicht.",
     "note_none_subject": "Gateway „{name}“ leitet nichts weiter",
-    "note_old_body": "Das Gateway „{name}“ läuft mit einer Version vor 1.10 und leitet ohne Freigabeliste an jede Adresse weiter. Ab 1.10 leitet ein Gateway ohne Liste nichts weiter.\n\nBeim Aktualisieren des Containers eintragen:\nLIGHTHOUSE_GATEWAY_ALLOW={value}",
+    "note_old_body": "Das Gateway „{name}“ läuft mit einer Version vor 1.10 und leitet ohne Freigabeliste an jede Adresse weiter. Bitte den Container auf Version 1.14 oder neuer aktualisieren: Dann pflegt Lighthouse die Freigabeliste selbst.",
     "note_old_subject": "Gateway „{name}“ aktualisieren",
     "ok_since": "geprüft {ago} · Version {version}",
     "reachable": "erreichbar",
@@ -4014,8 +4049,16 @@
     "title": "Gateways",
     "token": "Token",
     "token_hint": "So steht er im Gateway-Container.",
-    "token_new_hint": "Im Gateway-Container als LIGHTHOUSE_GATEWAY_TOKEN oder als Datei über LIGHTHOUSE_GATEWAY_TOKEN_FILE eintragen und den Container neu starten.",
-    "token_title": "Token für „{name}“"
+    "token_new_hint": "Im Gateway-Container als LIGHTHOUSE_GATEWAY_TOKEN oder als Datei über LIGHTHOUSE_GATEWAY_TOKEN_FILE eintragen und den Container neu erstellen (docker compose up -d --force-recreate).",
+    "token_title": "Token für „{name}“",
+    "note_limited_body": "LIGHTHOUSE_GATEWAY_ALLOW im Container des Gateways „{name}“ schließt diese Seiten aus; sie sind darüber nicht erreichbar: {hosts}.\n\nEntweder die Variable entfernen, dann gilt allein die Freigabeliste in Lighthouse, oder ergänzen:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nDanach den Container neu erstellen (docker compose up -d); ein Neustart allein übernimmt die Änderung nicht.",
+    "allow_managed_none": "Noch keine Seite zugewiesen",
+    "hosts_of_sites": "Adressen der zugewiesenen Seiten",
+    "hosts_none": "Keine Seite nutzt dieses Gateway.",
+    "extra": "Weitere Adressen",
+    "extra_hint": "Eine je Zeile, z. B. www.example.org oder .example.org",
+    "limit": "Grenze im Container",
+    "needs_update": "Lighthouse pflegt die Freigabeliste erst ab Gateway-Version 1.14."
   },
   "bundles": {
     "add_plugins": "Plugins hinzufügen",
@@ -4429,7 +4472,10 @@
     "password": "Passwort der Sicherung",
     "plain": "Entschlüsselt",
     "title": "Sicherung vom {date} herunterladen",
-    "what": "Inhalt"
+    "what": "Inhalt",
+    "preparing": "Download wird vorbereitet",
+    "preparing_n": "Download wird vorbereitet · {done} von {total}",
+    "started": "Download gestartet."
   },
   "backup_upload": {
     "assigned": "Sicherung hochgeladen und {site} zugeordnet.",
@@ -4909,5 +4955,25 @@
     "no_site": "Keine der gewählten Seiten lässt Module von hier zu.",
     "left_out": "Nicht dabei (Seiten anderer Instanzen, nicht verbunden oder Connector vor 0.12.0): {names}",
     "unchanged": "Unverändert"
+  },
+  "intake": {
+    "title": "Dateien hochladen",
+    "packages": "Plugins und Themes",
+    "assign_rest": "Plugin für alle ohne Zuordnung",
+    "choose_plugin": "Plugin auswählen",
+    "from_zip": "Plugin aus {file}",
+    "handling": "Vorgang",
+    "replaces": "Ersetzt „{name}“",
+    "adds": "Neu hinzufügen",
+    "leave_out": "Nicht hochladen",
+    "take_in": "Doch hochladen",
+    "refused": "Dateiart wird nicht angenommen",
+    "unassigned_one": "{count} Datei ohne Plugin",
+    "unassigned_other": "{count} Dateien ohne Plugin",
+    "upload": "Hochladen",
+    "zip_failed": "Das Plugin zu diesem Dokument wurde nicht übernommen.",
+    "drop_here": "Loslassen, um Plugins und Dokumente hochzuladen",
+    "nothing": "Keine der Dateien lässt sich hochladen.",
+    "drop_zone": "Plugin-ZIP, Theme-ZIP oder Dokumente hierher ziehen"
   }
 }

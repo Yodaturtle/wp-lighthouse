@@ -4,7 +4,7 @@
   import { PRODUCT, instanceName } from './lib/format.js';
   import { onMount, untrack } from 'svelte';
   import { fly, fade } from 'svelte/transition';
-  import { app, parseRoute, loadInfo, loadSession, initTheme, setTheme, go, toast, clearToasts, closeConfirm, isAdmin, canManageAny, refreshRunning, securityEnabled } from './lib/app.svelte.js';
+  import { app, parseRoute, loadInfo, loadSession, initTheme, setTheme, go, toast, clearToasts, closeConfirm, isAdmin, canManageAny, refreshRunning, securityEnabled, canRepo, takeIn } from './lib/app.svelte.js';
   import { api, onStepUp, post, put } from './lib/api.js';
   import Dialog from './components/Dialog.svelte';
   import ContextMenu from './components/ContextMenu.svelte';
@@ -37,12 +37,15 @@
   import Settings from './pages/Settings.svelte';
   import Handoff from './pages/Handoff.svelte';
   import JobDialog from './pages/JobDialog.svelte';
+  import IntakeDialog from './components/IntakeDialog.svelte';
+  import RunningJobs from './components/RunningJobs.svelte';
 
   // Messages come and go with a short movement unless the system asks for none.
   const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 160;
 
   let stepPassword = $state('');
   let account = $state(false);
+  let runningList = $state(false);
   let stepCode = $state('');
   let stepError = $state('');
   let stepBusy = $state(false);
@@ -53,11 +56,33 @@
   });
 
   // A file dropped next to a drop area must not replace Lighthouse in the browser window.
+  // While files are dragged over the window, the entry of the plugins shows that it takes them.
+  let dragging = $state(false);
+  let overPlugins = $state(false);
+  let dragEnd = 0;
   const holdFiles = (e) => {
-    if (e.defaultPrevented || ![...(e.dataTransfer?.types || [])].includes('Files')) return;
+    const files = [...(e.dataTransfer?.types || [])].includes('Files');
+    clearTimeout(dragEnd);
+    dragging = files && e.type === 'dragover';
+    // Leaving the window sends no event of its own; without further movement the drag is over.
+    if (dragging) dragEnd = setTimeout(() => (dragging = false), 400);
+    if (e.defaultPrevented || !files) return;
     e.preventDefault();
     if (e.type === 'dragover') e.dataTransfer.dropEffect = 'none';
   };
+  const takesFiles = (item, e) => item.name === 'plugins' && canRepo() && [...(e.dataTransfer?.types || [])].includes('Files');
+  function navOver(item, e) {
+    if (!takesFiles(item, e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    overPlugins = true;
+  }
+  function navDrop(item, e) {
+    if (!takesFiles(item, e)) return;
+    e.preventDefault();
+    overPlugins = false;
+    takeIn(e.dataTransfer.files);
+  }
   onMount(() => {
     window.addEventListener('dragover', holdFiles);
     window.addEventListener('drop', holdFiles);
@@ -93,6 +118,7 @@
     initTheme();
     parseRoute();
     window.addEventListener('hashchange', parseRoute);
+    window.addEventListener('hashchange', () => (runningList = false));
     window.addEventListener('lh-unauthenticated', () => (app.session = null));
     window.addEventListener('lh-factor-required', () => {
       if (app.session && !app.session.second_factor_setup) loadSession();
@@ -346,11 +372,11 @@
       <nav class="nav" aria-label={tr('shell.main_navigation')}>
         {#each nav as item (item.name)}
           <!-- A click on the page that is already open reads it again. -->
-          <a href={'#/' + item.name} class:active={app.route.name === item.name || item.also?.includes(app.route.name)} onclick={() => app.route.name === item.name && !app.route.params.length && window.dispatchEvent(new Event('lh-job-closed'))}>{item.label}</a>
+          <a href={'#/' + item.name} class:active={app.route.name === item.name || item.also?.includes(app.route.name)} class:takes-files={dragging && item.name === 'plugins' && canRepo()} class:over={overPlugins && dragging && item.name === 'plugins'} title={dragging && item.name === 'plugins' && canRepo() ? tr('intake.drop_here') : undefined} ondragover={(e) => navOver(item, e)} ondragleave={() => (overPlugins = false)} ondrop={(e) => navDrop(item, e)} onclick={() => app.route.name === item.name && !app.route.params.length && window.dispatchEvent(new Event('lh-job-closed'))}>{item.label}</a>
         {/each}
       </nav>
       {#if app.running.length}
-        <button class="nav-running" type="button" title={tr('shell.show_running_jobs')} onclick={() => (app.job = app.running[app.running.length - 1].id)}>
+        <button class="nav-running" type="button" title={tr('shell.show_running_jobs')} onclick={() => (app.running.length === 1 ? (app.job = app.running[0].id) : (runningList = true))}>
           <span class="dot" aria-hidden="true"></span>
           {app.running.length === 1 ? tr('shell.one_job_running') : tr('shell.n_jobs_running', { running: app.running.length })}
         </button>
@@ -424,17 +450,14 @@
   <Account onclose={() => (account = false)} />
 {/if}
 
-{#if app.confirm}
-  <Dialog title={app.confirm.title} size="s" onclose={() => closeConfirm(false)}>
-    <p>{app.confirm.message}</p>
-    {#if app.confirm.check}
-      <label class="check" id="confirm-check"><input type="checkbox" bind:checked={app.confirm.checked} /> {app.confirm.check}</label>
-    {/if}
-    {#snippet footer()}
-      <button class="btn" type="button" onclick={() => closeConfirm(false)}>{app.confirm.cancel || tr('common.cancel')}</button>
-      <button class="btn {app.confirm.danger ? 'danger' : 'primary'}" type="button" id="confirm-action" disabled={!!app.confirm.check && !app.confirm.checked} onclick={() => closeConfirm(true)}>{app.confirm.action}</button>
-    {/snippet}
-  </Dialog>
+{#if app.intake}
+  {#key app.intake}
+    <IntakeDialog files={app.intake.files} pluginId={app.intake.pluginId} onclose={(changed) => { const done = app.intake?.done; app.intake = null; if (changed) done?.(); }} />
+  {/key}
+{/if}
+
+{#if runningList}
+  <RunningJobs onclose={() => (runningList = false)} />
 {/if}
 
 {#if app.job}
@@ -451,6 +474,20 @@
   {#key app.frame}
     <BackendFrame site={app.frame.site} to={app.frame.to} title={app.frame.title} reloaded={!!app.frame.reloaded} onclose={() => { app.frame = null; window.dispatchEvent(new CustomEvent('lh-frame-closed')); }} />
   {/key}
+{/if}
+
+<!-- Questions open on top of whatever dialog asks them. -->
+{#if app.confirm}
+  <Dialog title={app.confirm.title} size="s" onclose={() => closeConfirm(false)}>
+    <p>{app.confirm.message}</p>
+    {#if app.confirm.check}
+      <label class="check" id="confirm-check"><input type="checkbox" bind:checked={app.confirm.checked} /> {app.confirm.check}</label>
+    {/if}
+    {#snippet footer()}
+      <button class="btn" type="button" onclick={() => closeConfirm(false)}>{app.confirm.cancel || tr('common.cancel')}</button>
+      <button class="btn {app.confirm.danger ? 'danger' : 'primary'}" type="button" id="confirm-action" disabled={!!app.confirm.check && !app.confirm.checked} onclick={() => closeConfirm(true)}>{app.confirm.action}</button>
+    {/snippet}
+  </Dialog>
 {/if}
 
 {#if app.stepUp}

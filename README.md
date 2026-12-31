@@ -99,7 +99,7 @@ Secrets can be entered in the interface or given from outside: `LIGHTHOUSE_OIDC_
 
 ### Gateway (optional)
 
-If the instance cannot reach a site directly, a gateway elsewhere in the network relays. It uses the same image with the command `gateway`, see [`compose.gateway.example.yml`](compose.gateway.example.yml): `LIGHTHOUSE_GATEWAY_TOKEN` or `LIGHTHOUSE_GATEWAY_TOKEN_FILE` (from Lighthouse under Settings → Connections → Gateways) and `LIGHTHOUSE_GATEWAY_ALLOW` (allowed target hosts or endings like `.example.org`; required for relaying – without it the gateway relays nothing, and Lighthouse shows the value to enter). The gateway never relays to its own machine or to link-local addresses. With `LIGHTHOUSE_GATEWAY_STORAGE` (a folder, for instance a mounted NAS share) the gateway also keeps backups for Lighthouse, as a storage of kind “Gateway”.
+If the instance cannot reach a site directly, a gateway elsewhere in the network relays. It uses the same image with the command `gateway`, see [`compose.gateway.example.yml`](compose.gateway.example.yml): `LIGHTHOUSE_GATEWAY_TOKEN` or `LIGHTHOUSE_GATEWAY_TOKEN_FILE` (from Lighthouse under Settings → Connections → Gateways) is all it needs. Lighthouse hands it the list of allowed targets: the assigned sites and further addresses entered there. The gateway never relays to its own machine and not to internal addresses. `LIGHTHOUSE_GATEWAY_ALLOW` (hosts or endings like `.example.org`) is an optional fixed limit; an internal address has to be named there. With `LIGHTHOUSE_GATEWAY_STORAGE` (a folder, for instance a mounted NAS share) the gateway also keeps backups for Lighthouse, as a storage of kind “Gateway”.
 
 ## Operation
 

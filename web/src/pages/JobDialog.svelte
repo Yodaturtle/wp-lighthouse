@@ -4,7 +4,8 @@
   import { onMount } from 'svelte';
   import { get, post } from '../lib/api.js';
   import { app, fail, toast } from '../lib/app.svelte.js';
-  import { fmtDate, JOB_STATUS } from '../lib/format.js';
+  import { fmtDate, partState } from '../lib/format.js';
+  import { cancelJobs, cancelPart } from '../lib/jobs.js';
   import Dialog from '../components/Dialog.svelte';
   import DataTable from '../components/DataTable.svelte';
   import { jobPartMenu } from '../lib/menus.js';
@@ -12,6 +13,8 @@
   let { id, onclose } = $props();
   let job = $state(null);
   let timer;
+  // The time a site still has to report back runs on without a reload.
+  let now = $state(Date.now());
   // Archives the parts of the job fetched from their sites, by part.
   let files = $state({});
   async function loadFiles() {
@@ -39,9 +42,11 @@
   onMount(() => {
     load();
     timer = setInterval(tick, 1500);
+    const clock = setInterval(() => (now = Date.now()), 15000);
     window.addEventListener('lh-jobs', changed);
     return () => {
       clearInterval(timer);
+      clearInterval(clock);
       window.removeEventListener('lh-jobs', changed);
     };
   });
@@ -49,9 +54,12 @@
   const columns = [
     { key: 'site_name', label: tr('common.site'), strong: true },
     { key: 'label', label: tr('common.action') },
-    { key: 'status', label: tr('common.status'), custom: true, text: (r) => JOB_STATUS[r.status]?.text || r.status },
+    { key: 'status', label: tr('common.status'), custom: true, text: (r) => partState(r, now).text },
     { key: 'message', label: tr('common.message'), custom: true }
   ];
+
+  const openPart = (it) => it.status === 'queued' || it.status === 'running';
+  const openParts = $derived((job?.items || []).filter((it) => openPart(it) && it.command !== 'final.report'));
 
   async function dismiss() {
     try {
@@ -77,15 +85,20 @@
   }
 </script>
 
+{#snippet partActions(row)}
+  {#if openPart(row) && row.command !== 'final.report'}<button class="btn small" type="button" data-cancel-part={row.id} onclick={async () => (await cancelPart(job.id, row)) && load()}>{tr('common.cancel')}</button>{/if}
+{/snippet}
+
 <Dialog title={job ? tr('job_dialog.title', { id: job.id, title: job.title }) : tr('common.job')} size="xl fit" {onclose} flush>
   {#if job}
-    <DataTable rows={job.items} {columns} menu={jobPartMenu} search={job.items.length > 8} searchPlaceholder={tr('common.search_site')}>
+    <DataTable rows={job.items} {columns} menu={jobPartMenu} search={job.items.length > 8} searchPlaceholder={tr('common.search_site')} actions={job.can_cancel && openParts.length > 1 ? partActions : null}>
       {#snippet tools()}
         <span class="muted">{tr('job_dialog.started_by', { fmtDate: fmtDate(job.created_at, true), created_by: job.created_by })}</span>
       {/snippet}
       {#snippet cell(row, col)}
         {#if col.key === 'status'}
-          <span class="badge {JOB_STATUS[row.status]?.kind}">{JOB_STATUS[row.status]?.text || row.status}</span>
+          {@const state = partState(row, now)}
+          <span class="badge {state.kind}">{state.text}</span>
         {:else}
           <span style="white-space: normal">{row.message || '–'}</span>
           {#if files[row.id]}<a class="btn small" data-fetched={row.id} href={'/api/job-items/' + row.id + '/file'} download={files[row.id].name}>{tr('common.download')}</a>{/if}
@@ -96,10 +109,11 @@
     <Loading />
   {/if}
   {#snippet footer()}
-    {#if job?.failed > 0 && job.open === 0}
-      <button class="btn" type="button" id="job-dismiss" title={tr('job_dialog.dismiss_hint')} onclick={dismiss}>{tr('job_dialog.dismiss_failed')}</button>
+    {#if job?.can_cancel}<button class="btn danger" type="button" id="job-cancel" onclick={async () => (await cancelJobs([job])) && load()}>{tr('job_dialog.cancel')}</button>{/if}
+    {#if (job?.failed > 0 || job?.cancelled > 0) && job.open === 0}
+      {#if job.failed > 0}<button class="btn" type="button" id="job-dismiss" title={tr('job_dialog.dismiss_hint')} onclick={dismiss}>{tr('job_dialog.dismiss_failed')}</button>{/if}
       <!-- A failed step of a sequence is not repeated on its own; the job is started again instead. -->
-      {#if job.items.some((it) => it.status === 'failed' && !it.chained)}<button class="btn" type="button" id="job-retry" onclick={retry}>{tr('job_dialog.retry_failed')}</button>{/if}
+      {#if job.items.some((it) => (it.status === 'failed' || it.status === 'cancelled') && !it.chained)}<button class="btn" type="button" id="job-retry" onclick={retry}>{tr('job_dialog.retry_failed')}</button>{/if}
     {/if}
     <button class="btn primary" type="button" onclick={onclose}>{tr('common.close')}</button>
   {/snippet}

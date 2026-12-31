@@ -26,6 +26,11 @@ func (s *Store) PluginDocs(pluginID int64) ([]PluginDoc, error) {
 	return queryAll(s.db, scanDoc, `SELECT `+docCols+` FROM plugin_docs WHERE plugin_id=? ORDER BY uploaded_at DESC, id DESC`, pluginID)
 }
 
+// AllPluginDocs lists the documents of all plugins, newest first.
+func (s *Store) AllPluginDocs() ([]PluginDoc, error) {
+	return queryAll(s.db, scanDoc, `SELECT `+docCols+` FROM plugin_docs ORDER BY uploaded_at DESC, id DESC`)
+}
+
 // PluginDoc loads one document.
 func (s *Store) PluginDoc(id int64) (PluginDoc, error) {
 	return one(queryAll(s.db, scanDoc, `SELECT `+docCols+` FROM plugin_docs WHERE id=?`, id))

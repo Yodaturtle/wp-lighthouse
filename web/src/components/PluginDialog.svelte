@@ -6,11 +6,11 @@
   import Loading from './Loading.svelte';
   import { onMount } from 'svelte';
   import { get, post, put, patch, del } from '../lib/api.js';
-  import { app, go, fail, toast, confirmAction, canRepo, manyCheck } from '../lib/app.svelte.js';
+  import { app, go, fail, takeIn, toast, confirmAction, canRepo, manyCheck } from '../lib/app.svelte.js';
   import { fmtDate, fmtSize, channelLabel, SOURCE_LABELS, periodSince, periodSinceTitle } from '../lib/format.js';
   import ExtLink from './ExtLink.svelte';
   import PluginSource from './PluginSource.svelte';
-  import { startJob, uploadVersions, uploadDocs, deleteRepoPlugin, archiveRepoPlugin, restoreRepoPlugin } from '../lib/actions.js';
+  import { startJob, uploadVersions, deleteRepoPlugin, archiveRepoPlugin, restoreRepoPlugin } from '../lib/actions.js';
   import Dialog from './Dialog.svelte';
   import DataTable from './DataTable.svelte';
   import Combobox from './Combobox.svelte';
@@ -312,16 +312,17 @@
   let chosenFiles = $state(null);
   async function upload(kind, files, mode = null) {
     if (!files?.length) return;
+    if (kind === 'docs') return void takeIn(files, repo.plugin.id, changed);
     if (kind === 'versions' && mode === null) {
       chosenFiles = [...files];
       return;
     }
     chosenFiles = null;
     uploading = true;
-    const ok = kind === 'docs' ? await uploadDocs(repo.plugin.id, files) : await uploadVersions(repo.plugin.slug, files, false, mode);
+    const ok = await uploadVersions(repo.plugin.slug, files, false, mode);
     if (ok) {
       await changed();
-      if (kind === 'versions') tab = 'versions';
+      tab = 'versions';
     }
     uploading = false;
   }

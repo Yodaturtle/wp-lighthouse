@@ -333,7 +333,10 @@ type fakeSite struct {
 	async bool
 	// dropAfterQueue additionally breaks the connection instead of confirming.
 	dropAfterQueue bool
-	connector      string
+	// hold keeps the result of a queued command back until it is closed; stall lets every command
+	// request hang until it is closed or the caller gives up.
+	hold, stall chan struct{}
+	connector   string
 	// managed records the commands of the standard management; mediaBytes the last upload.
 	managed    []protocol.Command
 	mediaBytes []byte
@@ -552,6 +555,12 @@ var queueable = map[string]bool{"theme.install": true, "theme.activate": true, "
 func (f *fakeSite) reportLater(cmd protocol.Command) {
 	go func() {
 		time.Sleep(150 * time.Millisecond)
+		f.mu.Lock()
+		hold := f.hold
+		f.mu.Unlock()
+		if hold != nil {
+			<-hold
+		}
 		rec := httptest.NewRecorder()
 		f.mu.Lock()
 		f.run(rec, cmd)
@@ -577,6 +586,17 @@ func (f *fakeSite) answer(w http.ResponseWriter, cmd protocol.Command, ok bool, 
 
 func (f *fakeSite) handle(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
+	if stall := f.stall; stall != nil && r.URL.Path == "/wp-json/lighthouse/v1/command" {
+		f.mu.Unlock()
+		raw, _ := io.ReadAll(r.Body)
+		r.Body = io.NopCloser(bytes.NewReader(raw))
+		select {
+		case <-stall:
+		case <-r.Context().Done():
+			return
+		}
+		f.mu.Lock()
+	}
 	defer f.mu.Unlock()
 	if f.onRequest != nil {
 		f.onRequest(r)

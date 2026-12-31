@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -689,7 +690,9 @@ func (a *App) checkBackupsTick() {
 
 // builtBackup is the pair of archives of a backup put together for a download or a restore.
 type builtBackup struct {
-	dir       string
+	dir string
+	// have names the archives that are in place; only what is asked for is put together.
+	have      map[string]bool
 	dbSize    int64
 	dbSum     string
 	filesSize int64
@@ -706,11 +709,56 @@ type builtCache struct {
 	// checking: a check of backups runs in the background, on the backup checkingID.
 	checking   atomic.Bool
 	checkingID atomic.Int64
+	// progress of the archives being put together, by backup.
+	progress sync.Map
 }
 
-// builtArchives puts the archives of a backup together once and keeps them for a while; the
-// caller gives them back with release.
-func (a *App) builtArchives(b store.Backup) (*builtBackup, error) {
+// BuildProgress is how far the archives of a backup are, in bytes of their contents.
+type BuildProgress struct {
+	done, total atomic.Int64
+}
+
+// errNoRoom: the disk of Lighthouse cannot take the archives.
+var errNoRoom = errors.New("disk full")
+
+// ArchiveProgress tells how many bytes of the archives of a backup are put together; false when
+// nothing is being put together right now.
+func (a *App) ArchiveProgress(id int64) (done, total int64, running bool) {
+	p, ok := a.built.progress.Load(id)
+	if !ok {
+		return 0, 0, false
+	}
+	bp := p.(*BuildProgress)
+	return bp.done.Load(), bp.total.Load(), true
+}
+
+// NeedsPreparation reports whether a download of a backup is put together first.
+func (a *App) NeedsPreparation(b store.Backup) bool { return b.Format == 2 }
+
+// PrepareArchives puts the archives of a backup together ahead of a download, so that a problem
+// can be told before the browser saves a file. archive is one of them or the name of the bundle.
+func (a *App) PrepareArchives(b store.Backup, archive string) error {
+	need := []string{backupNames.Database, backupNames.Files}
+	if archive == backupNames.Database || archive == backupNames.Files {
+		need = []string{archive}
+	}
+	if _, err := a.builtArchives(b, need...); err != nil {
+		a.Log.Warn("backup not prepared for download", "backup", b.ID, "err", err)
+		switch {
+		case errors.Is(err, errNoRoom):
+			return Fail(http.StatusInsufficientStorage, "NO_SPACE", "errors.backup_no_room")
+		case errors.Is(err, objstore.ErrDamaged), objstore.Missing(err):
+			return Fail(http.StatusConflict, "DAMAGED", "errors.backup_damaged")
+		}
+		return Fail(http.StatusBadGateway, "STORAGE", "errors.backup_not_prepared")
+	}
+	a.releaseBuilt(b.ID)
+	return nil
+}
+
+// builtArchives puts the needed archives of a backup together once and keeps them for a while;
+// the caller gives them back with releaseBuilt.
+func (a *App) builtArchives(b store.Backup, need ...string) (*builtBackup, error) {
 	m, _ := a.built.building.LoadOrStore(b.ID, &sync.Mutex{})
 	gate := m.(*sync.Mutex)
 	gate.Lock()
@@ -719,36 +767,74 @@ func (a *App) builtArchives(b store.Backup) (*builtBackup, error) {
 	if a.built.items == nil {
 		a.built.items = map[int64]*builtBackup{}
 	}
-	if have := a.built.items[b.ID]; have != nil {
-		if _, err := os.Stat(filepath.Join(have.dir, backupNames.Files)); err == nil {
-			have.users++
-			have.used = time.Now()
-			a.built.mu.Unlock()
-			return have, nil
+	have := a.built.items[b.ID]
+	if have != nil {
+		for name := range have.have {
+			if _, err := os.Stat(filepath.Join(have.dir, name)); err != nil {
+				delete(a.built.items, b.ID) // somebody cleared the folder
+				have = nil
+				break
+			}
 		}
-		delete(a.built.items, b.ID)
+	}
+	missing := need
+	if have != nil {
+		missing = slices.DeleteFunc(slices.Clone(need), func(name string) bool { return have.have[name] })
+		have.users++
+		have.used = time.Now()
 	}
 	a.built.mu.Unlock()
-	if err := os.MkdirAll(a.backupWorkDir(), 0o700); err != nil {
+	if len(missing) == 0 {
+		return have, nil
+	}
+	fail := func(err error) (*builtBackup, error) {
+		if have != nil {
+			a.releaseBuilt(b.ID)
+		}
 		return nil, err
 	}
-	// Room for both archives, with a reserve.
+	if err := os.MkdirAll(a.backupWorkDir(), 0o700); err != nil {
+		return fail(err)
+	}
+	// Room for the archives, with a reserve.
+	size := int64(256 << 20)
+	for _, name := range missing {
+		if name == backupNames.Files {
+			size += b.FilesSize
+		} else {
+			size += b.DBSize
+		}
+	}
 	var disk SystemStatus
 	readPlatform(&disk, a.Cfg.DataDir)
-	if disk.DiskTotal > 0 && disk.DiskFree < uint64(b.DBSize+b.FilesSize+(256<<20)) {
-		return nil, errors.New("disk full")
+	if disk.DiskTotal > 0 && disk.DiskFree < uint64(size) {
+		return fail(errNoRoom)
 	}
-	dir, err := os.MkdirTemp(a.backupWorkDir(), "built-")
-	if err != nil {
-		return nil, err
+	out := have
+	if out == nil {
+		dir, err := os.MkdirTemp(a.backupWorkDir(), "built-")
+		if err != nil {
+			return nil, err
+		}
+		out = &builtBackup{dir: dir, have: map[string]bool{}, users: 1}
 	}
-	out, err := a.buildArchives(b, dir)
-	if err != nil {
-		os.RemoveAll(dir)
-		return nil, err
+	progress := &BuildProgress{}
+	a.built.progress.Store(b.ID, progress)
+	defer a.built.progress.Delete(b.ID)
+	if err := a.buildArchives(b, out, missing, progress); err != nil {
+		if have == nil {
+			os.RemoveAll(out.dir)
+		}
+		for _, name := range missing {
+			os.Remove(filepath.Join(out.dir, name))
+		}
+		return fail(err)
 	}
-	out.users, out.used = 1, time.Now()
 	a.built.mu.Lock()
+	for _, name := range missing {
+		out.have[name] = true
+	}
+	out.used = time.Now()
 	a.built.items[b.ID] = out
 	a.built.mu.Unlock()
 	return out, nil
@@ -799,25 +885,52 @@ func (a *App) pruneBuilt(all bool) {
 var storedExtensions = map[string]bool{"jpg": true, "jpeg": true, "png": true, "gif": true, "webp": true, "avif": true, "zip": true, "gz": true, "bz2": true, "xz": true, "7z": true,
 	"rar": true, "mp3": true, "mp4": true, "m4a": true, "m4v": true, "mov": true, "webm": true, "ogg": true, "pdf": true, "woff": true, "woff2": true, "docx": true, "xlsx": true, "pptx": true}
 
+// Write counts what went into the archives.
+func (p *BuildProgress) Write(b []byte) (int, error) {
+	p.done.Add(int64(len(b)))
+	return len(b), nil
+}
+
 // statusOf is what a manifest header says, in the form the instructions and the archive manifest take.
 func statusOf(h objstore.Header, files int) backupStatus {
 	return backupStatus{Tables: h.Tables, Rows: h.Rows, Views: h.Views, Files: files, Site: backupSiteFacts{
 		Home: h.Home, SiteURL: h.SiteURL, Prefix: h.Prefix, WP: h.WP, PHP: h.PHP, DB: h.DBInfo, Charset: h.Charset, Collate: h.Collate, Root: h.Root, Tech: h.Tech}}
 }
 
-// buildArchives writes the database archive and the files archive of a backup into a folder,
-// with the instructions and the checksums next to them, as a backup of format 1 lies.
-func (a *App) buildArchives(b store.Backup, dir string) (*builtBackup, error) {
+// buildArchives writes the named archives of a backup into the folder of out. Once both are there,
+// the instructions and the checksums lie next to them, as with a backup of format 1.
+func (a *App) buildArchives(b store.Backup, out *builtBackup, names []string, progress *BuildProgress) error {
+	dir := out.dir
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Hour)
 	defer cancel()
+	go func() {
+		select {
+		case <-a.stop:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
 	key, err := a.keyOf(b)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	h, db, files, err := a.readPoint(ctx, b)
 	if err != nil {
-		return nil, err
+		return err
 	}
+	wantDB, wantFiles := slices.Contains(names, backupNames.Database), slices.Contains(names, backupNames.Files)
+	total := int64(0)
+	for _, part := range []struct {
+		want bool
+		list []objstore.Entry
+	}{{wantDB, db}, {wantFiles, files}} {
+		for _, e := range part.list {
+			if part.want {
+				total += e.Size
+			}
+		}
+	}
+	progress.total.Store(total)
 	st := a.poolStore(b.Pool)
 	site := store.Site{Name: b.SiteName, URL: b.SiteURL}
 	status := statusOf(h, len(files))
@@ -829,7 +942,10 @@ func (a *App) buildArchives(b store.Backup, dir string) (*builtBackup, error) {
 			return err
 		}
 		defer rc.Close()
-		n, err := io.Copy(w, rc)
+		n, err := io.Copy(io.MultiWriter(w, progress), rc)
+		if err == nil {
+			err = ctx.Err()
+		}
 		if err == nil && n != e.Size {
 			err = objstore.ErrDamaged
 		}
@@ -859,59 +975,65 @@ func (a *App) buildArchives(b store.Backup, dir string) (*builtBackup, error) {
 		}
 		return counter.n, hex.EncodeToString(hash.Sum(nil)), err
 	}
-	out := &builtBackup{dir: dir}
-	out.dbSize, out.dbSum, err = write(backupNames.Database, func(zw *zip.Writer) error {
-		head := &zip.FileHeader{Name: backupNames.Dump, Method: zip.Deflate, Modified: at}
-		w, err := zw.CreateHeader(head)
-		if err != nil {
-			return err
-		}
-		for _, e := range db {
-			if err := copyObject(w, e); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	out.filesSize, out.filesSum, err = write(backupNames.Files, func(zw *zip.Writer) error {
-		for _, e := range files {
-			head := &zip.FileHeader{Name: e.Name, Method: zip.Deflate, Modified: time.Unix(e.Time, 0)}
-			if e.Time <= 0 {
-				head.Modified = at
-			}
-			ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(e.Name), "."))
-			if storedExtensions[ext] {
-				head.Method = zip.Store
-			}
-			mode := fs.FileMode(e.Mode).Perm()
-			if mode == 0 {
-				mode = 0o644
-			}
-			head.SetMode(mode)
+	if wantDB {
+		out.dbSize, out.dbSum, err = write(backupNames.Database, func(zw *zip.Writer) error {
+			head := &zip.FileHeader{Name: backupNames.Dump, Method: zip.Deflate, Modified: at}
 			w, err := zw.CreateHeader(head)
 			if err != nil {
 				return err
 			}
-			if err := copyObject(w, e); err != nil {
-				return err
+			for _, e := range db {
+				if err := copyObject(w, e); err != nil {
+					return err
+				}
 			}
+			return nil
+		})
+		if err != nil {
+			return err
 		}
+	}
+	if wantFiles {
+		out.filesSize, out.filesSum, err = write(backupNames.Files, func(zw *zip.Writer) error {
+			for _, e := range files {
+				head := &zip.FileHeader{Name: e.Name, Method: zip.Deflate, Modified: time.Unix(e.Time, 0)}
+				if e.Time <= 0 {
+					head.Modified = at
+				}
+				ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(e.Name), "."))
+				if storedExtensions[ext] {
+					head.Method = zip.Store
+				}
+				mode := fs.FileMode(e.Mode).Perm()
+				if mode == 0 {
+					mode = 0o644
+				}
+				head.SetMode(mode)
+				w, err := zw.CreateHeader(head)
+				if err != nil {
+					return err
+				}
+				if err := copyObject(w, e); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+	}
+	if out.dbSum == "" || out.filesSum == "" {
 		return nil
-	})
-	if err != nil {
-		return nil, err
 	}
 	sums := out.dbSum + "  " + backupNames.Database + "\n" + out.filesSum + "  " + backupNames.Files + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(sums), 0o600); err != nil {
-		return nil, err
+		return err
 	}
 	if err := os.WriteFile(filepath.Join(dir, lang.T("backup.readme_name", nil)), []byte(readme), 0o600); err != nil {
-		return nil, err
+		return err
 	}
-	return out, nil
+	return nil
 }
 
 // addReadme adds the instructions for restoring by hand to an archive.
@@ -926,7 +1048,7 @@ func addReadme(zw *zip.Writer, readme string, at time.Time) error {
 
 // builtFile opens one of the archives put together for a backup; closing it gives them back.
 func (a *App) builtFile(b store.Backup, archive string) (io.ReadCloser, int64, error) {
-	built, err := a.builtArchives(b)
+	built, err := a.builtArchives(b, archive)
 	if err != nil {
 		return nil, 0, err
 	}

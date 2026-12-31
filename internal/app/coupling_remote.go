@@ -57,16 +57,9 @@ func (a *App) runRemoteItem(item store.JobItem, site store.Site, args map[string
 	if action, _ := args["action"].(string); strings.HasPrefix(action, "staging.") {
 		limit = 4 * time.Hour // a copy of a large site takes its time
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), limit)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), limit)
 	defer cancel()
-	finish := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
-		return status, message
-	}
+	finish := func(status, message string) (string, string) { return a.itemDone(item, site, actor, status, message) }
 	if item.Command == "report" {
 		if err := a.remoteRefresh(ctx, site, actor); err != nil {
 			return finish("failed", err.Error())
@@ -97,6 +90,11 @@ func (a *App) runRemoteItem(item store.JobItem, site store.Site, args map[string
 	if err := a.remoteCall(ctx, ri, http.MethodPost, "/jobs", args, &created, actor); err != nil {
 		return finish("failed", err.Error())
 	}
+	defer func() {
+		if a.active.cancelled(item.ID) {
+			a.cancelRemoteJob(ri, created.ID, actor)
+		}
+	}()
 	var job store.Job
 	for {
 		if err := a.remoteCall(ctx, ri, http.MethodGet, fmt.Sprintf("/jobs/%d", created.ID), nil, &job, actor); err != nil {
@@ -116,6 +114,7 @@ func (a *App) runRemoteItem(item store.JobItem, site store.Site, args map[string
 	}
 	a.syncRemote(ctx, ri, site.RemoteSiteID)
 	var failed, done []string
+	cancelled := 0
 	parts := job.Items[:0:0]
 	for _, it := range job.Items {
 		// The closing inventory of the other instance is not a result of its own.
@@ -129,8 +128,16 @@ func (a *App) runRemoteItem(item store.JobItem, site store.Site, args map[string
 		if it.Status == "ok" {
 			done = append(done, line)
 		} else {
+			if it.Status == statusCancelled {
+				cancelled++
+			}
 			failed = append(failed, line)
 		}
+	}
+	if cancelled > 0 && cancelled == len(failed) {
+		// Ended by somebody at the other instance: not a failure here either.
+		a.Store.Audit(actor, "", "job.item_cancelled", site.Name, lang.Pair(item.Label, "@jobs.cancelled_there"))
+		return statusCancelled, "@jobs.cancelled_there"
 	}
 	if len(failed) > 0 {
 		return finish("failed", lang.Ref("remote_texts.failed_of", lang.Params{"failed": len(failed), "total": len(job.Items), "lines": truncateText(strings.Join(failed, " · "), 560)}))

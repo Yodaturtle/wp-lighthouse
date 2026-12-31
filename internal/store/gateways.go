@@ -18,14 +18,16 @@ type Gateway struct {
 	// Allow is what the gateway said about its list of allowed targets; AllowNote the state last notified.
 	Allow     string `json:"-"`
 	AllowNote string `json:"-"`
+	// Extra are allowed targets besides the hosts of the sites, one per line.
+	Extra string `json:"-"`
 }
 
-const gatewayCols = `id, name, url, secret, created_at, created_by, checked_at, check_error, version, allow, allow_note,
+const gatewayCols = `id, name, url, secret, created_at, created_by, checked_at, check_error, version, allow, allow_note, extra,
  (SELECT COUNT(*) FROM sites s WHERE s.route='gw:'||gateways.id OR s.route='auto:'||gateways.id)`
 
 func scanGateway(r *sql.Rows) (Gateway, error) {
 	var g Gateway
-	err := r.Scan(&g.ID, &g.Name, &g.URL, &g.Secret, &g.CreatedAt, &g.CreatedBy, &g.CheckedAt, &g.CheckError, &g.Version, &g.Allow, &g.AllowNote, &g.Sites)
+	err := r.Scan(&g.ID, &g.Name, &g.URL, &g.Secret, &g.CreatedAt, &g.CreatedBy, &g.CheckedAt, &g.CheckError, &g.Version, &g.Allow, &g.AllowNote, &g.Extra, &g.Sites)
 	return g, err
 }
 
@@ -48,9 +50,9 @@ func (s *Store) CreateGateway(g Gateway) error {
 	return err
 }
 
-// UpdateGateway changes name and address of a gateway.
-func (s *Store) UpdateGateway(id, name, url string) error {
-	_, err := s.db.Exec(`UPDATE gateways SET name=?, url=? WHERE id=?`, name, url, id)
+// UpdateGateway changes name, address and further targets of a gateway.
+func (s *Store) UpdateGateway(id, name, url, extra string) error {
+	_, err := s.db.Exec(`UPDATE gateways SET name=?, url=?, extra=? WHERE id=?`, name, url, extra, id)
 	if err == nil {
 		s.changed("gateways")
 	}

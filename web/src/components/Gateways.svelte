@@ -12,7 +12,7 @@
   import Loading from './Loading.svelte';
 
   let list = $state(null);
-  let edit = $state(null); // { id?, name, url }
+  let edit = $state(null); // { id?, name, url, extra }
   let shown = $state(null); // { name, token }
   let busy = $state(false);
 
@@ -23,9 +23,11 @@
     if (g.allow_state === 'old') return tr('gateways.allow_old');
     if (g.allow_state === 'none') return g.sites ? tr('gateways.allow_none') : tr('gateways.allow_none_unused');
     if ((g.missing || []).length) return tr('gateways.allow_missing', { hosts: g.missing.join(', ') });
+    if (g.allow_state === 'managed' || g.allow_state === 'limited') return [...g.hosts, ...g.extra.filter((e) => !g.hosts.includes(e))].join(', ') || tr('gateways.allow_managed_none');
     if (g.allow_state === 'list') return g.allow.join(', ');
     return tr('gateways.allow_unknown');
   };
+  const managed = (g) => g.allow_state === 'managed' || g.allow_state === 'limited' || g.allow_state === '';
   const problems = $derived((list || []).filter(allowProblem).length);
   const editing = $derived(edit?.id ? (list || []).find((g) => g.id === edit.id) : null);
   const columns = [
@@ -51,7 +53,7 @@
     busy = true;
     try {
       if (edit.id) {
-        await put(`/api/gateways/${edit.id}`, { name: edit.name, url: edit.url });
+        await put(`/api/gateways/${edit.id}`, { name: edit.name, url: edit.url, extra: edit.extra.split('\n').map((e) => e.trim()).filter(Boolean) });
         toast(tr('common.saved'));
         edit = null;
       } else {
@@ -115,11 +117,11 @@
 {/snippet}
 
 <div class="table-title" id="gw-list"><h2>{tr('gateways.title')}</h2></div>
-{#if problems}<div class="banner" id="gw-allow-banner"><span>{tr('gateways.allow_problems', { count: problems })}</span></div>{/if}
+{#if problems}<div class="banner inset" id="gw-allow-banner"><span>{tr('gateways.allow_problems', { count: problems })}</span></div>{/if}
 {#if list === null}
   <Loading />
 {:else}
-  <DataTable rows={list} {columns} sortKey="name" search={false} empty={tr('gateways.none')} onrow={(r) => (edit = { id: r.id, name: r.name, url: r.url })} cell={stateCell}>
+  <DataTable rows={list} {columns} sortKey="name" search={false} empty={tr('gateways.none')} onrow={(r) => (edit = { id: r.id, name: r.name, url: r.url, extra: r.extra.join('\n') })} cell={stateCell}>
     {#snippet tools()}
       <span class="spacer"></span>
       <button class="btn primary" type="button" id="gw-add" onclick={() => (edit = { name: '', url: 'https://' })}>{tr('gateways.add')}</button>
@@ -138,8 +140,18 @@
       <div class="form-row"><label for="gw-name">{tr('common.name')}</label><input id="gw-name" class="field" bind:value={edit.name} maxlength="80" required /></div>
       <div class="form-row"><label for="gw-url">{tr('common.address')}</label><input id="gw-url" class="field" bind:value={edit.url} required placeholder="https://gateway.example.org" /></div>
       {#if editing}
-        <div class="form-row"><span class="label">{tr('gateways.col_allow')}</span><span id="gw-allow-state">{allowText(editing)}</span></div>
-        {#if editing.suggest && (allowProblem(editing) || editing.allow_state === 'none')}
+        {#if managed(editing)}
+          <fieldset class="settings-section" id="gw-allow">
+            <legend>{tr('gateways.col_allow')}</legend>
+            <div class="form-row"><span class="label">{tr('gateways.hosts_of_sites')}</span><span id="gw-hosts">{editing.hosts.join(', ') || tr('gateways.hosts_none')}</span></div>
+            <div class="form-row"><label for="gw-extra">{tr('gateways.extra')}</label><textarea id="gw-extra" class="field mono" rows="3" spellcheck="false" bind:value={edit.extra}></textarea><span class="hint">{tr('gateways.extra_hint')}</span></div>
+            {#if editing.allow_state === 'limited'}<div class="form-row"><span class="label">{tr('gateways.limit')}</span><span id="gw-limit">{editing.allow.join(', ')}</span></div>{/if}
+            {#if editing.missing.length}<p class="error-text" id="gw-missing">{allowText(editing)}</p>{/if}
+          </fieldset>
+        {:else}
+          <div class="form-row"><span class="label">{tr('gateways.col_allow')}</span><span id="gw-allow-state">{allowText(editing)}</span><span class="hint">{tr('gateways.needs_update')}</span></div>
+        {/if}
+        {#if editing.suggest && editing.allow_state !== 'old' && (allowProblem(editing) || editing.allow_state === 'none')}
           <div class="form-row">
             <span class="label">{tr('gateways.allow_value')}</span>
             <div class="secret mono" id="gw-allow-suggest">{editing.suggest}</div>

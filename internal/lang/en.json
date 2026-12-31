@@ -292,7 +292,8 @@
     "with_updates": "With updates",
     "yes": "Yes",
     "delete_all_n": "Yes, delete all {n} for good",
-    "modules": "Modules"
+    "modules": "Modules",
+    "cancelled_of_total": "{cancelled} of {total} cancelled"
   },
   "shell": {
     "account_prefix": "The account",
@@ -637,8 +638,6 @@
     "archive_plugin_question": "“{name}” is moved to the archive. Versions and documents are kept; the plugin is distributed again only once it has been restored.",
     "delete_plugin_installed": "It is installed on {where}; it stays there but no longer receives updates from Lighthouse.",
     "delete_plugin_question": "Delete “{name}” with all versions and documents from the repository?{where}",
-    "document_added": "Document added.",
-    "n_documents_added": "{done} documents added.",
     "n_sites": "{installed} sites",
     "n_versions_uploaded": "{done} versions uploaded.",
     "new_versions_zip": "New versions are uploaded as a ZIP file.",
@@ -706,7 +705,10 @@
     "staging_copies": "Staging copies",
     "under_ten": "under 10",
     "unknown_code_in_wordpress": "Unknown program files in WordPress directories",
-    "waiting": "Waiting"
+    "waiting": "Waiting",
+    "cancelled": "Cancelled",
+    "awaiting_answer": "Waiting for the site to report back",
+    "awaiting_minutes": "Waiting for the site to report back · {minutes} min left"
   },
   "settings": {
     "accept_pushes": "Transfer own plugins to this instance",
@@ -787,7 +789,7 @@
     "email": "Email address",
     "email_own_account_hint": "If a site has a WordPress account with this address, the backend sign-in signs in to that account.",
     "emergency_stop": "Emergency stop",
-    "emergency_stop_hint": "Halts all commands to sites. Running jobs fail.",
+    "emergency_stop_hint": "Halts all commands to sites and cancels running jobs.",
     "empty_row": "empty row",
     "encryption": "Encryption",
     "event_auto_updates": "Result of automatic updates",
@@ -1027,7 +1029,9 @@
     "factor_exempt_revoke": "Revoke",
     "factor_exempt_question": "{username} then signs in with the password alone, even where a second factor is required.",
     "factor_exempt_short": "Allowed without second factor",
-    "factor_missing": "Second factor missing"
+    "factor_missing": "Second factor missing",
+    "pause_confirm_one": "1 running job will be cancelled.",
+    "pause_confirm_other": "{count} running jobs will be cancelled."
   },
   "audit": {
     "all_areas": "All areas",
@@ -1060,9 +1064,24 @@
     "dismiss_hint": "Do not retry; the job then no longer counts as failed",
     "parts_dismissed": "{dismissed} part(s) dismissed.",
     "parts_requeued": "{requeued} part(s) restarted.",
-    "retry_failed": "Retry failed",
+    "retry_failed": "Retry unfinished",
     "started_by": "Started {fmtDate} by {created_by}",
-    "title": "Job {id} · {title}"
+    "title": "Job {id} · {title}",
+    "cancel": "Cancel job",
+    "cancel_many": "Cancel jobs",
+    "cancel_text": "A site may still finish what it has already received.",
+    "cancel_risky": "This includes work that can leave a site incomplete: {what}.",
+    "keep_running": "Keep running",
+    "cancelled_none": "The job had already finished.",
+    "risky_restore": "restore",
+    "risky_core": "WordPress update",
+    "risky_move": "move",
+    "risky_publish": "transfer of the staging copy",
+    "running_title": "Running jobs",
+    "cancelled_jobs_one": "Job cancelled.",
+    "cancelled_jobs_other": "{count} jobs cancelled.",
+    "cancel_jobs_one": "Cancel job?",
+    "cancel_jobs_other": "Cancel {count} jobs?"
   },
   "jobs": {
     "audit_retry": "Job #{id}: {count} failed parts restarted",
@@ -1254,7 +1273,17 @@
     "reason_caps_locked": "the modules are locked on the site",
     "title_modules": "Set modules",
     "restore_done_extra_one": "{result} Not in the backup and left as it was: {count} file of the target site.",
-    "restore_done_extra_other": "{result} Not in the backup and left as they were: {count} files of the target site."
+    "restore_done_extra_other": "{result} Not in the backup and left as they were: {count} files of the target site.",
+    "cancelled_queued": "Cancelled before the site received the task.",
+    "cancelled_sent": "Cancelled. The site already had the task and may still carry it out.",
+    "cancelled_work": "Cancelled.",
+    "cancelled_pending": "Being cancelled …",
+    "cancelled_restore": "Cancelled during the restore. The site is incomplete and stays in maintenance mode until a backup has been restored completely.",
+    "cancelled_halted": "Cancelled because commands were paused.",
+    "cancelled_restart": "Cancelled by a restart of Lighthouse. The site already had the task and may still carry it out.",
+    "cancelled_there": "Cancelled at the coupled instance.",
+    "reason_already_open": "{label} – already in progress in job {id}",
+    "cancelled": "cancelled"
   },
   "login": {
     "account_locked": "The account is locked.",
@@ -1381,10 +1410,7 @@
     "archive_empty": "The archive is empty.",
     "archive_n": "Archive ({count})",
     "archived_at": "Archived",
-    "choose_zip": "Please select ZIP files.",
     "conflict": "Conflict",
-    "drop_package_zip": "Drag a plugin or theme ZIP here",
-    "drop_to_upload_packages": "Drop to upload plugins and themes",
     "in_use": "In use",
     "latest_version": "Last upload",
     "new_plugin": "New plugin",
@@ -1398,8 +1424,7 @@
     "search_package": "Search plugin or theme",
     "shelf": "Stock",
     "slug": "Slug",
-    "test_only": "Testing versions only",
-    "upload": "Upload"
+    "test_only": "Testing versions only"
   },
   "security": {
     "advisories_n": "Vulnerability advisories ({hit})",
@@ -2203,7 +2228,13 @@
     "vulnerability_not_intended": "A vulnerability cannot be marked as intended.",
     "wporg_unreachable": "WordPress.org is currently not reachable.",
     "second_factor_required": "This account has to set up a second factor first.",
-    "second_factor_keep": "A second factor is required. The last one cannot be removed."
+    "second_factor_keep": "A second factor is required. The last one cannot be removed.",
+    "no_job_selected": "No job selected.",
+    "gateway_allow_many": "At most {max} further addresses.",
+    "gateway_allow_entry": "“{entry}” is not a valid address. Allowed are host names such as www.example.org or endings such as .example.org.",
+    "too_many_files": "At most {max} files at once.",
+    "backup_no_room": "There is not enough free space on the Lighthouse server to put the download together.",
+    "backup_not_prepared": "The download could not be put together. Can the storage of the backup be reached?"
   },
   "mail_texts": {
     "advisory_affected": "Affected: {sites}",
@@ -3032,7 +3063,9 @@
     "security_switches": "Security check {security}, vulnerability matching {vulns}",
     "second_factor_required": "Second factor required for local accounts: {state}",
     "user_factor_exempt_on": "Exempt from the second factor",
-    "user_factor_exempt_off": "Exemption from the second factor removed"
+    "user_factor_exempt_off": "Exemption from the second factor removed",
+    "job_cancelled": "Job #{id}: {count} parts cancelled",
+    "gateway_allow": "Further allowed addresses: {targets}"
   },
   "monitor": {
     "bad_address": "Invalid address",
@@ -3046,8 +3079,8 @@
     "duration_minutes_other": "{count} minutes",
     "duration_short": "under 2 minutes",
     "gateway_failed": "Not reachable via gateway “{name}”: {problem}",
-    "gateway_no_allow": "the gateway has no allow list (LIGHTHOUSE_GATEWAY_ALLOW) and relays nothing",
-    "gateway_not_allowed": "the gateway may not call this site (target list or its own machine)",
+    "gateway_no_allow": "the gateway has no allow list yet and relays nothing",
+    "gateway_not_allowed": "the gateway may not call this site (check LIGHTHOUSE_GATEWAY_ALLOW in the container of the gateway)",
     "gateway_other": "Gateway error: {error}",
     "gateway_signature": "the answer of the gateway is not signed",
     "gateway_token": "the gateway rejects the token",
@@ -3062,7 +3095,8 @@
     "refused_at": "Connection refused ({address})",
     "reset": "Connection reset",
     "reset_at": "Connection reset ({address})",
-    "timeout": "Timeout"
+    "timeout": "Timeout",
+    "gateway_internal": "for the gateway the site is in an internal network; LIGHTHOUSE_GATEWAY_ALLOW in its container has to name the address"
   },
   "upload": {
     "added": "Version {version} added.",
@@ -3101,7 +3135,8 @@
     "unreadable": "The file could not be read.",
     "uploaded": "Uploaded.",
     "version_failed": "The version could not be created.",
-    "was_released": "Version {version} was already released and cannot be replaced. Please increase the version number."
+    "was_released": "Version {version} was already released and cannot be replaced. Please increase the version number.",
+    "replaced_doc": "Replaces “{name}”."
   },
   "texts": {
     "pair": "{label}: {text}",
@@ -3998,11 +4033,11 @@
     "edit": "Edit gateway",
     "none": "No gateways set up.",
     "not_checked": "not checked yet",
-    "note_missing_body": "The allow list of the gateway “{name}” does not hold these sites; they cannot be reached through it: {hosts}.\n\nEnter in the container of the gateway:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nThen restart the container and click “Check” under Settings → Connections → Gateways.",
+    "note_missing_body": "The allow list of the gateway “{name}” does not contain these sites; they cannot be reached through it: {hosts}.\n\nThe simplest way is to update the gateway to version 1.14 or later and remove LIGHTHOUSE_GATEWAY_ALLOW: Lighthouse then maintains the list itself. Otherwise enter in the container of the gateway:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nThen recreate the container (docker compose up -d); a restart alone does not apply the change.",
     "note_missing_subject": "Gateway “{name}”: sites not allowed",
-    "note_none_body": "No allow list is set for the gateway “{name}”. It therefore relays nothing, and these sites cannot be reached through it: {hosts}.\n\nEnter in the container of the gateway:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nThen restart the container and click “Check” under Settings → Connections → Gateways.",
+    "note_none_body": "No allow list is set for the gateway “{name}”. It therefore relays nothing, and these sites cannot be reached through it: {hosts}.\n\nThe simplest way is to update the gateway to version 1.14 or later: Lighthouse then maintains the list itself. Otherwise enter in the container of the gateway:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nThen recreate the container (docker compose up -d); a restart alone does not apply the change.",
     "note_none_subject": "Gateway “{name}” relays nothing",
-    "note_old_body": "The gateway “{name}” runs a version before 1.10 and relays to every address without an allow list. From 1.10 on, a gateway without a list relays nothing.\n\nEnter when updating the container:\nLIGHTHOUSE_GATEWAY_ALLOW={value}",
+    "note_old_body": "The gateway “{name}” runs a version before 1.10 and relays to every address without an allow list. Please update the container to version 1.14 or later: Lighthouse then maintains the allow list itself.",
     "note_old_subject": "Update gateway “{name}”",
     "ok_since": "checked {ago} · version {version}",
     "reachable": "reachable",
@@ -4014,8 +4049,16 @@
     "title": "Gateways",
     "token": "Token",
     "token_hint": "This is how it is stored in the gateway container.",
-    "token_new_hint": "Enter it in the gateway container as LIGHTHOUSE_GATEWAY_TOKEN or as a file via LIGHTHOUSE_GATEWAY_TOKEN_FILE and restart the container.",
-    "token_title": "Token for “{name}”"
+    "token_new_hint": "Enter it in the gateway container as LIGHTHOUSE_GATEWAY_TOKEN or as a file via LIGHTHOUSE_GATEWAY_TOKEN_FILE and recreate the container (docker compose up -d --force-recreate).",
+    "token_title": "Token for “{name}”",
+    "note_limited_body": "LIGHTHOUSE_GATEWAY_ALLOW in the container of the gateway “{name}” leaves these sites out; they cannot be reached through it: {hosts}.\n\nEither remove the variable, then only the allow list in Lighthouse applies, or extend it:\nLIGHTHOUSE_GATEWAY_ALLOW={value}\n\nThen recreate the container (docker compose up -d); a restart alone does not apply the change.",
+    "allow_managed_none": "No site assigned yet",
+    "hosts_of_sites": "Addresses of the assigned sites",
+    "hosts_none": "No site uses this gateway.",
+    "extra": "Further addresses",
+    "extra_hint": "One per line, e.g. www.example.org or .example.org",
+    "limit": "Limit in the container",
+    "needs_update": "Lighthouse maintains the allow list from gateway version 1.14 on."
   },
   "bundles": {
     "add_plugins": "Add plugins",
@@ -4429,7 +4472,10 @@
     "password": "Password of the backup",
     "plain": "Decrypted",
     "title": "Download backup from {date}",
-    "what": "Content"
+    "what": "Content",
+    "preparing": "Preparing the download",
+    "preparing_n": "Preparing the download · {done} of {total}",
+    "started": "Download started."
   },
   "backup_upload": {
     "assigned": "Backup uploaded and assigned to {site}.",
@@ -4909,5 +4955,25 @@
     "no_site": "None of the chosen sites takes modules from here.",
     "left_out": "Not included (sites of other instances, not connected or connector before 0.12.0): {names}",
     "unchanged": "Unchanged"
+  },
+  "intake": {
+    "title": "Upload files",
+    "packages": "Plugins and themes",
+    "assign_rest": "Plugin for all unassigned files",
+    "choose_plugin": "Choose plugin",
+    "from_zip": "Plugin from {file}",
+    "handling": "Action",
+    "replaces": "Replaces “{name}”",
+    "adds": "Add as new",
+    "leave_out": "Do not upload",
+    "take_in": "Upload after all",
+    "refused": "File type not accepted",
+    "unassigned_one": "{count} file without a plugin",
+    "unassigned_other": "{count} files without a plugin",
+    "upload": "Upload",
+    "zip_failed": "The plugin for this document was not accepted.",
+    "drop_here": "Release to upload plugins and documents",
+    "nothing": "None of the files can be uploaded.",
+    "drop_zone": "Drop plugin ZIP, theme ZIP or documents here"
   }
 }

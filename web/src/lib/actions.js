@@ -190,24 +190,6 @@ export async function uploadVersions(slug, files, replace = false, mode = 'uploa
   return done.length > 0;
 }
 
-/** Adds documents to a plugin of the repository. Returns true when one arrived. */
-export async function uploadDocs(pluginId, files) {
-  if (!files?.length) return false;
-  const body = new FormData();
-  for (const f of files) body.append('files', f, f.name);
-  try {
-    const res = await api('POST', `/api/repo/plugins/${pluginId}/docs`, body);
-    const failed = res.results.filter((r) => !r.ok);
-    if (failed.length) fail({ message: failed.map((r) => `${r.file}: ${r.message}`).join(' ') });
-    const done = res.results.length - failed.length;
-    if (done) toast(done === 1 ? tr('actions.document_added') : tr('actions.n_documents_added', { done }));
-    return done > 0;
-  } catch (err) {
-    fail(err);
-    return false;
-  }
-}
-
 /** Takes back the rules that keep the update of a plugin or theme of a site out of "all updates". */
 export async function restoreUpdate(site, kind, row) {
   const rules = (await get('/api/update-ignores')).filter((r) => r.kind === kind && r.slug === row.slug && (r.site_id === '' || r.site_id === site.id) && (r.version === '' || r.version === row.update_version));

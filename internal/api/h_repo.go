@@ -5,11 +5,13 @@ import (
 	"mime"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
 	"lighthouse/internal/app"
 	"lighthouse/internal/auth"
+	"lighthouse/internal/lang"
 	"lighthouse/internal/repo"
 	"lighthouse/internal/store"
 )
@@ -112,6 +114,19 @@ func (s *Server) repoDocUpload(c *reqCtx) (any, error) {
 	if err != nil {
 		return nil, notFound()
 	}
+	// replace: the document the uploaded one is the new edition of; it goes with a single file.
+	var old *store.PluginDoc
+	if raw := c.r.URL.Query().Get("replace"); raw != "" {
+		docID, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			return nil, notFound()
+		}
+		d, err := s.app.Store.PluginDoc(docID)
+		if err != nil || d.PluginID != plugin.ID {
+			return nil, notFound()
+		}
+		old = &d
+	}
 	reader, err := c.r.MultipartReader()
 	if err != nil {
 		return nil, app.Invalid("errors.no_file")
@@ -141,6 +156,15 @@ func (s *Server) repoDocUpload(c *reqCtx) (any, error) {
 			results = append(results, result{File: name, Message: "@upload.unreadable"})
 			continue
 		}
+		if old != nil {
+			if _, err := s.app.ReplacePluginDoc(plugin, *old, name, data, c.actor()); err != nil {
+				results = append(results, result{File: name, Message: err.Error()})
+				continue
+			}
+			results = append(results, result{File: name, OK: true, Message: lang.Ref("upload.replaced_doc", lang.Params{"name": old.Filename})})
+			old = nil
+			continue
+		}
 		if _, err := s.app.AddPluginDoc(plugin, name, data, c.actor()); err != nil {
 			results = append(results, result{File: name, Message: err.Error()})
 			continue
@@ -148,6 +172,31 @@ func (s *Server) repoDocUpload(c *reqCtx) (any, error) {
 		results = append(results, result{File: name, OK: true, Message: "@upload.added_doc"})
 	}
 	return map[string]any{"results": results}, nil
+}
+
+// maxDocNames bounds the file names of one question.
+const maxDocNames = 200
+
+// repoDocsMatch says which plugin the documents about to be uploaded seem to belong to.
+func (s *Server) repoDocsMatch(c *reqCtx) (any, error) {
+	if err := s.requireRepoWrite(c); err != nil {
+		return nil, err
+	}
+	var in struct {
+		Names    []string `json:"names"`
+		PluginID int64    `json:"plugin_id"`
+	}
+	if err := c.bind(&in); err != nil {
+		return nil, err
+	}
+	if len(in.Names) > maxDocNames {
+		return nil, app.InvalidP("errors.too_many_files", lang.Params{"max": maxDocNames})
+	}
+	list, err := s.app.ProposeDocs(in.Names, in.PluginID)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"files": list}, nil
 }
 
 func (s *Server) loadDoc(c *reqCtx) (store.Plugin, store.PluginDoc, error) {

@@ -232,7 +232,7 @@ func (a *App) remoteRaw(ctx context.Context, ri store.RemoteInstance, path strin
 }
 
 func (a *App) remoteDo(ctx context.Context, ri store.RemoteInstance, method, path string, body []byte, contentType string, out any, actor string) error {
-	if method != http.MethodGet && a.Paused() {
+	if method != http.MethodGet && a.Paused() && !strings.HasSuffix(path, "/cancel") {
 		return Fail(http.StatusConflict, "PAUSED", "errors.paused_no_commands")
 	}
 	token, err := a.Keys.Decrypt(ri.Token)

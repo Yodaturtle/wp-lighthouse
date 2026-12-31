@@ -180,7 +180,7 @@ func (a *App) CheckBackupPassword(b store.Backup, password string) bool {
 func (a *App) SendBundle(w io.Writer, b store.Backup, decrypted bool) error {
 	names := a.BackupNames(b)
 	if b.Format == 2 {
-		built, err := a.builtArchives(b)
+		built, err := a.builtArchives(b, backupNames.Database, backupNames.Files)
 		if err != nil {
 			return err
 		}

@@ -2,27 +2,20 @@
   import { tr } from '../lib/i18n.js';
   import PluginTabs from '../components/PluginTabs.svelte';
   import { onMount } from 'svelte';
-  import { api, get, post } from '../lib/api.js';
-  import { app, fail, go, toast, canRepo } from '../lib/app.svelte.js';
+  import { get, post } from '../lib/api.js';
+  import { app, fail, go, takeIn, toast, canRepo } from '../lib/app.svelte.js';
   import { fmtDate } from '../lib/format.js';
   import DataTable from '../components/DataTable.svelte';
   import DropTarget from '../components/DropTarget.svelte';
   import FilterSelect from '../components/FilterSelect.svelte';
   import Dialog from '../components/Dialog.svelte';
   import PluginDialog from '../components/PluginDialog.svelte';
-  import UploadDialog from '../components/UploadDialog.svelte';
-  import { followUp, UPLOAD_ONLY } from '../lib/upload.js';
   import { repoPluginMenu } from '../lib/menus.js';
 
   let plugins = $state([]);
   let categories = $state([]);
   let category = $state([]);
   let over = $state(false);
-  let uploading = $state(false);
-  let results = $state(null);
-  let chosen = $state(null); // files waiting for the choice of what happens after the upload
-  let mode = UPLOAD_ONLY; // what happens after the upload, also for files replaced afterwards
-  let pending = $state(new Map()); // file name -> File, kept for "replace"
   let picker = $state();
 
   async function load() {
@@ -61,63 +54,13 @@
     { key: 'last_upload_at', label: tr('repo.latest_version'), text: (r) => fmtDate(r.last_upload_at), sort: (r) => r.last_upload_at }
   ]);
 
-  // Files dropped or picked first go to the dialog, which asks what happens after the upload.
-  function offer(files) {
-    if (![...(files || [])].some((f) => f.name.toLowerCase().endsWith('.zip'))) {
-      fail({ message: tr('repo.choose_zip') });
-      return;
-    }
-    chosen = [...files];
-  }
-
-  async function upload(files, replace = false, then = mode) {
-    mode = then;
-    chosen = null;
-    const zips = [...files].filter((f) => f.name.toLowerCase().endsWith('.zip'));
-    if (!zips.length) {
-      fail({ message: tr('repo.choose_zip') });
-      return;
-    }
-    uploading = true;
-    const body = new FormData();
-    for (const f of zips) {
-      body.append('files', f, f.name);
-      pending.set(f.name, f);
-    }
-    try {
-      const res = await api('POST', '/api/repo/upload' + (replace ? '?replace=1' : ''), body);
-      results = replace && results ? results.map((r) => res.results.find((n) => n.file === r.file) || r) : res.results;
-      // One plugin after the other, so a confirmation of the sign-in is asked for only once.
-      for (const r of res.results) {
-        if (!r.ok || mode === UPLOAD_ONLY) continue;
-        const after = await followUp(r, mode);
-        results = results.map((x) => (x.file === r.file ? { ...x, after: after.text, job: after.job } : x));
-      }
-      await load();
-    } catch (err) {
-      fail(err);
-    }
-    uploading = false;
-  }
+  // Packages and documents dropped or picked here go to the window for all uploads.
+  const offer = (files) => files?.length && takeIn(files);
 
   function ondrop(e) {
     e.preventDefault();
     over = false;
-    if (canRepo() && e.dataTransfer?.files?.length) offer(e.dataTransfer.files);
-  }
-
-  function replaceFile(name) {
-    const file = pending.get(name);
-    if (file) upload([file], true);
-  }
-
-  // A single new package opens its view, the next step being to hand it out; once a job hands it
-  // out already, the view would only offer the same again, so the list stays.
-  function closeResults() {
-    const single = results.length === 1 && results[0].ok && !results[0].job ? results[0] : null;
-    results = null;
-    pending = new Map();
-    if (single) go('repo/' + single.plugin_id);
+    if (canRepo()) offer(e.dataTransfer?.files);
   }
 
   // A package can also come from an address: Lighthouse loads it and keeps the address at the plugin.
@@ -157,16 +100,12 @@
     onclick={() => picker.click()}
     onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && picker.click()}
   >
-    {#if uploading}
-      {tr('common.uploading')}
-    {:else}
-      <strong>{tr('repo.drop_package_zip')}</strong> {tr('common.or_click')}
-    {/if}
-    <input bind:this={picker} type="file" accept=".zip" multiple hidden onchange={(e) => { offer(e.target.files); e.target.value = ''; }} />
+    <strong>{tr('intake.drop_zone')}</strong> {tr('common.or_click')}
+    <input bind:this={picker} type="file" multiple hidden onchange={(e) => { offer(e.target.files); e.target.value = ''; }} />
   </div>
 {/if}
 
-<DropTarget enabled={canRepo() && !uploading} label={tr('repo.drop_to_upload_packages')} ondrop={offer}>
+<DropTarget enabled={canRepo()} label={tr('intake.drop_here')} ondrop={offer}>
 <div class="card">
   <DataTable {rows} {columns} persist="repo" menu={(p) => repoPluginMenu(p, load)} sortKey="name" searchPlaceholder={tr('repo.search_package')} empty={shelf === 'archive' ? tr('repo.archive_empty') : tr('common.repository_empty')} onrow={(r) => go('repo/' + r.id)} count={plugins.some((p) => p.kind === 'theme') ? [tr('repo.package'), tr('repo.packages')] : [tr('common.plugin'), tr('common.plugins')]}>
     {#snippet tools()}
@@ -200,33 +139,6 @@
     {#snippet footer()}
       <button class="btn" type="button" onclick={() => (fromAddress = null)}>{tr('common.cancel')}</button>
       <button class="btn primary" type="submit" form="source-add" id="sa-add" disabled={fromAddress.busy}>{fromAddress.busy ? tr('sources.loading') : tr('sources.load')}</button>
-    {/snippet}
-  </Dialog>
-{/if}
-
-{#if chosen}
-  <UploadDialog files={chosen} onconfirm={(zips, then) => upload(zips, false, then)} onclose={() => (chosen = null)} />
-{/if}
-
-{#if results}
-  <Dialog title={tr('repo.upload')} size="l fit" onclose={closeResults} flush>
-    <table class="data upload-results">
-      <colgroup><col style="width: 30%" /><col style="width: 22%" /><col style="width: 10%" /><col /><col style="width: 1%" /></colgroup>
-      <thead><tr><th>{tr('common.file')}</th><th>{tr('common.name')}</th><th>{tr('common.version')}</th><th>{tr('common.result')}</th><th></th></tr></thead>
-      <tbody>
-        {#each results as r (r.file)}
-          <tr>
-            <td><span class="cell-clip" title={r.file}>{r.file}</span></td>
-            <td>{r.name || '–'}{#if r.kind === 'theme'} <span class="badge">{tr('common.theme')}</span>{/if}</td>
-            <td>{r.version || '–'}</td>
-            <td><span class="badge {r.ok ? 'ok' : r.conflict ? 'warn' : 'error'}">{r.ok ? (r.new_plugin ? (r.kind === 'theme' ? tr('repo.new_theme') : tr('repo.new_plugin')) : tr('repo.accepted')) : r.conflict ? tr('repo.conflict') : tr('repo.rejected')}</span><div class="hint">{r.message}</div>{#each r.notes || [] as note}<div class="hint" data-note>{note}</div>{/each}{#if r.after}<div class="hint" data-after>{r.after}</div>{/if}</td>
-            <td class="actions">{#if r.job}<button class="btn small" type="button" data-show-job onclick={() => { const job = r.job; closeResults(); app.job = job; }}>{tr('plugin_page.show_job')}</button>{/if}{#if r.conflict}<button class="btn small" type="button" disabled={uploading} onclick={() => replaceFile(r.file)}>{tr('common.replace')}</button>{/if}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    {#snippet footer()}
-      <button class="btn primary" type="button" onclick={closeResults}>{tr('common.close')}</button>
     {/snippet}
   </Dialog>
 {/if}

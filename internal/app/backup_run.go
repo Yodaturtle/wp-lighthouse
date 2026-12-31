@@ -41,7 +41,7 @@ type listedFile struct {
 // before is sent, and so are only the tables that changed. Every part is checked against the size
 // and hash the site named; nothing of it is unpacked to disk.
 func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any, actor string) (string, string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Hour)
+	ctx, cancel := context.WithTimeout(a.itemContext(item.ID), 12*time.Hour)
 	defer cancel()
 	settings := a.Store.SiteBackupSettings(site.ID)
 	sealed := settings.Encrypt
@@ -56,14 +56,7 @@ func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any
 		}
 	}
 	backup.Pool = pool
-	audit := func(status, message string) (string, string) {
-		action := "job.item_ok"
-		if status != "ok" {
-			action = "job.item_failed"
-		}
-		a.Store.Audit(actor, "", action, site.Name, lang.Pair(item.Label, message))
-		return status, message
-	}
+	audit := func(status, message string) (string, string) { return a.itemDone(item, site, actor, status, message) }
 	lock := a.poolLock(pool)
 	lock.Lock()
 	locked := true
@@ -144,6 +137,8 @@ func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any
 			select {
 			case <-a.stop:
 				return &CommandError{"STOPPED", "@command.restarted"}
+			case <-ctx.Done():
+				return err
 			case <-time.After(5 * time.Second):
 			}
 		}
@@ -172,8 +167,10 @@ func (a *App) runBackup(item store.JobItem, site store.Site, args map[string]any
 	}
 	defer dropSeg()
 	fail := func(message string) (string, string) {
-		var gone map[string]any
-		send("backup.cancel", map[string]any{}, &gone)
+		a.tidySite(site, "backup.cancel", actor)
+		if a.active.cancelled(item.ID) {
+			message = "@jobs.cancelled_work"
+		}
 		dropSeg()
 		backup.Status, backup.Notes, backup.FinishedAt = "failed", strings.Join(append(notes, lang.Render(message)), "\n"), a.Clock().Unix()
 		a.Store.FinishBackup(backup)

@@ -95,6 +95,19 @@ func (a *App) AddPluginDoc(plugin store.Plugin, fileName string, data []byte, ac
 	return a.Store.PluginDoc(id)
 }
 
+// ReplacePluginDoc stores a new edition of a document and removes the one before. The old one goes
+// only once the new one is in place.
+func (a *App) ReplacePluginDoc(plugin store.Plugin, old store.PluginDoc, fileName string, data []byte, actor string) (store.PluginDoc, error) {
+	if old.PluginID != plugin.ID {
+		return store.PluginDoc{}, Fail(http.StatusNotFound, "NOT_FOUND", "errors.not_found")
+	}
+	d, err := a.AddPluginDoc(plugin, fileName, data, actor)
+	if err != nil {
+		return d, err
+	}
+	return d, a.DeletePluginDoc(plugin, old, actor)
+}
+
 // DeletePluginDoc removes a document.
 func (a *App) DeletePluginDoc(plugin store.Plugin, d store.PluginDoc, actor string) error {
 	if err := a.Store.DeletePluginDoc(d.ID); err != nil {

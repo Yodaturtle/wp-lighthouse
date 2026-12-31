@@ -5,6 +5,7 @@
   import { app, fail, go, toast, securityEnabled } from '../lib/app.svelte.js';
   import { fmtDate, fmtSize, siteStatus } from '../lib/format.js';
   import { startJob, chooseUpdates } from '../lib/actions.js';
+  import JobBadge from '../components/JobBadge.svelte';
   import DataTable from '../components/DataTable.svelte';
   import { siteMenu } from '../lib/menus.js';
   import Dialog from '../components/Dialog.svelte';
@@ -359,13 +360,7 @@
       <div class="card">
         <DataTable rows={jobs.slice(0, 8)} columns={jobColumns} search={false} empty={tr('common.no_jobs_yet')} onrow={(r) => (app.job = r.id)}>
           {#snippet cell(row)}
-            {#if row.open > 0}
-              <span class="badge info">{tr('common.running_progress', { v: row.ok + row.failed, total: row.total })}</span>
-            {:else if row.failed > 0}
-              <span class="badge error">{tr('common.failed_of_total', { failed: row.failed, total: row.total })}</span>
-            {:else}
-              <span class="badge ok">{tr('common.done_of_total', { ok: row.ok, total: row.total, v: row.dismissed ? " " + tr('common.dismissed_n', { dismissed: row.dismissed }) : '' })}</span>
-            {/if}
+            <JobBadge job={row} />
           {/snippet}
         </DataTable>
       </div>

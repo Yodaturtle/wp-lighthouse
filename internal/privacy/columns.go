@@ -121,7 +121,7 @@ var columns = map[string]map[string]string{
 	},
 	"gateways": {
 		"id": NotPersonal, "name": NotPersonal, "url": NotPersonal, "secret": NotPersonal, "created_at": Sites, "created_by": Sites,
-		"checked_at": NotPersonal, "check_error": NotPersonal, "version": NotPersonal, "allow": NotPersonal, "allow_note": NotPersonal,
+		"checked_at": NotPersonal, "check_error": NotPersonal, "version": NotPersonal, "allow": NotPersonal, "allow_note": NotPersonal, "extra": NotPersonal,
 	},
 	"site_privacy": {
 		"site_id": NotPersonal, "slug": NotPersonal, "title": NotPersonal, "version": NotPersonal, "content": NotPersonal, "hash": NotPersonal,

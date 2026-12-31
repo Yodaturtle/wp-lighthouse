@@ -25,12 +25,18 @@ type backupTicket struct {
 	plain    bool
 	userID   int64
 	expires  time.Time
+	// While the archives are put together the ticket waits; problem is what went wrong.
+	preparing bool
+	problem   error
 }
+
+// How long a ticket is good for: from the last sign of the browser that waits for it.
+const backupTicketLife = time.Minute
 
 var backupTickets = struct {
 	sync.Mutex
-	items map[string]backupTicket
-}{items: map[string]backupTicket{}}
+	items map[string]*backupTicket
+}{items: map[string]*backupTicket{}}
 
 // backupAllowed tells whether the account may have a backup: it manages the site the backup is
 // of, or the site is gone and the account is a system administrator.
@@ -235,23 +241,56 @@ func (s *Server) backupTicketCreate(c *reqCtx) (any, error) {
 	token := keys.RandomToken(32)
 	backupTickets.Lock()
 	for k, t := range backupTickets.items {
-		if t.expires.Before(time.Now()) {
+		if !t.preparing && t.expires.Before(time.Now()) {
 			delete(backupTickets.items, k)
 		}
 	}
-	backupTickets.items[token] = backupTicket{backupID: b.ID, archive: archive, plain: plain, userID: c.user.ID, expires: time.Now().Add(time.Minute)}
+	preparing := s.app.NeedsPreparation(b)
+	ticket := &backupTicket{backupID: b.ID, archive: archive, plain: plain, userID: c.user.ID, expires: time.Now().Add(backupTicketLife), preparing: preparing}
+	backupTickets.items[token] = ticket
 	backupTickets.Unlock()
-	return map[string]string{"ticket": token}, nil
+	if preparing {
+		s.app.Go(func() {
+			err := s.app.PrepareArchives(b, archive)
+			backupTickets.Lock()
+			ticket.preparing, ticket.problem = false, err
+			ticket.expires = time.Now().Add(backupTicketLife)
+			backupTickets.Unlock()
+		})
+	}
+	return map[string]any{"ticket": token, "ready": !preparing}, nil
+}
+
+// backupTicketState tells the browser how far the preparation of its download is.
+func (s *Server) backupTicketState(c *reqCtx) (any, error) {
+	backupTickets.Lock()
+	ticket := backupTickets.items[c.r.PathValue("ticket")]
+	if ticket == nil || ticket.userID != c.user.ID || (!ticket.preparing && ticket.expires.Before(time.Now())) {
+		backupTickets.Unlock()
+		return nil, notFound()
+	}
+	ticket.expires = time.Now().Add(backupTicketLife)
+	preparing, problem, id := ticket.preparing, ticket.problem, ticket.backupID
+	backupTickets.Unlock()
+	if problem != nil {
+		return nil, problem
+	}
+	done, total, _ := s.app.ArchiveProgress(id)
+	return map[string]any{"ready": !preparing, "done": done, "total": total}, nil
 }
 
 // backupDownload hands out an archive of a backup as a file to save.
 func (s *Server) backupDownload(c *reqCtx) (any, error) {
 	token := c.r.URL.Query().Get("ticket")
 	backupTickets.Lock()
-	ticket, ok := backupTickets.items[token]
+	held, ok := backupTickets.items[token]
 	delete(backupTickets.items, token)
+	var ticket backupTicket // as it stands now; the preparation may still write to the other
+	if ok {
+		ticket = *held
+	}
 	backupTickets.Unlock()
-	if !ok || ticket.userID != c.user.ID || ticket.expires.Before(time.Now()) {
+	if !ok || ticket.userID != c.user.ID || (!ticket.preparing && ticket.expires.Before(time.Now())) {
 		return nil, notFound()
 	}
 	b, err := s.app.Store.Backup(ticket.backupID)

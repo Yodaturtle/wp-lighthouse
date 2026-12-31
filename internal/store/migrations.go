@@ -996,4 +996,29 @@ ALTER TABLE sites ADD COLUMN vulns_on INTEGER NOT NULL DEFAULT 1;
 -- A local account that may sign in without a second factor although one is required: the way
 -- in that is kept for an emergency.
 ALTER TABLE users ADD COLUMN factor_exempt INTEGER NOT NULL DEFAULT 0;
+`, `
+-- A part of a job can be cancelled.
+CREATE TABLE job_items_new (
+  id INTEGER PRIMARY KEY,
+  job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  site_id TEXT NOT NULL,
+  site_name TEXT NOT NULL,
+  command TEXT NOT NULL,
+  args TEXT NOT NULL DEFAULT '{}',
+  label TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','running','ok','failed','skipped','dismissed','cancelled')),
+  message TEXT NOT NULL DEFAULT '',
+  started_at INTEGER NOT NULL DEFAULT 0,
+  finished_at INTEGER NOT NULL DEFAULT 0,
+  nonce TEXT NOT NULL DEFAULT ''
+);
+INSERT INTO job_items_new(id, job_id, site_id, site_name, command, args, label, status, message, started_at, finished_at, nonce)
+  SELECT id, job_id, site_id, site_name, command, args, label, status, message, started_at, finished_at, nonce FROM job_items;
+DROP TABLE job_items;
+ALTER TABLE job_items_new RENAME TO job_items;
+CREATE INDEX idx_job_items_job ON job_items(job_id);
+CREATE INDEX idx_job_items_status ON job_items(status);
+`, `
+-- Allowed targets of a gateway besides the hosts of its sites, one per line.
+ALTER TABLE gateways ADD COLUMN extra TEXT NOT NULL DEFAULT '';
 `}

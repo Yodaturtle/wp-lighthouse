@@ -1,16 +1,27 @@
 // Downloading backups: one archive or the one-file backup, encrypted as it is kept or decrypted.
-import { post } from './api.js';
+import { get, post } from './api.js';
 import { tr } from './i18n.js';
 
-// downloadBackup asks for a ticket and lets the browser save the file.
-export async function downloadBackup(backup, archive, { plain = false, password = '' } = {}) {
-  const { ticket } = await post('/api/backups/' + backup.id + '/ticket', { archive, plain, password });
+// downloadBackup asks for a ticket, waits until the archives are put together and lets the browser
+// save the file. onprogress gets the bytes done and in total; stopped tells that nobody waits any
+// more. Returns whether the download started.
+export async function downloadBackup(backup, archive, { plain = false, password = '', onprogress = null, stopped = () => false } = {}) {
+  let { ticket, ready } = await post('/api/backups/' + backup.id + '/ticket', { archive, plain, password });
+  while (!ready) {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    if (stopped()) return false;
+    const state = await get('/api/backups/tickets/' + encodeURIComponent(ticket), { quiet: true });
+    ready = state.ready;
+    onprogress?.(state.done, state.total);
+  }
+  if (stopped()) return false;
   const a = document.createElement('a');
   a.href = '/api/backups/download?ticket=' + encodeURIComponent(ticket);
   a.download = '';
   document.body.append(a);
   a.click();
   a.remove();
+  return true;
 }
 
 export const weekdays = () => [
