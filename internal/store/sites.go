@@ -227,6 +227,50 @@ type Site struct {
 	VulnsOn         bool `json:"vulns_on"`
 	GroupSecurityOn bool `json:"group_security_on"`
 	GroupVulnsOn    bool `json:"group_vulns_on"`
+	// Comments: the comments of the site in numbers; nil while its connector does not report them.
+	Comments *SiteComments `json:"comments"`
+}
+
+// SiteComments are the comments of a site by status and whether new ones are accepted.
+type SiteComments struct {
+	Hold    int `json:"hold"`
+	Approve int `json:"approve"`
+	Spam    int `json:"spam"`
+	Trash   int `json:"trash"`
+	// Off: comments are switched off for the whole site.
+	Off bool `json:"off"`
+	// OpenPosts counts the published entries that accept comments; Default: new entries do.
+	OpenPosts int  `json:"open_posts"`
+	Default   bool `json:"default"`
+}
+
+// maxComments bounds the numbers a site may report.
+const maxComments = 100_000_000
+
+// encode gives the numbers as they are stored, within sensible bounds; empty for nil.
+func (c *SiteComments) encode() string {
+	if c == nil {
+		return ""
+	}
+	clean := *c
+	for _, n := range []*int{&clean.Hold, &clean.Approve, &clean.Spam, &clean.Trash, &clean.OpenPosts} {
+		*n = min(max(*n, 0), maxComments)
+	}
+	out, _ := json.Marshal(clean)
+	return string(out)
+}
+
+// SetSiteComments stores the numbers of comments of a site after a change made through Lighthouse.
+func (s *Store) SetSiteComments(id string, c *SiteComments) error {
+	text := c.encode()
+	res, err := s.db.Exec(`UPDATE sites SET comments=? WHERE id=? AND comments<>?`, text, id, text)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		s.changed("sites")
+	}
+	return nil
 }
 
 // pluginIgnored and themeIgnored tell in a query whether the update of row p or t is ignored.
@@ -246,11 +290,11 @@ const siteCols = `s.id, s.name, s.url, s.endpoint, s.group_id, g.name, s.channel
  s.remote_id, s.remote_site_id, COALESCE((SELECT r.name FROM remote_instances r WHERE r.id=s.remote_id), ''), s.remote_level, s.remote_login,
  s.last_poll_at, s.site_mode, COALESCE((SELECT MAX(o.packages) FROM remote_instances r JOIN remote_instances o ON o.id=r.id OR (o.remote_instance_id<>'' AND o.remote_instance_id=r.remote_instance_id) WHERE r.id=s.remote_id), 0), s.probe_mode,
  s.backup_at, s.backup_by, s.backup_tools, s.site_uid, s.inventory_hours, s.route, s.probe_keyword,
- s.security_on, s.vulns_on, g.security_on, g.vulns_on`
+ s.security_on, s.vulns_on, g.security_on, g.vulns_on, s.comments`
 
 func scanSite(r *sql.Rows) (Site, error) {
 	var si Site
-	var reqCaps, caps string
+	var reqCaps, caps, comments string
 	err := r.Scan(&si.ID, &si.Name, &si.URL, &si.Endpoint, &si.GroupID, &si.GroupName, &si.Channel, &si.Status, &si.Mode, &si.SiteKey,
 		&si.PairingCodeHash, &si.PairingExpiresAt, &reqCaps, &si.HideTechUser, &caps, &si.WPVersion, &si.PHPVersion,
 		&si.ConnectorVersion, &si.Report, &si.ReportAt, &si.LastSeenAt, &si.LastError, &si.LastErrorAt, &si.Notes, &si.CreatedAt, &si.CreatedBy,
@@ -259,10 +303,16 @@ func scanSite(r *sql.Rows) (Site, error) {
 		&si.RemoteID, &si.RemoteSiteID, &si.RemoteName, &si.RemoteLevel, &si.RemoteLogin,
 		&si.LastPollAt, &si.SiteMode, &si.RemotePackages, &si.ProbeMode,
 		&si.BackupAt, &si.BackupBy, &si.BackupTools, &si.SiteUID, &si.InventoryHours, &si.Route, &si.ProbeKeyword,
-		&si.SecurityOn, &si.VulnsOn, &si.GroupSecurityOn, &si.GroupVulnsOn)
+		&si.SecurityOn, &si.VulnsOn, &si.GroupSecurityOn, &si.GroupVulnsOn, &comments)
 	si.RequestedCaps, si.Caps = []string{}, []string{}
 	json.Unmarshal([]byte(reqCaps), &si.RequestedCaps)
 	json.Unmarshal([]byte(caps), &si.Caps)
+	if comments != "" {
+		si.Comments = &SiteComments{}
+		if json.Unmarshal([]byte(comments), si.Comments) != nil {
+			si.Comments = nil
+		}
+	}
 	return si, err
 }
 
@@ -466,6 +516,7 @@ type ReportMeta struct {
 	BackupBy         string
 	BackupTools      int
 	SiteUID          string
+	Comments         *SiteComments
 }
 
 // SaveReport stores an inventory report and replaces the plugin and theme lists of the site.
@@ -477,9 +528,9 @@ func (s *Store) SaveReport(id, rawReport string, m ReportMeta, plugins []SitePlu
 			return err
 		}
 		if _, err := tx.Exec(`UPDATE sites SET report=?, report_at=?, last_seen_at=?, wp_version=?, php_version=?, connector_version=?, caps=?,
-			core_update=?, translation_updates=?, security_findings=?, backup_at=?, backup_by=?, backup_tools=?, site_uid=?, last_error='', last_error_at=0 WHERE id=?`,
+			core_update=?, translation_updates=?, security_findings=?, backup_at=?, backup_by=?, backup_tools=?, site_uid=?, comments=?, last_error='', last_error_at=0 WHERE id=?`,
 			rawReport, now(), now(), m.WPVersion, m.PHPVersion, m.ConnectorVersion, string(capsJSON),
-			m.CoreUpdate, m.Translations, m.SecurityFindings, m.BackupAt, m.BackupBy, m.BackupTools, m.SiteUID, id); err != nil {
+			m.CoreUpdate, m.Translations, m.SecurityFindings, m.BackupAt, m.BackupBy, m.BackupTools, m.SiteUID, m.Comments.encode(), id); err != nil {
 			return err
 		}
 		if err := replaceSitePlugins(tx, id, plugins, previous); err != nil {

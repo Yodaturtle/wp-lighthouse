@@ -80,6 +80,15 @@ var ManageCommands = map[string]ManageSpec{
 	"menus.save":      {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.menus", MinConnector: MenusMinConnector},
 	"menus.delete":    {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.menus", MinConnector: MenusMinConnector},
 	"menus.locations": {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.menus", MinConnector: MenusMinConnector},
+	// Comments are content as well. They name persons with their address, so reading them takes
+	// the right to manage the site.
+	"comments.list":    {Cap: protocol.CapContent, Level: auth.LevelManage, MinConnector: CommentsMinConnector},
+	"comments.get":     {Cap: protocol.CapContent, Level: auth.LevelManage, MinConnector: CommentsMinConnector},
+	"comments.authors": {Cap: protocol.CapContent, Level: auth.LevelManage, MinConnector: CommentsMinConnector},
+	"comments.set":     {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.comments", MinConnector: CommentsMinConnector},
+	"comments.clear":   {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.comments", MinConnector: CommentsMinConnector},
+	"comments.save":    {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.comments", MinConnector: CommentsMinConnector},
+	"comments.reply":   {Cap: protocol.CapContent, Level: auth.LevelManage, Change: true, Area: "site.comments", MinConnector: CommentsMinConnector},
 }
 
 // MenusMinConnector is the first connector version that manages menus.
@@ -129,9 +138,16 @@ func (a *App) Manage(ctx context.Context, site store.Site, command string, args 
 		}
 		var out json.RawMessage
 		err = a.remoteCall(ctx, ri, http.MethodPost, "/sites/"+site.RemoteSiteID+"/manage", map[string]any{"command": command, "args": args}, &out, actor)
+		if err == nil {
+			a.noteComments(site, command, out)
+		}
 		return out, remoteTooOld(err, ri)
 	}
-	return a.SendCommand(ctx, site, command, args, actor, 60*time.Second)
+	data, err := a.SendCommand(ctx, site, command, args, actor, 60*time.Second)
+	if err == nil {
+		a.noteComments(site, command, data)
+	}
+	return data, err
 }
 
 // remoteTooOld turns the "unknown endpoint" of an older coupled instance into a clear message.
@@ -214,7 +230,12 @@ func ManageSummary(command string, args map[string]any) string {
 		return lang.Ref("auditlog.menu_locations", nil)
 	case "roles.create":
 		return lang.Ref("auditlog.role_request", lang.Params{"role": clip(str("name"), 80)})
+	case "comments.set", "comments.clear", "comments.save", "comments.reply":
+		return commentsSummary(command, args, id)
 	case "roles.cap_add", "roles.cap_remove":
+		if list, ok := args["caps"].([]any); ok && command == "roles.cap_remove" {
+			return lang.Ref("auditlog.caps_request", lang.Params{"count": len(list)})
+		}
 		return lang.Ref("auditlog.cap_request", lang.Params{"cap": clip(str("cap"), 120)})
 	}
 	return command
@@ -363,6 +384,7 @@ type roleChanges struct {
 	Users       int      `json:"users"`
 	Moved       int      `json:"moved"`
 	Cap         string   `json:"cap"`
+	Caps        []string `json:"caps"`
 	Roles       []string `json:"roles"`
 }
 
@@ -379,8 +401,12 @@ func capList(caps []string) string {
 }
 
 // ManageResultSummary describes a changing command for the log with what the site reports it
-// did. For roles that is the state before and after; other commands keep ManageSummary.
+// did. For roles that is the state before and after, for comments their number; other commands
+// keep ManageSummary.
 func ManageResultSummary(command string, args map[string]any, data json.RawMessage) string {
+	if strings.HasPrefix(command, "comments.") && len(data) > 0 {
+		return commentsResult(command, args, data)
+	}
 	if !strings.HasPrefix(command, "roles.") || len(data) == 0 {
 		return ManageSummary(command, args)
 	}
@@ -422,6 +448,9 @@ func ManageResultSummary(command string, args map[string]any, data json.RawMessa
 	case "roles.cap_add":
 		return lang.Ref("auditlog.cap_created", lang.Params{"cap": clip(ch.Cap, 120)})
 	case "roles.cap_remove":
+		if len(ch.Caps) > 1 {
+			return lang.Ref("auditlog.caps_removed", lang.Params{"caps": capList(ch.Caps), "roles": strings.Join(ch.Roles, ", ")})
+		}
 		return lang.Ref("auditlog.cap_removed", lang.Params{"cap": clip(ch.Cap, 120), "roles": strings.Join(ch.Roles, ", ")})
 	}
 	return ManageSummary(command, args)

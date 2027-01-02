@@ -161,7 +161,7 @@ var columns = map[string]map[string]string{
 		"http_error": NotPersonal, "http_ms": NotPersonal, "http_fails": NotPersonal, "http_since": NotPersonal, "http_checked_at": NotPersonal,
 		"cert_expires_at": NotPersonal, "cert_warned_for": NotPersonal, "remote_id": NotPersonal, "remote_site_id": NotPersonal,
 		"remote_level": NotPersonal, "remote_login": NotPersonal, "last_poll_at": NotPersonal, "site_mode": NotPersonal, "probe_mode": NotPersonal,
-		"backup_at": NotPersonal, "backup_by": NotPersonal, "backup_tools": NotPersonal, "site_uid": NotPersonal, "inventory_hours": NotPersonal, "probe_keyword": NotPersonal, "security_on": NotPersonal, "vulns_on": NotPersonal,
+		"backup_at": NotPersonal, "backup_by": NotPersonal, "backup_tools": NotPersonal, "site_uid": NotPersonal, "inventory_hours": NotPersonal, "probe_keyword": NotPersonal, "security_on": NotPersonal, "vulns_on": NotPersonal, "comments": NotPersonal,
 	},
 	"update_ignores": {
 		"id": NotPersonal, "site_id": NotPersonal, "kind": NotPersonal, "slug": NotPersonal, "version": NotPersonal, "note": Sites, "created_by": Sites, "created_at": NotPersonal,

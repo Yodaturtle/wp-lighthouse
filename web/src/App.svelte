@@ -29,6 +29,7 @@
   import NotificationBell from './components/NotificationBell.svelte';
   import Security from './pages/Security.svelte';
   import Backups from './pages/Backups.svelte';
+  import Comments from './pages/Comments.svelte';
   import Privacy from './pages/Privacy.svelte';
   import Users from './pages/Users.svelte';
   import Audit from './pages/Audit.svelte';
@@ -180,6 +181,7 @@
     { name: 'overview', label: tr('common.overview') },
     { name: 'sites', label: tr('common.sites') },
     { name: 'plugins', label: tr('common.plugins'), also: ['repo', 'bundles', 'store'] },
+    { name: 'comments', label: tr('comments.title') },
     ...(securityEnabled() ? [{ name: 'security', label: tr('common.security') }] : []),
     ...(canManageAny() ? [{ name: 'backups', label: tr('site_backups.title') }, { name: 'users', label: tr('common.users') }] : []),
     { name: 'jobs', label: tr('common.activity'), also: ['audit', 'notifications', 'site-activity', 'activity-rules'] },
@@ -418,6 +420,8 @@
         <Bundles />
       {:else if app.route.name === 'store' && canManageAny()}
         <StorePage />
+      {:else if app.route.name === 'comments'}
+        <Comments />
       {:else if app.route.name === 'security'}
         <Security />
       {:else if app.route.name === 'backups' && canManageAny()}

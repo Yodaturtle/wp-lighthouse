@@ -62,7 +62,7 @@ func (a *App) announce(n Note) bool {
 		return false
 	}
 	s := a.NotifySettings()
-	on := map[string]bool{EventJobFailed: s.JobFailed, EventAuto: s.Auto, EventReach: s.Reach, EventFindings: s.Findings, EventAdvisory: true,
+	on := map[string]bool{EventJobFailed: s.JobFailed, EventAuto: s.Auto, EventReach: s.Reach, EventFindings: s.Findings, EventComments: s.Comments, EventAdvisory: true,
 		EventSiteChange: s.Changes, EventSiteMail: s.SiteMail}
 	if !on[n.Event] {
 		return true

@@ -191,6 +191,7 @@ class LHC_Inventory {
 			'mu_plugins'          => self::mu_plugins(),
 			'dropins'             => self::dropins(),
 			'privacy_facts'       => self::privacy_facts(),
+			'comments'            => LHC_Comments::summary(),
 			// Updates other code hides from WordPress, and how old the update data is.
 			'update_watch'        => LHC_Update_Watch::report(),
 			'time'                => time(),

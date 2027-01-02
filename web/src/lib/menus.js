@@ -20,6 +20,7 @@ export function siteMenu(site) {
       paired ? { label: tr('sites.scan'), run: scan } : null,
       paired && site.level >= 2 && site.update_count > 0 ? { label: tr('menu.install_updates_n', { count: site.update_count }), run: () => chooseUpdates([site.id]) } : null,
       { label: tr('common.plugins'), run: () => go(sitePath(site, 'plugins')) },
+      paired && site.level >= 3 ? { label: tr('comments.title'), run: () => go(sitePath(site, 'comments')) } : null,
       { label: tr('common.security'), run: () => go(sitePath(site, 'security')) },
       paired && site.level >= 3 ? { label: tr('common.users'), run: () => go(sitePath(site, 'users')) } : null,
       site.url ? { label: tr('menu.open_website'), run: () => window.open(site.url, '_blank', 'noopener') } : null,

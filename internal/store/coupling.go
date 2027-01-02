@@ -323,11 +323,11 @@ func (s *Store) UpsertRemoteSite(si Site) (string, error) {
 		_, err = tx.Exec(`UPDATE sites SET name=?, url=?, group_id=?, channel=?, status=?, requested_caps=?, hide_tech_user=?, caps=?, wp_version=?, php_version=?,
 			connector_version=?, report_at=?, last_seen_at=?, last_error=?, last_error_at=?, notes=?, core_update=?, translation_updates=?, security_findings=?,
 			http_state=?, http_status=?, http_error=?, http_ms=?, http_since=?, http_checked_at=?, cert_expires_at=?, remote_level=?, remote_login=?,
-			backup_at=?, backup_by=?, backup_tools=?, site_uid=? WHERE id=?`,
+			backup_at=?, backup_by=?, backup_tools=?, site_uid=?, comments=? WHERE id=?`,
 			si.Name, si.URL, si.GroupID, si.Channel, si.Status, string(reqCaps), si.HideTechUser, string(caps), si.WPVersion, si.PHPVersion,
 			si.ConnectorVersion, si.ReportAt, si.LastSeenAt, si.LastError, si.LastErrorAt, si.Notes, si.CoreUpdate, si.Translations, si.SecurityFindings,
 			si.HTTPState, si.HTTPStatus, si.HTTPError, si.HTTPMillis, si.HTTPSince, si.HTTPCheckedAt, si.CertExpiresAt, si.RemoteLevel, si.RemoteLogin,
-			si.BackupAt, si.BackupBy, si.BackupTools, si.SiteUID, id)
+			si.BackupAt, si.BackupBy, si.BackupTools, si.SiteUID, si.Comments.encode(), id)
 		return err
 	})
 	if err == nil {

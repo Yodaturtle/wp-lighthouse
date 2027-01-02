@@ -273,6 +273,7 @@ type fakeSite struct {
 	ownFields    []any            // further fields of the connector's own settings
 	events       []map[string]any // what the site reports as changed without Lighthouse
 	health       map[string]any   // what the site reports about its own state
+	comments     map[string]any   // the comments of the site in numbers
 	pack         []byte           // the archive the site hands over in pieces
 	packLie      string           // "hash", "size" or "long": how the site cheats when handing it over
 	packEnded    int
@@ -492,6 +493,9 @@ func (f *fakeSite) report() map[string]any {
 		"themes": themes}
 	if f.health != nil {
 		rep["health"] = f.health
+	}
+	if f.comments != nil {
+		rep["comments"] = f.comments
 	}
 	if f.events != nil {
 		rep["events"] = f.events
@@ -1120,6 +1124,25 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 			return
 		}
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "ok", "items": []map[string]any{{"id": 7, "title": "Start"}}, "total": 1})
+	case "comments.list", "comments.get", "comments.authors", "comments.set", "comments.clear", "comments.save", "comments.reply":
+		f.managed = append(f.managed, cmd)
+		out := map[string]any{"items": []any{}, "total": 0, "done": 0, "failed": 0}
+		if f.comments != nil {
+			switch cmd.Cmd {
+			case "comments.set":
+				n := len(cmd.Args["ids"].([]any))
+				f.comments["hold"] = f.comments["hold"].(int) - n
+				out["done"] = n
+			case "comments.clear":
+				out["done"], f.comments["spam"] = f.comments["spam"], 0
+			case "comments.reply":
+				out["by"] = "Eva"
+			}
+			if cmd.Cmd != "comments.save" && cmd.Cmd != "comments.authors" {
+				out["summary"] = f.comments
+			}
+		}
+		f.answer(w, cmd, true, "", "", out)
 	case "menus.list", "menus.get", "menus.save", "menus.delete", "menus.locations", "menus.search":
 		f.managed = append(f.managed, cmd)
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "ok", "kind": "classic", "id": 4, "name": cmd.Args["name"], "items": []any{}, "hash": "m1"})
@@ -1140,7 +1163,7 @@ func (f *fakeSite) run(w http.ResponseWriter, cmd protocol.Command) {
 		case "roles.delete":
 			changes["name_before"], changes["removed"], changes["users"], changes["replacement"] = "Alt", []string{"read"}, 3, cmd.Args["replacement"]
 		case "roles.cap_add", "roles.cap_remove":
-			changes["cap"], changes["roles"] = cmd.Args["cap"], []string{"administrator", "editor"}
+			changes["cap"], changes["caps"], changes["roles"] = cmd.Args["cap"], cmd.Args["caps"], []string{"administrator", "editor"}
 		}
 		f.answer(w, cmd, true, "", "", map[string]any{"message": "ok", "changes": changes, "data": map[string]any{"roles": []any{}, "caps": []any{}, "groups": []any{}}})
 	case "settings.action":

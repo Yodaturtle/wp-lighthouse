@@ -119,6 +119,8 @@ export function settingsIndex() {
     ['events', tr('settings.event_auto_updates')],
     ['events', tr('settings.event_site_state')],
     ['events', tr('settings.event_findings')],
+    ['events', tr('settings.event_comments')],
+    ['events', tr('settings.comments_from')],
     ['events', tr('settings.event_site_mails')],
     ['rules', tr('activity.rules_title')],
     ['coupling', tr('settings.remotes')],

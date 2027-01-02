@@ -21,7 +21,7 @@
   import { isPrivacyTab } from '../lib/settings.js';
   import SitePrivacy from '../components/SitePrivacy.svelte';
 
-  let { site, capsLocked = false, initial = '', initialTab = '', focus = null, onchanged = null } = $props();
+  let { site, capsLocked = false, initial = '', initialTab = '', focus = null, plugins = [], onchanged = null } = $props();
 
   const CONNECTOR = 'lighthouse-connector';
   const CAPS = '__caps';
@@ -52,18 +52,42 @@
   let loaded = $state({});
   let error = $state('');
   // The plugin to open first: the one asked for, or the one opened last on this site.
-  const startWith = untrack(() => initial || cache.get(site.id)?.last || '');
-  const reading = new Set();
+  const kept = untrack(() => (Date.now() - (cache.get(site.id)?.at || 0) < KEEP_MS ? cache.get(site.id) : null));
+  const startWith = untrack(() => initial || kept?.last || '');
+  const reading = new Map(); // slug -> the request under way
+  // The plugin that is open; it comes first when everything is read anew.
+  let openSlug = untrack(() => startWith);
   // Plugins read while this tab is open; one kept from before is read again when it is opened.
   const fresh = new Set();
+  // The plugins are still being named, or their settings read.
+  let naming = $state(false);
+  let filling = $state(false);
 
-  const shaped = (p) => loaded[p.slug] || (p.partial ? { ...p, pending: true, tabs: [], sections: [], fields: [] } : p);
+  // WordPress itself is there before the site answered: its tabs are the same everywhere.
+  const CORE_TABS = ['general', 'writing', 'reading', 'discussion', 'media', 'permalinks', 'privacy'];
+  const CORE_LABELS = {
+    general: tr('site_settings.t_general'),
+    writing: tr('site_settings.t_writing'),
+    reading: tr('site_settings.t_reading'),
+    discussion: tr('site_settings.t_discussion'),
+    media: tr('site_settings.t_media'),
+    permalinks: tr('site_settings.t_permalinks'),
+    privacy: tr('site_settings.t_privacy')
+  };
+  const coreEntry = () => ({ slug: CORE, title: 'WordPress', partial: true, tabs: CORE_TABS.map((key) => ({ key, label: CORE_LABELS[key] })) });
+  // A plugin asked for before the site named its plugins.
+  const askedEntry = (slug) => ({ slug, title: slug === CONNECTOR ? tr('shell.connector') : plugins.find((p) => p.slug === slug)?.name || slug, partial: true });
+
+  // Whether a plugin is really gone is known once the site has named its plugins.
+  const shaped = (p) => (loaded[p.slug]?.gone && naming ? null : loaded[p.slug]) || (p.partial ? { ...p, pending: true, tabs: p.slug === CORE ? coreEntry().tabs : [], sections: [], fields: [] } : p);
   // listed: the site named its plugins; otherwise only the rights of this instance can be shown.
   let listed = $state(false);
   // The forms shown; built anew only when something read from the site changed, so what is typed stays.
   let providers = $state(null);
   function compose() {
-    providers = raw === null ? null : withRoles(listed ? withRights(raw.map(shaped)) : isAdmin() && !site.remote_id ? withRights([]) : []);
+    const list = raw === null ? null : withRoles(listed ? withRights(raw.map(shaped), naming) : isAdmin() && !site.remote_id ? withRights([]) : []);
+    // WordPress stands first.
+    providers = list && [...list.filter((p) => p.slug === CORE), ...list.filter((p) => p.slug !== CORE)];
   }
 
   function remember() {
@@ -71,9 +95,12 @@
   }
 
   // Reads the settings of one plugin when it is opened.
-  async function readOne(p) {
-    if (reading.has(p.slug)) return;
-    reading.add(p.slug);
+  function readOne(p) {
+    if (!reading.has(p.slug)) reading.set(p.slug, fetchOne(p));
+    return reading.get(p.slug);
+  }
+  async function fetchOne(p) {
+    touched.add(p.slug);
     try {
       const res = await get(`/api/sites/${encodeURIComponent(site.id)}/settings?plugin=${encodeURIComponent(p.slug)}`);
       const found = (res.providers || []).find((x) => x.slug === p.slug);
@@ -93,8 +120,35 @@
     remember();
   }
 
+  // Plugins read or changed on their own while all were read at once: that answer may be older.
+  const touched = new Set();
+
+  // Reads the settings of all plugins at once, after WordPress and the names, so that every mask
+  // is there when it is opened. A site that only polls is asked for a plugin when it is opened.
+  async function fill() {
+    if (site.mode === 'pull' || !raw?.some((p) => p.partial && !loaded[p.slug])) return;
+    filling = true;
+    touched.clear();
+    try {
+      const all = (await get(`/api/sites/${encodeURIComponent(site.id)}/settings`, { quiet: true })).providers || [];
+      const next = { ...loaded };
+      for (const p of all) {
+        if (next[p.slug] || touched.has(p.slug) || reading.has(p.slug) || !raw.some((r) => r.slug === p.slug)) continue;
+        next[p.slug] = p;
+        fresh.add(p.slug);
+      }
+      loaded = next;
+      compose();
+      remember();
+    } catch {
+      // Each plugin is then read when it is opened.
+    }
+    filling = false;
+  }
+
   // After a change the plugin is read again.
   function reread(slug) {
+    touched.add(slug);
     const next = { ...loaded };
     delete next[slug];
     fresh.delete(slug);
@@ -104,6 +158,7 @@
   }
 
   function opened(p) {
+    openSlug = p.slug;
     const entry = cache.get(site.id);
     if (entry) entry.last = p.slug;
     if (p.pending || (loaded[p.slug] && !fresh.has(p.slug))) readOne(p);
@@ -128,7 +183,9 @@
   }
 
   // The connector mask gets the rights as its first section; without it the rights stand alone.
-  function withRights(list) {
+  function withRights(list, waiting = false) {
+    // The connector is still to be named with the other plugins.
+    if (waiting && !list.some((p) => p.slug === CONNECTOR)) return list;
     const section = { key: '__rights', label: tr('common.modules') };
     const own = list.find((p) => p.slug === CONNECTOR);
     if (own) {
@@ -153,17 +210,32 @@
       loaded = entry.loaded;
       listed = true;
       compose();
+    } else {
+      // The mask stands at once: WordPress, and the plugin asked for.
+      naming = true;
+      raw = [coreEntry(), ...(openSlug && openSlug !== CORE && openSlug !== ROLES ? [askedEntry(openSlug)] : [])];
+      loaded = {};
+      listed = true;
+      compose();
+      // What is open comes first, WordPress next, and only then the site is asked for its plugins.
+      const first = raw.find((p) => p.slug === openSlug) || raw[0];
+      const before = [readOne(first), ...(site.mode === 'pull' ? [readOne(raw[0])] : [])];
+      if (site.mode !== 'pull') {
+        await before[0];
+        if (first.slug !== CORE) await readOne(raw.find((p) => p.slug === CORE) || coreEntry());
+      }
     }
     try {
-      // The plugins first; a site that cannot name them without their settings sends all of them.
+      // The plugins by name; a site that cannot name them without their settings sends all of them.
       const list = (await get(`/api/sites/${encodeURIComponent(site.id)}/settings?index=1`)).providers || [];
-      const same = raw && list.length === raw.length && list.every((p, i) => p.slug === raw[i].slug);
+      const same = !naming && raw && list.length === raw.length && list.every((p, i) => p.slug === raw[i].slug);
       // A site that sent the full forms sent them fresh.
       const full = list.some((p) => !p.partial) && JSON.stringify(list) !== JSON.stringify(raw);
-      if (!same || anew || !listed || full) {
-        if (!same || anew) loaded = {};
+      naming = false;
+      if (!same || anew || full) {
+        // What was read while the plugins were being named is kept.
+        loaded = Object.fromEntries(Object.entries(loaded).filter(([slug, p]) => list.some((x) => x.slug === slug) && !p.failed && !p.gone));
         raw = list;
-        listed = true;
         compose();
       }
       remember();
@@ -171,11 +243,17 @@
       get(`/api/sites/${encodeURIComponent(site.id)}/privacy/reports`)
         .then((list) => (structured = list.filter((r) => r.structure === 'privacy-report/1').map((r) => r.slug)))
         .catch(() => {});
+      fill();
     } catch (err) {
+      naming = false;
       error = err.message;
-      structured = [];
-      listed = false;
-      raw = [];
+      // WordPress was read and stays usable although the plugins could not be named.
+      const kept = raw?.filter((p) => loaded[p.slug] && !loaded[p.slug].failed && !loaded[p.slug].gone) || [];
+      if (!kept.length) {
+        structured = [];
+        listed = false;
+      }
+      raw = kept;
       compose();
     }
   }
@@ -230,7 +308,7 @@
   <div class="empty">{error}</div>
 {:else}
   {#if error}<div class="banner"><span>{error}</span></div>{/if}
-  <SettingsPanel {providers} {save} initial={startWith} {initialTab} {focus} onopen={opened} {loadOptions} {runAction} {extraTabs} extraDirty={rolesDirty} target={site.name} empty={tr('site_settings.no_plugin_settings')}>
+  <SettingsPanel {providers} keepTyped more={naming || filling ? tr('site_settings.loading_plugins') : ''} {save} initial={startWith} {initialTab} {focus} onopen={opened} {loadOptions} {runAction} {extraTabs} extraDirty={rolesDirty} target={site.name} empty={tr('site_settings.no_plugin_settings')}>
     {#snippet extra(p, key)}
       {#if key === PRIVACY}
         <SitePrivacy {site} slug={p.slug} />

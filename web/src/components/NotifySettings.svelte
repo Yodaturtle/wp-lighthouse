@@ -41,6 +41,7 @@
     ['auto', tr('settings.event_auto_updates')],
     ['reach', tr('settings.event_site_state')],
     ['findings', tr('settings.event_findings')],
+    ['comments', tr('settings.event_comments')],
     ['site_mail', tr('settings.event_site_mails')]
   ];
 </script>
@@ -75,6 +76,14 @@
             <label class="check"><input type="checkbox" id={'ml-' + key.replace('_', '-')} data-event={key} bind:checked={notify[key]} /></label>
           </SettingRow>
         {/each}
+      </div>
+    </fieldset>
+    <fieldset class="settings-section">
+      <legend>{tr('settings.section_comments')}</legend>
+      <div class="setting-list">
+        <SettingRow id="ml-comments-from" label={tr('settings.comments_from')} hint={tr('settings.comments_from_hint')}>
+          <input class="field" id="ml-comments-from" type="number" min="0" max="100000" required bind:value={notify.comments_from} />
+        </SettingRow>
       </div>
     </fieldset>
   </form>

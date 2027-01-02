@@ -1021,4 +1021,7 @@ CREATE INDEX idx_job_items_status ON job_items(status);
 `, `
 -- Allowed targets of a gateway besides the hosts of its sites, one per line.
 ALTER TABLE gateways ADD COLUMN extra TEXT NOT NULL DEFAULT '';
+`, `
+-- The comments of a site in numbers, as its connector reports them; empty: not reported.
+ALTER TABLE sites ADD COLUMN comments TEXT NOT NULL DEFAULT '';
 `}

@@ -51,7 +51,9 @@ type Report struct {
 	Rest *RestReport `json:"rest"`
 	// UpdateWatch: updates other code hides from WordPress and the age of the update data (connector 0.49).
 	UpdateWatch *UpdateWatch `json:"update_watch"`
-	Plugins     []struct {
+	// Comments: the comments of the site in numbers (connector 1.9).
+	Comments *store.SiteComments `json:"comments"`
+	Plugins  []struct {
 		File    string `json:"file"`
 		Slug    string `json:"slug"`
 		Name    string `json:"name"`
@@ -210,6 +212,7 @@ func (a *App) ProcessReport(site store.Site, raw json.RawMessage) error {
 		CoreUpdate: rep.CoreUpdate, Translations: rep.Translations, SecurityFindings: site.SecurityFindings,
 		BackupTools: -1,
 		SiteUID:     cleanUID(rep.SiteUID),
+		Comments:    rep.Comments,
 	}
 	// A connector that knows backup plugins reports a list, empty when none is active.
 	if rep.Backups != nil {
@@ -223,9 +226,14 @@ func (a *App) ProcessReport(site store.Site, raw json.RawMessage) error {
 	if rep.Mode == "push" || rep.Mode == "pull" {
 		a.Store.SetSiteMode(site.ID, rep.Mode)
 	}
+	before := site.Comments
+	if stored, err := a.Store.Site(site.ID); err == nil {
+		before = stored.Comments
+	}
 	if err := a.Store.SaveReport(site.ID, string(storedReport(raw)), meta, plugins, themes); err != nil {
 		return err
 	}
+	a.commentsWaiting(site, before, rep.Comments)
 	a.siteEvents(site, rep.Events, rep.Activity != nil)
 	if rep.Activity != nil {
 		a.activityHead(site, rep.Activity.Head)

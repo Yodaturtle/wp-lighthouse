@@ -25,6 +25,8 @@
   import SiteGDPR from './site/SiteGDPR.svelte';
   import SiteBackups from './site/SiteBackups.svelte';
   import SiteMenus from './site/SiteMenus.svelte';
+  import SiteComments from './site/SiteComments.svelte';
+  import { COMMENTS_CONNECTOR } from '../lib/comments.js';
 
   // A site as a page of its own: head with search and actions, key figures, and the details in
   // tabs. Tabs that belong together share one tab with a row of parts below it.
@@ -103,12 +105,13 @@
     { key: 'plugins', label: tr('site_page.plugins_n', { v: data?.plugins.length ?? 0 }) },
     { key: 'themes', label: tr('site_page.themes_n', { v: data?.themes.length ?? 0 }) }
   ]);
-  const contentParts = [
+  const contentParts = $derived([
     { key: 'content', label: tr('site_page.content') },
+    ...(manager ? [{ key: 'comments', label: site.comments?.hold ? tr('comments.n_action', { label: tr('comments.title'), n: site.comments.hold }) : tr('comments.title') }] : []),
     { key: 'media', label: tr('site_page.media') },
     { key: 'menus', label: tr('site_menus.title') }
-  ];
-  const GROUP = { plugins: 'extensions', themes: 'extensions', content: 'content', media: 'content', menus: 'content', history: 'history', log: 'history' };
+  ]);
+  const GROUP = { plugins: 'extensions', themes: 'extensions', content: 'content', media: 'content', menus: 'content', comments: 'content', history: 'history', log: 'history' };
   const tabList = $derived([
     { key: 'overview', label: tr('common.overview') },
     { key: 'extensions', label: tr('site_page.extensions_n', { v: (data?.plugins.length ?? 0) + (data?.themes.length ?? 0) }) },
@@ -128,7 +131,7 @@
     const key = GROUP[param] || param;
     return tabList.some((t) => t.key === key) ? key : 'overview';
   });
-  const part = $derived(tab === 'extensions' ? (param === 'themes' ? 'themes' : 'plugins') : tab === 'content' ? (['media', 'menus'].includes(param) ? param : 'content') : '');
+  const part = $derived(tab === 'extensions' ? (param === 'themes' ? 'themes' : 'plugins') : tab === 'content' ? (param !== 'content' && contentParts.some((p) => p.key === param) ? param : 'content') : '');
   const FIRST = { overview: '', extensions: 'plugins', content: 'content' };
   const setTab = (key) => go(base + (key in FIRST ? (FIRST[key] ? '/' + FIRST[key] : '') : '/' + key));
   const setPart = (key) => go(`${base}/${key}`);
@@ -305,7 +308,7 @@
     </div>
   {/if}
   {#if tab === 'overview'}
-    <SiteOverview {data} bind:busy {load} {job} {site} {status} {report} {pull} />
+    <SiteOverview {data} bind:busy {load} {job} {site} {status} {report} {pull} onedit={() => (formMode = 'edit')} />
   {:else if tab === 'extensions' && part === 'plugins'}
     {#key app.route.query?.find}
       <SitePlugins {data} {job} {rowBusy} {site} {report} {canUpdate} {canManage} {busyLabel} find={app.route.query?.find || ''} />
@@ -315,15 +318,17 @@
       <SiteThemes {data} {job} {rowBusy} {site} {canUpdate} {canManage} {busyLabel} find={app.route.query?.find || ''} />
     {/key}
   {:else if tab === 'settings'}
-    <SiteSettings {site} capsLocked={!!report.caps_locked} initial={app.route.query?.plugin || ''} initialTab={app.route.query?.tab || ''} {focus} onchanged={load} />
+    <SiteSettings {site} plugins={data.plugins || []} capsLocked={!!report.caps_locked} initial={app.route.query?.plugin || ''} initialTab={app.route.query?.tab || ''} {focus} onchanged={load} />
   {:else if tab === 'content' || tab === 'users'}
-    {@const blocked = manageBlock(tab === 'users' ? 'users' : 'content') || (part === 'menus' && !site.remote_id && olderThan(site.connector_version, '0.46.0') ? tr('site_menus.needs_connector') : '')}
+    {@const blocked = manageBlock(tab === 'users' ? 'users' : 'content') || (part === 'menus' && !site.remote_id && olderThan(site.connector_version, '0.46.0') ? tr('site_menus.needs_connector') : '') || (part === 'comments' && !site.remote_id && olderThan(site.connector_version, COMMENTS_CONNECTOR) ? tr('comments.needs_connector', { min: COMMENTS_CONNECTOR }) : '')}
     {#if blocked}
       <div class="empty">{blocked}</div>
     {:else if tab === 'users'}
       <SiteUsers {site} />
     {:else if part === 'menus'}
       <SiteMenus {site} />
+    {:else if part === 'comments'}
+      <SiteComments {site} />
     {:else if part === 'media'}
       <SiteMedia {site} />
     {:else}

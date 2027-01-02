@@ -432,7 +432,7 @@ class LHC_State {
 			'login'      => __( 'Backend sign-in', 'lighthouse-connector' ),
 			'login_tech' => __( 'Sign in to the backend as the Lighthouse user', 'lighthouse-connector' ),
 			'settings'   => __( 'Change settings of WordPress and prepared plugins', 'lighthouse-connector' ),
-			'content'    => __( 'Manage pages, posts and media', 'lighthouse-connector' ),
+			'content'    => __( 'Manage pages, posts, comments and media', 'lighthouse-connector' ),
 			'users'      => __( 'Create, change and delete users', 'lighthouse-connector' ),
 			'embed'      => __( 'Embed the backend in Lighthouse (beta)', 'lighthouse-connector' ),
 			'staging'    => __( 'Create and delete staging copies', 'lighthouse-connector' ),

@@ -286,6 +286,7 @@ export const NOTE_EVENTS = {
   auto: tr('notifications.event_auto'),
   reach: tr('notifications.event_reach'),
   findings: tr('notifications.event_findings'),
+  comments: tr('notifications.event_comments'),
   advisory: tr('notifications.event_advisory'),
   site_change: tr('notifications.event_site_change'),
   site_mail: tr('notifications.event_site_mail'),

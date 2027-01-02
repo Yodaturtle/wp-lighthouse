@@ -40,7 +40,11 @@
     onopen = null,
     single = false,
     // focus asks for a field: { plugin, tab, field }; the plugin and tab open and the field is marked.
-    focus = null
+    focus = null,
+    // More plugins are still being read: the list on the left shows that below its entries.
+    more = '',
+    // keepTyped: what was typed stays while the state of the open plugin does, whatever else is read.
+    keepTyped = false
   } = $props();
 
   // initial opens a plugin straight away, for example the connector from the rights of a site.
@@ -51,11 +55,17 @@
   let busy = $state(false);
 
   const provider = $derived(providers.find((p) => p.slug === slug) || providers[0]);
+  // The state of a plugin that what was typed belongs to; empty while it is being read.
+  const stateOf = (p) => (!p || p.pending || !p.hash ? '' : `${p.slug}|${p.hash}`);
+  let typedOver = '';
   $effect(() => {
     // A reload keeps the plugin that is open; what was typed belongs to the old state and goes.
     providers;
     untrack(() => {
       if (!providers.some((p) => p.slug === slug)) slug = providers[0]?.slug || '';
+      const now = stateOf(providers.find((p) => p.slug === slug));
+      if (keepTyped && now && now === typedOver) return;
+      typedOver = now;
       values = {};
       seen = {};
     });
@@ -64,9 +74,12 @@
   // A field asked for from outside: its plugin and tab open, and once it is drawn it is scrolled
   // to and marked for a moment.
   let wanted = $state(null);
+  let sought = null; // the request dealt with last
   $effect(() => {
     const f = focus;
-    if (!f?.plugin) return;
+    // A plugin that is not listed yet is waited for.
+    if (!f?.plugin || f === sought || !providers.some((p) => p.slug === f.plugin)) return;
+    sought = f;
     untrack(async () => {
       if (f.plugin !== slug && !(await choose(f.plugin))) return;
       if (f.tab) tab = f.tab;
@@ -244,6 +257,7 @@
     slug = next;
     tab = nextTab;
     values = {};
+    typedOver = stateOf(providers.find((p) => p.slug === next));
     return true;
   }
 
@@ -307,19 +321,23 @@
           </div>
         {/if}
       {/each}
+      {#if more}<div class="nav-loading" id="settings-more"><Loading inline label={more} /></div>{/if}
     </nav>
     {/if}
-    {#if provider.pending}
-      <div class="settings-main"><Loading /></div>
+    {#if isExtra && extra && !provider.failed && !provider.gone}
+      <div class="settings-main form">
+        {@render head(false)}
+        {@render extra(provider, currentTab)}
+      </div>
+    {:else if provider.pending}
+      <div class="settings-main form">
+        {@render head(false)}
+        <Loading />
+      </div>
     {:else if provider.failed || provider.gone}
       <div class="settings-main form">
         {@render head(false)}
         <div class="empty">{provider.failed || tr('settings_panel.plugin_gone')}</div>
-      </div>
-    {:else if isExtra && extra}
-      <div class="settings-main form">
-        {@render head(false)}
-        {@render extra(provider, currentTab)}
       </div>
     {:else}
     <form class="settings-main form" onsubmit={(e) => { e.preventDefault(); review = true; }}>

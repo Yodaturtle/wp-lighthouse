@@ -14,6 +14,7 @@ const (
 	EventAuto      = "auto"
 	EventReach     = "reach"
 	EventFindings  = "findings"
+	EventComments  = "comments"
 	EventAdvisory  = "advisory" // has its own switch in the settings of the advisories
 )
 

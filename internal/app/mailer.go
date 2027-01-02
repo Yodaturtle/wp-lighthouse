@@ -95,6 +95,9 @@ type NotifySettings struct {
 	// e-mails of WordPress reported instead of sent.
 	Changes  bool `json:"changes"`
 	SiteMail bool `json:"site_mail"`
+	// Comments: comments that wait for a decision, from CommentsFrom on; 0 announces none.
+	Comments     bool `json:"comments"`
+	CommentsFrom int  `json:"comments_from"`
 }
 
 // mailer holds the state of the delivery that is not stored.
@@ -188,7 +191,8 @@ func (a *App) NotifySettings() NotifySettings {
 	s := a.Store.Setting
 	return NotifySettings{To: s("mail_to", ""), JobFailed: s("notify_job_failed", "1") == "1", Auto: s("notify_auto", "1") == "1",
 		Reach: s("notify_reach", "1") == "1", Findings: s("notify_findings", "1") == "1",
-		Changes: s("notify_changes", "0") == "1", SiteMail: s("notify_site_mail", "0") == "1"}
+		Changes: s("notify_changes", "0") == "1", SiteMail: s("notify_site_mail", "0") == "1",
+		Comments: s("notify_comments", "1") == "1", CommentsFrom: a.commentsFrom()}
 }
 
 // LastMailCheck returns the result of the last connection check.
@@ -389,10 +393,14 @@ func (a *App) SaveNotifySettings(in NotifySettings) error {
 	if err != nil {
 		return Invalid("mail_settings.invalid_recipients")
 	}
+	if in.CommentsFrom < 0 || in.CommentsFrom > maxCommentsFrom {
+		return InvalidP("errors.comments_from", lang.Params{"max": maxCommentsFrom})
+	}
 	for k, v := range map[string]string{
 		"mail_to": strings.Join(to, ", "), "notify_job_failed": flagSetting(in.JobFailed), "notify_auto": flagSetting(in.Auto),
 		"notify_reach": flagSetting(in.Reach), "notify_findings": flagSetting(in.Findings),
 		"notify_changes": flagSetting(in.Changes), "notify_site_mail": flagSetting(in.SiteMail),
+		"notify_comments": flagSetting(in.Comments), "notify_comments_from": strconv.Itoa(in.CommentsFrom),
 	} {
 		if err := a.Store.SetSetting(k, v); err != nil {
 			return err

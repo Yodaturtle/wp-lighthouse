@@ -12,7 +12,7 @@
   import { REQUESTABLE_CAPS, toggleCap, shownCaps } from '../../lib/caps.js';
   import SiteHealthDialog from '../../components/SiteHealthDialog.svelte';
 
-  let { data, busy = $bindable(), load, job, site, status, report, pull } = $props();
+  let { data, busy = $bindable(), load, job, site, status, report, pull, onedit } = $props();
 
   // The newest jobs on the site, or without them the newest entries of its log.
   const recent = $derived(
@@ -47,6 +47,22 @@
   const stagingJob = $derived(site ? app.running.find((j) => String(j.kind).startsWith('staging.') && j.items.some((it) => it.site_id === site.id)) : null);
   const stagingStep = $derived(stagingJob?.items.find((it) => it.site_id === site?.id && it.status === 'running')?.message || '');
   const canStaging = $derived(site?.level >= 3 && site?.status === 'paired' && site.caps.includes('staging') && site.site_mode !== 'pull' && site.mode !== 'pull');
+  // Why something cannot be started for the site; empty when it can.
+  const why = (cap, missing) => {
+    if (site.status !== 'paired') return tr('site_page.not_paired_short');
+    if (site.level < 3) return tr('site_page.needs_manage');
+    if (!site.caps.includes(cap)) return missing;
+    if (site.mode === 'pull' || (cap === 'staging' && site.site_mode === 'pull')) return tr('site_page.not_in_pull');
+    return '';
+  };
+  const backupRuns = $derived(app.running.some((j) => j.items.some((it) => it.site_id === site.id && it.command === 'backup.create' && (it.status === 'queued' || it.status === 'running'))));
+  const backupBlocked = $derived(why('backup', tr('site_page.no_backup_module')) || (backupRuns ? tr('site_page.backup_runs') : ''));
+  const stagingBlocked = $derived(why('staging', tr('site_page.no_staging_module')) || (staging ? '' : tr('site_page.staging_not_reported')));
+  async function backupNow() {
+    if (await startJob({ action: 'backup.create', site_ids: [site.id] }, { open: false })) toast(tr('site_page.backup_started'));
+  }
+  // The settings of WordPress can be read where the site shares them.
+  const settingsOpen = $derived(site.level >= 3 && site.status === 'paired' && site.caps.includes('settings'));
   function newStaging() {
     const parent = staging?.root ? staging.root.replace(/\/[^/]+$/, '') : '';
     stagingForm = { mode: 'subdir', name: 'staging', dir: parent ? parent + '/staging' : '', url: '' };
@@ -258,11 +274,14 @@
             {/if}
           {:else}
             <span class="muted">{tr('site_page.no_copy')}</span>
-            {#if canStaging}<button class="btn small" type="button" id="staging-new" onclick={newStaging}>{tr('site_page.create_staging')}</button>{/if}
           {/if}
         </dd>
       {/if}
     </dl>
+    <div class="dash-actions">
+      <button class="btn small" type="button" id="backup-now" disabled={!!backupBlocked} title={backupBlocked} onclick={backupNow}>{tr('site_page.backup_now')}</button>
+      {#if !staging?.current && !stagingJob}<button class="btn small" type="button" id="staging-new" disabled={!!stagingBlocked} title={stagingBlocked} onclick={newStaging}>{tr('site_page.create_staging')}</button>{/if}
+    </div>
   </section>
 
   <section class="dash-card" id="site-connection">
@@ -290,6 +309,9 @@
       <dt>{tr('site_page.fingerprint')}</dt>
       <dd><code>{data.fingerprint || '–'}</code></dd>
     </dl>
+    {#if isAdmin() && !site.remote_id}
+      <div class="dash-actions"><button class="btn small" type="button" id="connection-edit" onclick={onedit}>{tr('common.edit')}</button></div>
+    {/if}
   </section>
 
   <section class="dash-card" id="site-system">
@@ -315,6 +337,9 @@
         {#if report.settings_locked}<span class="badge" title={tr('site_page.settings_view_only_in_wp')}>{tr('site_page.locked_in_wp')}</span>{/if}
       </dd>
     </dl>
+    {#if settingsOpen}
+      <div class="dash-actions"><a class="btn small" id="wp-settings" href={`#/sites/${encodeURIComponent(site.id)}/settings?plugin=wordpress-core&tab=general`}>{tr('site_page.wp_settings')}</a></div>
+    {/if}
   </section>
 
   <section class="dash-card" id="site-protect">
@@ -370,7 +395,7 @@
       {#if report.caps_locked}<span class="badge warn" title={tr('site_page.only_here_changeable')}>{tr('site_page.locked_on_site')}</span>{/if}
     </div>
     {#if isAdmin() && !site.remote_id && site.status === 'paired'}
-      <div class="dd-actions"><button class="btn small" id="caps-edit" type="button" onclick={() => (modulesOpen = true)}>{tr('common.change')}</button></div>
+      <div class="dash-actions"><button class="btn small" id="caps-edit" type="button" onclick={() => (modulesOpen = true)}>{tr('common.change')}</button></div>
     {/if}
     {#if others.length}
       <h4>{tr('site_page.further_instances')}</h4>

@@ -199,11 +199,12 @@ class LHC_Privacy {
 				'id'        => 'transfer',
 				'title'     => __( 'Data of the site passed on to Lighthouse', 'lighthouse-connector' ),
 				'type'      => 'content',
-				'persons'   => array( __( 'Users and authors of the site', 'lighthouse-connector' ) ),
+				'persons'   => array( __( 'Users and authors of the site', 'lighthouse-connector' ), __( 'Authors of comments', 'lighthouse-connector' ) ),
 				'fields'    => array(
 					$field( __( 'Versions, plugins and themes with their makers, number of users per role and of comments, settings that matter for privacy and security facts of the site (regularly)', 'lighthouse-connector' ) ),
 					$field( __( 'User accounts: login name, name, e-mail address, roles, time of registration (on request)', 'lighthouse-connector' ), 'identifier' ),
 					$field( __( 'Content (on request)', 'lighthouse-connector' ), 'free_text' ),
+					$field( __( 'Comments with name, e-mail address, website and IP address of their authors (on request)', 'lighthouse-connector' ), 'free_text', 'identifier' ),
 					$field( __( 'Media (on request)', 'lighthouse-connector' ) ),
 					$field( __( 'Folders of plugins and themes as an archive (on request)', 'lighthouse-connector' ) ),
 					$field( __( 'Files of the WordPress folder, with the module “files” (on request)', 'lighthouse-connector' ), 'free_text' ),
@@ -220,7 +221,7 @@ class LHC_Privacy {
 				),
 				'deletion'  => $term( 'automatic', __( 'Nothing to delete: the connector keeps none of it.', 'lighthouse-connector' ) ),
 				'access'    => array( __( 'People in Lighthouse with the rights for this site, as far as the connection is permitted to', 'lighthouse-connector' ) ),
-				'transfer'  => $to( __( 'Inventory; on request user accounts, content, media and settings', 'lighthouse-connector' ), __( 'Managing the site. Every message is signed; only a connected instance gets an answer.', 'lighthouse-connector' ) ),
+				'transfer'  => $to( __( 'Inventory; on request user accounts, content, comments, media and settings', 'lighthouse-connector' ), __( 'Managing the site. Every message is signed; only a connected instance gets an answer.', 'lighthouse-connector' ) ),
 				'note'      => $roles
 					/* translators: %s: role names */
 					? sprintf( __( 'The user overview of Lighthouse lists accounts with these roles only: %s.', 'lighthouse-connector' ), implode( ', ', $roles ) )

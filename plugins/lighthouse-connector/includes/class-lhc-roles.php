@@ -618,42 +618,49 @@ class LHC_Roles {
 	}
 
 	/**
-	 * Removes a capability from all roles. Core capabilities and those of post types stay.
+	 * Removes one or several capabilities from all roles. Core capabilities and those of post types
+	 * stay; when one of the list may not be removed, nothing changes.
 	 *
-	 * @param array $args Arguments: cap.
+	 * @param array $args Arguments: cap, or caps for several.
 	 * @return array|WP_Error
 	 */
 	public static function cap_remove( array $args ) {
-		$cap  = isset( $args['cap'] ) ? $args['cap'] : '';
-		$item = null;
-		foreach ( self::describe()['caps'] as $known ) {
-			if ( $known['cap'] === $cap ) {
-				$item = $known;
+		$list = isset( $args['caps'] ) ? self::cap_list( $args, 'caps' ) : array( isset( $args['cap'] ) && is_string( $args['cap'] ) ? $args['cap'] : '' );
+		if ( is_wp_error( $list ) ) {
+			return $list;
+		}
+		if ( ! $list ) {
+			return new WP_Error( 'lhc_args', __( 'The list of capabilities is not valid.', 'lighthouse-connector' ) );
+		}
+		$known = array_column( self::describe()['caps'], null, 'cap' );
+		foreach ( $list as $cap ) {
+			if ( ! isset( $known[ $cap ] ) ) {
+				return new WP_Error( 'lhc_missing', __( 'This capability does not exist on the site.', 'lighthouse-connector' ) );
 			}
-		}
-		if ( ! $item ) {
-			return new WP_Error( 'lhc_missing', __( 'This capability does not exist on the site.', 'lighthouse-connector' ) );
-		}
-		if ( ! $item['removable'] ) {
-			return new WP_Error( 'lhc_protected', $item['core'] ? __( 'Capabilities of WordPress itself cannot be removed.', 'lighthouse-connector' ) : __( 'A post type needs this capability; it cannot be removed.', 'lighthouse-connector' ) );
+			if ( ! $known[ $cap ]['removable'] ) {
+				return new WP_Error( 'lhc_protected', $known[ $cap ]['core'] ? __( 'Capabilities of WordPress itself cannot be removed.', 'lighthouse-connector' ) : __( 'A post type needs this capability; it cannot be removed.', 'lighthouse-connector' ) );
+			}
 		}
 		$roles = self::stored();
 		$had   = array();
 		foreach ( $roles as $key => $role ) {
-			if ( array_key_exists( $cap, (array) $role['capabilities'] ) ) {
-				if ( $role['capabilities'][ $cap ] ) {
-					$had[] = (string) $key;
+			foreach ( $list as $cap ) {
+				if ( array_key_exists( $cap, (array) $role['capabilities'] ) ) {
+					if ( $role['capabilities'][ $cap ] ) {
+						$had[ (string) $key ] = true;
+					}
+					unset( $roles[ $key ]['capabilities'][ $cap ] );
 				}
-				unset( $roles[ $key ]['capabilities'][ $cap ] );
 			}
 		}
 		self::store( $roles );
-		update_option( self::OPTION, array_values( array_diff( self::custom_caps(), array( $cap ) ) ), false );
+		update_option( self::OPTION, array_values( array_diff( self::custom_caps(), $list ) ), false );
 		return self::done(
-			__( 'Capability removed.', 'lighthouse-connector' ),
+			1 === count( $list ) ? __( 'Capability removed.', 'lighthouse-connector' ) : __( 'Capabilities removed.', 'lighthouse-connector' ),
 			array(
-				'cap'   => $cap,
-				'roles' => $had,
+				'cap'   => (string) $list[0],
+				'caps'  => array_map( 'strval', $list ),
+				'roles' => array_map( 'strval', array_keys( $had ) ),
 			)
 		);
 	}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Standard management: pages, posts, media and users.
+ * Standard management: pages, posts, comments, media and users.
  *
  * @package LighthouseConnector
  */
@@ -59,7 +59,85 @@ class LHC_Manage {
 			'menus.delete'     => 'content',
 			'menus.locations'  => 'content',
 			'menus.search'     => 'content',
+			// Comments are content as well.
+			'comments.list'    => 'content',
+			'comments.get'     => 'content',
+			'comments.set'     => 'content',
+			'comments.clear'   => 'content',
+			'comments.save'    => 'content',
+			'comments.reply'   => 'content',
+			'comments.authors' => 'content',
 		);
+	}
+
+	/**
+	 * Lists comments: see LHC_Comments.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_list( array $args ) {
+		return LHC_Comments::listing( $args );
+	}
+
+	/**
+	 * Reads one comment.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_get( array $args ) {
+		return LHC_Comments::get( $args );
+	}
+
+	/**
+	 * Moves comments to another status or deletes them.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_set( array $args ) {
+		return LHC_Comments::set( $args );
+	}
+
+	/**
+	 * Empties the spam or the trash.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_clear( array $args ) {
+		return LHC_Comments::clear( $args );
+	}
+
+	/**
+	 * Saves a comment.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_save( array $args ) {
+		return LHC_Comments::save( $args );
+	}
+
+	/**
+	 * Answers a comment.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_reply( array $args ) {
+		return LHC_Comments::reply( $args );
+	}
+
+	/**
+	 * Lists the users an answer can come from.
+	 *
+	 * @param array $args Arguments.
+	 * @return array|WP_Error
+	 */
+	private static function comments_authors( array $args ) {
+		return LHC_Comments::authors( $args );
 	}
 
 	/**

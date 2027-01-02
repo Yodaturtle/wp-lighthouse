@@ -3,7 +3,7 @@ Tags: management, updates, remote
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 1.8.1
+Stable tag: 1.9.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -20,7 +20,7 @@ The connector accepts only commands signed by the paired Lighthouse instance. Li
 * Queue: changing commands are confirmed at once, carried out by the site and their result reported afterwards
 * Protection against deactivation and deletion, unlocked with a code from Lighthouse
 * Complete remote removal
-* Manage pages, posts, media, users and the WordPress settings from Lighthouse
+* Manage pages, posts, comments, media, users and the WordPress settings from Lighthouse
 * Protective switches against common attack surfaces, each switchable on its own
 * Security headers (HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy) through a block of its own in the .htaccess or through PHP, checked after every change
 * Several Lighthouse instances on one site: per instance its own key, modules, technical user and log
@@ -36,6 +36,10 @@ The plugin sends data only to the Lighthouse instance it was paired with. It cha
 This plugin was developed with the help of AI.
 
 == Changelog ==
+
+= 1.9.0 =
+* Comments from Lighthouse with the module “Content”: list with search, approve, reject, spam, trash, delete, empty spam and trash, edit and answer in the name of a user of the site. No e-mails are sent. The inventory names the number of comments by status and how many entries accept new ones.
+* Several capabilities can be removed from all roles at once.
 
 = 1.8.1 =
 * Restore: without “exact”, the result names how many files of the site are not in the backup and stayed.

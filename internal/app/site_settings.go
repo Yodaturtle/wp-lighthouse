@@ -127,7 +127,12 @@ func (a *App) SaveSiteSettings(ctx context.Context, site store.Site, slug string
 		err = a.remoteCall(ctx, ri, http.MethodPut, "/sites/"+site.RemoteSiteID+"/settings/"+url.PathEscape(slug), map[string]any{"values": values, "base_hash": baseHash, "api": api}, &out, actor)
 		return out, err
 	}
-	return a.SendCommand(ctx, site, "settings.set", map[string]any{"slug": slug, "values": values, "base_hash": baseHash, "api": api}, actor, 30*time.Second)
+	data, err := a.SendCommand(ctx, site, "settings.set", map[string]any{"slug": slug, "values": values, "base_hash": baseHash, "api": api}, actor, 30*time.Second)
+	if err == nil && site.Mode != "pull" && touchesComments(slug, values) {
+		// The overview of the comments shows at once what the change did.
+		a.RefreshSite(ctx, site, actor)
+	}
+	return data, err
 }
 
 // SettingsOptions loads the choices of a field whose choices are loaded on demand, for the

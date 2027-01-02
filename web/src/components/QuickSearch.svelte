@@ -65,6 +65,7 @@
       area(tr('quick_search.plugins_own'), 'repo', 'Repository'),
       area(tr('quick_search.plugins_bundles'), 'bundles'),
       ...(canManageAny() ? [area(tr('quick_search.plugins_store'), 'store')] : []),
+      area(tr('comments.title'), 'comments'),
       ...(securityEnabled() ? [area(tr('common.security'), 'security')] : []),
       ...(canManageAny() ? [area(tr('site_backups.title'), 'backups', 'Backup'), area(tr('common.users'), 'users')] : []),
       area(tr('quick_search.activity_history'), 'jobs'),

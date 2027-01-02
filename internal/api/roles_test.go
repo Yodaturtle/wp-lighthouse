@@ -45,6 +45,7 @@ func TestRolesThroughTheManagement(t *testing.T) {
 		{"roles.delete", map[string]any{"role": "alt", "replacement": "subscriber"}, "Rolle alt („Alt“) gelöscht, 3 Benutzer erhalten subscriber; Rechte vorher: read"},
 		{"roles.cap_add", map[string]any{"cap": "manage_events"}, "Recht manage_events angelegt (Administrator)"},
 		{"roles.cap_remove", map[string]any{"cap": "manage_events"}, "Recht manage_events entfernt; vorher in: administrator, editor"},
+		{"roles.cap_remove", map[string]any{"caps": []string{"shop_read", "shop_write"}}, "Rechte entfernt: shop_read, shop_write; vorher in: administrator, editor"},
 	}
 	for _, st := range steps {
 		if status, code := h.manage(id, st.cmd, st.args, nil); status != 200 {

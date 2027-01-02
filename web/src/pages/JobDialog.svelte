@@ -25,19 +25,30 @@
     }
   }
 
+  // Answers can overtake one another; only that of the newest request counts.
+  let asked = 0;
   async function load() {
+    const mine = ++asked;
+    lastAsked = Date.now();
     try {
-      job = await get('/api/jobs/' + id);
+      const fresh = await get('/api/jobs/' + id);
+      if (mine !== asked) return;
+      job = fresh;
       if (job.open === 0) clearInterval(timer);
       if (job.items.some((it) => it.command === 'code.pack' && it.status === 'ok' && !files[it.id])) loadFiles();
     } catch (err) {
+      if (mine !== asked) return;
+      // A short interruption while the job runs does not close the dialog.
+      if (job && !(err.status >= 400 && err.status < 500)) return;
       clearInterval(timer);
       fail(err);
       onclose?.();
     }
   }
-  // With the live stream the dialog follows every change; without it, it asks at intervals.
-  const tick = () => !app.live && load();
+  // With the live stream the dialog follows every change and looks now and then on its own, in
+  // case an announcement got lost; without the stream it asks at short intervals.
+  let lastAsked = 0;
+  const tick = () => Date.now() - lastAsked >= (app.live ? 5000 : 1400) && load();
   const changed = () => job?.open !== 0 && load();
   onMount(() => {
     load();

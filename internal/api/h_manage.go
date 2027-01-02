@@ -71,11 +71,11 @@ func (s *Server) siteManage(c *reqCtx) (any, error) {
 	data, err := s.app.Manage(c.r.Context(), site, in.Command, in.Args, c.actor())
 	err = manageError(err)
 	if spec.Change {
-		summary := app.ManageResultSummary(in.Command, in.Args, data)
 		if err != nil {
-			s.app.Store.Audit(c.actor(), c.ip, spec.Area+"_failed", site.Name, lang.Pair(summary, err.Error()))
+			// What was asked for; the site did nothing of it.
+			s.app.Store.Audit(c.actor(), c.ip, spec.Area+"_failed", site.Name, lang.Pair(app.ManageSummary(in.Command, in.Args), err.Error()))
 		} else {
-			s.app.Store.Audit(c.actor(), c.ip, spec.Area, site.Name, summary)
+			s.app.Store.Audit(c.actor(), c.ip, spec.Area, site.Name, app.ManageResultSummary(in.Command, in.Args, data))
 		}
 	}
 	if err != nil {
